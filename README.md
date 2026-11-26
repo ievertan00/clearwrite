@@ -147,7 +147,7 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 | 词汇、已保存的修改、Ask 笔记、练习日志、Coach 报告 | 本地 **Markdown** 文件（可指向 Obsidian 仓库） |
 | Practice 题库与作答、词汇复习排期、统计记录 | 本机 **SQLite** 数据库 |
 
-使用在线模型时，只有完成该次请求所需的文本会发送到你选择的服务；选择本地模型即可在电脑上完成处理。学习记录不依赖账号、不上传同步。备份学习历史时，请**同时保留数据库和 Markdown 文件**；配置项与部署、备份说明见 [.env.example](.env.example) 与[部署与备份](WEB-DEPLOYMENT-PLAN.md)。
+使用在线模型时，只有完成该次请求所需的文本会发送到你选择的服务；选择本地模型即可在电脑上完成处理。学习记录不依赖账号、不上传同步。备份学习历史时，请**同时保留数据库和 Markdown 文件**；配置项见 [.env.example](.env.example)。
 
 ---
 
@@ -206,6 +206,10 @@ igt
 
 ## 9. 相关文档与许可证
 
-[配置模板](.env.example) · [开发服务管理](DEV-SERVICES.md) · [部署与备份](WEB-DEPLOYMENT-PLAN.md) · [安卓指南](apps/android/README.zh.md)
+- [用户手册](manual/user-manual.md)
+- [CLI 命令行使用参考](manual/cli-reference.md)
+- [Web 界面使用指南](manual/web-guide.md)
+- [移动端应用使用指南](manual/mobile-guide.md)
+- [常见学习任务与工作流](manual/learning-workflows.md)
 
 许可证：Apache 2.0
