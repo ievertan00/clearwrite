@@ -37,8 +37,8 @@ ClearWrite 是一款以“你自己的英语写作”为中心的学习工具。
 从整体使用目标看，ClearWrite 希望你完成以下闭环：写出草稿 → 通过 Refine 理解错误 → 将关键点保存到 Review log → 通过 Express/Vocabulary 扩展表达 → 在 Practice 中主动输出 → 用 Review 进行间隔回忆 → 用 Handbook 和 My learning 检查证据，而不是只看分数。
 
 **Section sources**
-- [README.md:10-30](../README.md#L10-L30)
-- [README.md:45-62](../README.md#L45-L62)
+- [产品是什么](../README.md#1-产品是什么)
+- [一次完整的学习闭环](../README.md#4-一次完整的学习闭环)
 
 ## 项目结构与使用入口
 ClearWrite 提供三种使用方式：
@@ -55,7 +55,7 @@ ClearWrite 提供三种使用方式：
 flowchart TD
     Start["开始使用 ClearWrite"] --> ChooseForm{"选择使用入口"}
     ChooseForm -->|"网页"| WebApp["Web 界面<br/>Refine / Express / Vocabulary / Review / Practice / Ask / My learning / Settings"]
-    ChooseForm -->|"命令行"| CLI["CLI 终端<br/>/grammar /translate /quiz /review /stats /handbook /model"]
+    ChooseForm -->|"命令行"| CLI["CLI 终端<br/>直接输入英文 · /translate · /word review · /stats · /handbook · /model"]
     ChooseForm -->|"安卓开发模式"| Android["Android 界面<br/>Today / Write / Ask / Words / Practice / My learning / Settings"]
     WebApp --> Server["ClearWrite 服务端"]
     CLI --> Server
@@ -64,11 +64,11 @@ flowchart TD
 ```
 
 **Diagram sources**
-- [README.md:141-160](../README.md#L141-L160)
+- [三种使用形态](../README.md#5-三种使用形态)
 - [apps/web/src/App.tsx:25-52](../apps/web/src/App.tsx#L25-L52)
 
 **Section sources**
-- [README.md:132-160](../README.md#L132-L160)
+- [三种使用形态](../README.md#5-三种使用形态)
 - [apps/web/src/App.tsx:25-52](../apps/web/src/App.tsx#L25-L52)
 
 ## Web 界面导航与页面总览
@@ -136,7 +136,7 @@ Writing → Refine 接受单句、段落、编号列表或项目符号列表。�
 - 可以继续追问，直到规则解释对你有意义为止。
 
 **Section sources**
-- [README.md:62-103](../README.md#L62-L103)
+- [功能详解 · 写作与表达](../README.md#3-功能详解)
 - [lib/cli/commands/grammar.mjs:11-75](../lib/cli/commands/grammar.mjs#L11-L75)
 
 ## 表达：Express 中英双向生成
@@ -168,7 +168,7 @@ Writing → Express 解决两类问题：
 - 如果最终目标是长期记忆某个表达，仍需显式加入 Vocabulary 或 Review log。
 
 **Section sources**
-- [README.md:103-116](../README.md#L103-L116)
+- [功能详解 · 翻译与表达](../README.md#3-功能详解)
 - [lib/cli/commands/translation.mjs:7-66](../lib/cli/commands/translation.mjs#L7-L66)
 
 ## 词汇、收藏词与保存笔记
@@ -198,7 +198,7 @@ Ask 的答案可以单独保存，也可以把一个对话整段整理成带有�
 - 不要在 Saved notes 里直接编辑引用原文的对话，除非你想替换该条笔记。
 
 **Section sources**
-- [README.md:116-141](../README.md#L116-L141)
+- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
 - [apps/web/src/App.tsx:155-165](../apps/web/src/App.tsx#L155-L165)
 
 ## 间隔重复 Review
@@ -242,11 +242,11 @@ flowchart TD
 
 **Diagram sources**
 - [lib/cli/commands/review.mjs:46-183](../lib/cli/commands/review.mjs#L46-L183)
-- [README.md:116-141](../README.md#L116-L141)
+- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
 
 **Section sources**
 - [lib/cli/commands/review.mjs:46-183](../lib/cli/commands/review.mjs#L46-L183)
-- [README.md:116-141](../README.md#L116-L141)
+- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
 
 ## Practice 句子练习
 Practice 训练的是“从意义到句子”的主动输出，而不是单纯选择题识别。题目来自本地题库，因此开启一次练习不一定依赖你的历史数据，也不会实时生成题目。
@@ -283,7 +283,7 @@ Practice 训练的是“从意义到句子”的主动输出，而不是单纯�
 - 不要只复制参考答案；重点应是对比差异并理解推荐表达。
 
 **Section sources**
-- [README.md:141-158](../README.md#L141-L158)
+- [功能详解 · 句子产出练习](../README.md#3-功能详解)
 
 ## Ask 问答与结构化笔记
 Ask 适合走完一个用法疑问的处理全过程：提出问题、看例子、把自己写的句子放进同一对话校验，并最终保存成可检索的笔记。
@@ -315,7 +315,7 @@ Ask 适合走完一个用法疑问的处理全过程：提出问题、看例子�
 - 保存笔记的目的是建立个人第二语法书，不是为了复制未加思考的聊天记录。
 
 **Section sources**
-- [README.md:116-141](../README.md#L116-L141)
+- [功能详解 · 问答与笔记](../README.md#3-功能详解)
 
 ## My learning 学习档案
 My learning 不是虚构的成就面板，而是基于你真实学习记录的档案聚合。它包括：
@@ -349,7 +349,7 @@ My learning 不是虚构的成就面板，而是基于你真实学习记录的�
 6. 保存报告 Markdown，以便以后复查。
 
 **Section sources**
-- [README.md:141-160](../README.md#L141-L160)
+- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
 
 ## Settings 设置
 Settings 负责让“工具如何运行”不打扰你“怎么学语言”。核心内容包括：
@@ -385,14 +385,14 @@ Settings 负责让“工具如何运行”不打扰你“怎么学语言”。�
 6. 如需朗读，配置 TTS 服务地址或侧车进程。
 
 **Section sources**
-- [README.md:158-180](../README.md#L158-L180)
+- [功能详解 · 设置与辅助](../README.md#3-功能详解)
 
 ## CLI 常用命令
 CLI 以交互式终端为主，普通文本按语言和任务分发；命令以斜杠开头。
 
-### `/grammar`
+### 直接输入英文句子（语法检查）
 - 作用：对输入的英文句子进行语法诊断和五层反馈。
-- 输入：英文句子或段落。
+- 输入：在提示符直接输入英文句子或段落，没有 `/grammar` 命令。
 - 输出：诊断结果，随后询问是否保存到 Review log。
 - 典型选项：无固定短选项，但可通过标准交互取消或结束。
 - 副作用：只有选择保存才写入学习记录。
@@ -403,20 +403,19 @@ CLI 以交互式终端为主，普通文本按语言和任务分发；命令以�
 - 输出：源语言、目标翻译、附加说明。
 - 副作用：不自动创建复习卡片。
 
-### `/quiz`
-- 作用：打开句子练习流程。
-- 说明：CLI 的 quiz 子程序主要用于格式化反馈；实际的题目数量、难度和情境逻辑集中在 Practice 命令中。
-- 建议用法：直接使用 `/practice` 控制练习题。
+### 练习反馈格式（内部模块）
+- 作用：`quiz.mjs` 只负责把练习结果格式化为反馈，不是用户可输入的命令。
+- 实际入口：使用 `/practice` 控制题目数量、难度与情境。
 
 ### `/practice`
 - 作用：执行本地题库驱动的渐进式句子练习。
-- 可选参数：题目数、难度、风格等（Web 端另有更多情境过滤）。
+- 用法示例：`/practice 5 --difficulty easy --style neutral`（题目数用位置参数，不支持 `--number`）。
 - 输出：题目、渐进提示、参考答案和评估。
 - 副作用：练习尝试会写入数据库，便于 Overview 和 Learning reports 使用。
 
-### `/review`
+### `/word review N`
 - 作用：按间隔重复策略复习词汇。
-- 输入：数字控制题目数，或直接触发 SRS 会话。
+- 输入：在提示符输入 `/word review N`，N 为要复习的卡片数。
 - 评分：Again / Hard / Good / Easy。
 - 副作用：提交评分后会记录复习结果与下次到期时间。
 
@@ -446,7 +445,7 @@ CLI 以交互式终端为主，普通文本按语言和任务分发；命令以�
 
 ### 常见误用
 - 不要假设所有 CLI 子命令都有完整 GUI 参数；复杂过滤建议在 Web 端使用。
-- `/grammar` 不会自动记录结果；需要显式保存。
+- 直接输入英文句子后，检查结果不会自动记录；需要显式保存。
 - `/handbook --diagnosis none` 不等于“所有句子都正确”，只表示保存的诊断结果中没有诊断出错误。
 - `/model add` 会在找不到 Web 前端构建产物时自动尝试构建。
 
@@ -486,7 +485,7 @@ sequenceDiagram
 ```
 
 **Diagram sources**
-- [README.md:62-180](../README.md#L62-L180)
+- [功能关联与工作流](../README.md#4-一次完整的学习闭环)
 - [apps/web/src/App.tsx:25-52](../apps/web/src/App.tsx#L25-L52)
 - [lib/cli/commands/handbook.mjs:1-88](../lib/cli/commands/handbook.mjs#L1-L88)
 
@@ -497,7 +496,7 @@ sequenceDiagram
 - Ask 的 Saved notes 是可搜索的个人知识库，但不是自动化的语法诊断引擎。
 
 **Section sources**
-- [README.md:62-180](../README.md#L62-L180)
+- [学习记录与隐私](../README.md#6-学习记录与隐私)
 
 ## 常见问题与排错
 ### 网络连接或 API 限制
@@ -540,7 +539,7 @@ sequenceDiagram
 - [lib/cli/commands/translation.mjs:23-47](../lib/cli/commands/translation.mjs#L23-L47)
 - [lib/cli/commands/handbook.mjs:61-88](../lib/cli/commands/handbook.mjs#L61-L88)
 - [lib/server/router.mjs:22-99](../lib/server/router.mjs#L22-L99)
-- [README.md:158-180](../README.md#L158-L180)
+- [快速开始](../README.md#7-快速开始)
 
 ## 结论
 ClearWrite 的设计重点是“你的句子、你的记录、你可带回的真实能力”。  

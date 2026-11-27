@@ -75,7 +75,7 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 
 ### 3.3 句子产出练习 · Practice
 
-- **选题**：Web 提供 3 / 5 / 10 题，难度 **easy / standard / challenge**，场景 **home、dining、shopping、entertainment、social、health、work、transit、travel、services** 或全部。命令行另支持 1–10 题与 `--style casual|neutral|formal`。出差前练 travel，开会前练 work，题目来自本机题库，不依赖历史记录，也不需要临时生成。
+- **选题**：Web 提供 3 / 5 / 10 题，难度 **easy / standard / challenge**，场景 **home-routines、restaurants-cafes、supermarkets-shopping、cinema-entertainment、friends-social、health-pharmacy、work-study、commuting-transit、travel-accommodation、appointments-services** 或全部。命令行另支持 1–10 题与 `--style casual|neutral|formal`。出差前练 travel-accommodation，开会前练 work-study，题目来自本机题库，不依赖历史记录，也不需要临时生成。
 - **作答**：先自己写一版英文；卡住时逐层展开提示——**Simple hint → Intermediate hint → Complete pattern**，最多三层，最后一层只给句型，不代替你写完。
 - **对照**：提交后看评价与参考译文。措辞不同但传达了原意，同样成立，无需逐字对齐。
 - **留痕**：作答记录保存提示使用情况，可在 **Overview → Practice log** 回看哪些句子是独立写出来的、哪些值得遮住提示再做一次。
@@ -104,7 +104,7 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 
 - **Model settings**：可保存多套命名配置，每套由一个你自定义的模型构成——服务、接口地址、密钥与模型 ID 全部自行填写；可设为 Web 默认，也可按任务分配。
   - **Web**：写作、翻译、查词、练习、Coach、Ask 各有独立模型选择器，页面各自记住所选配置，未选时用默认配置。
-  - **命令行**：`/model add` 添加配置（打开模型设置页），`/model list` 查看各任务分配，`/model <任务> 名称` 指定，`/model <任务> reset` 恢复默认。可分配的任务：grammar、translation、word、practice、text、ask、chat、coach。
+  - **命令行**：`/model add` 添加配置（打开模型设置页），`/model list` 查看各任务分配，`/model <任务> 名称` 指定，`/model <任务> reset` 恢复默认。可分配的任务：default、grammar、translation、word、practice、text、ask、chat、coach。
   - **按任务选模型，兼顾成本与效果**：Refine 这类高频、结构化的简单任务可指向本地模型（如 Ollama），不消耗在线 token；Ask、Coach 这类需要深度推理和综合诊断的任务可指向付费的高级 SOTA 模型，得到更可靠的解释与建议。Web 与命令行共用同一套已保存配置；具体分配两端各自保存（Web 记在浏览器，CLI 写入 `.env` 的 `IGT_CLI_MODELS`），互不覆盖。
 - **Markdown files**：指定词汇、修改记录、笔记、练习日志与报告的保存位置，可直接指向 Obsidian 仓库。
 - **划词查词**：在任意页面选中英文或中文即可就地查词，不必切换页面。

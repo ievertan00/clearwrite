@@ -38,7 +38,7 @@ ClearWrite 由 Web 界面、Android 原生界面、本地服务器、领域与�
 | 词汇记忆 | Vocabulary / WordReview | vocabulary-library.mjs、srs-cards.mjs | 查询、收藏、间隔重复 |
 | 造句练习 | Practice | practice.mjs、question-bank.mjs、evaluation | 情境选题、逐步提示、评分日志 |
 | 用法讨论 | Ask / Saved notes | ask-notes.mjs、vault.mjs | 对话、结构化笔记检索 |
-| 周期总结 | My learning Overview / Handbook / Learning reports | handbook-m.js、coach-report.mjs、learning-growth.mjs | 统计、报告导出、下次重点定位 |
+| 周期总结 | My learning Overview / Handbook / Learning reports | handbook-reports.mjs、coach-report.mjs、learning-growth.mjs | 统计、报告导出、下次重点定位 |
 
 ```mermaid
 graph TB
@@ -53,7 +53,7 @@ graph TB
 [无“图表来源”，因为该图为概念性系统图，不对应单个源文件]
 
 **章节来源**
-- [README.md:17-87](../README.md#L17-L87)
+- [功能总览](../README.md#2-功能总览)
 
 ## 核心组件
 ### 句子练习（Practice）
@@ -115,7 +115,7 @@ sequenceDiagram
 - [practice.mjs:20-57](../lib/application/practice.mjs#L20-L57)
 
 **章节来源**
-- [README.md:17-87](../README.md#L17-L87)
+- [三种使用形态](../README.md#5-三种使用形态)
 
 ## 详细工作流分析
 
@@ -171,11 +171,11 @@ flowchart TD
 ```
 
 **图表来源**
-- [README.md:32-79](../README.md#L32-L79)
+- [功能详解](../README.md#3-功能详解)
 - [Practice.tsx:100-200](../apps/web/src/pages/Practice.tsx#L100-L200)
 
 **章节来源**
-- [README.md:32-79](../README.md#L32-L79)
+- [功能详解](../README.md#3-功能详解)
 
 ### 工作流二：短语学习
 #### 目标
@@ -221,11 +221,11 @@ flowchart TD
 ```
 
 **图表来源**
-- [README.md:80-115](../README.md#L80-L115)
+- [功能详解](../README.md#3-功能详解)
 - [MyLearning.tsx:1-30](../apps/web/src/pages/MyLearning.tsx#L1-L30)
 
 **章节来源**
-- [README.md:80-115](../README.md#L80-L115)
+- [功能详解](../README.md#3-功能详解)
 
 ### 工作流三：造句学习
 #### 目标
@@ -340,11 +340,11 @@ sequenceDiagram
 
 **图表来源**
 - [Ask.tsx:100-220](../apps/web/src/pages/Ask.tsx#L100-L220)
-- [README.md:116-149](../README.md#L116-L149)
+- [学习记录与隐私](../README.md#6-学习记录与隐私)
 
 **章节来源**
 - [Ask.tsx:1-220](../apps/web/src/pages/Ask.tsx#L1-L220)
-- [README.md:116-149](../README.md#L116-L149)
+- [学习记录与隐私](../README.md#6-学习记录与隐私)
 
 ### 工作流五：周期性总结
 #### 目标
@@ -394,7 +394,7 @@ flowchart TD
 - [coach-report.mjs:1-120](../lib/application/coach-report.mjs#L1-L120)
 
 **章节来源**
-- [README.md:116-149](../README.md#L116-L149)
+- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
 - [MyLearning.tsx:1-61](../apps/web/src/pages/MyLearning.tsx#L1-L61)
 - [coach-report.mjs:1-126](../lib/application/coach-report.mjs#L1-L126)
 
@@ -460,7 +460,7 @@ erDiagram
 - “No diagnosed mistakes”代表语法检查没发现问题，不等于零错误。
 
 **章节来源**
-- [README.md:64-149](../README.md#L64-L149)
+- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
 - [coach-report.mjs:1-80](../lib/application/coach-report.mjs#L1-L80)
 
 ## 性能与可靠性考虑
@@ -484,7 +484,7 @@ erDiagram
 - **处理**：重试；若内容很长，分段提交；必要时更换模型配置。
 
 **章节来源**
-- [README.md:32-79](../README.md#L32-L79)
+- [功能详解 · 写作与表达](../README.md#3-功能详解)
 
 ### 练习环节中断
 - **现象**：点击评估后没有返回 evaluation，或保存警告提示无法持久化。

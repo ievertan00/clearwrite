@@ -66,7 +66,7 @@ adb reverse tcp:5173 "tcp:$clearWritePort"
 | 固定前向端口 | 安卓侧使用 `127.0.0.1:5173` |
 
 **Section sources**
-- [apps/android/README.md:1-80](../apps/android/README.md#L1-L80)
+- [应用概览](../apps/android/README.md#whats-in-the-app)
 - [apps/android/build.ps1:1-85](../apps/android/build.ps1#L1-L85)
 - [apps/android/src/AndroidManifest.xml:1-33](../apps/android/src/AndroidManifest.xml#L1-L33)
 
@@ -391,7 +391,7 @@ flowchart TD
 - 剪切板读写在锁屏状态下可能失败，此时应解锁设备后再尝试粘贴或朗读。
 
 **Section sources**
-- [apps/android/README.md:15-80](../apps/android/README.md#L15-L80)
+- [构建与运行](../apps/android/README.md#build-and-run)
 - [apps/android/src/AndroidManifest.xml:1-33](../apps/android/src/AndroidManifest.xml#L1-L33)
 - [apps/mobile/src/core.tsx:65-140](../apps/mobile/src/core.tsx#L65-L140)
 - [apps/mobile/src/screens/Home.tsx:25-50](../apps/mobile/src/screens/Home.tsx#L25-L50)

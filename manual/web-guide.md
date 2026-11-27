@@ -49,7 +49,7 @@ ClearWrite 是通过“你已经在写的内容”来学习英语的本地工具
 6. 几天后换一个场景再写一遍，而不是只背规则。
 
 **小节来源**
-- [README.md:9-67](../README.md#L9-L67)
+- [一次完整的学习闭环](../README.md#4-一次完整的学习闭环)
 
 ## 项目结构与入口
 
@@ -82,7 +82,7 @@ flowchart TD
 **小节来源**
 - [apps/web/src/main.tsx:1-9](../apps/web/src/main.tsx#L1-L9)
 - [apps/web/src/App.tsx:16-50](../apps/web/src/App.tsx#L16-L50)
-- [README.md:9-67](../README.md#L9-L67)
+- [三种使用形态](../README.md#5-三种使用形态)
 
 ## 快速导航图
 
@@ -143,7 +143,7 @@ Refine 处理单句到完整段落，包括有序列表和项目符号列表。�
 
 #### 参考文件
 
-- [refine 工作流](../README.md:27-67)
+- [功能详解 · 写作与表达](../README.md#3-功能详解)
 
 ### Express 页面（中英互译表达）
 
@@ -165,11 +165,11 @@ Express 支持两种方向：
 #### 参考文件
 
 - [Express 组件逻辑](../apps/web/src/pages/Express.tsx:1-108)
-- [Express 说明](../README.md:51-67)
+- [功能详解 · 写作与表达](../README.md#3-功能详解)
 
 **小节来源**
 - [apps/web/src/pages/Express.tsx:1-108](../apps/web/src/pages/Express.tsx#L1-L108)
-- [README.md:27-67](../README.md#L27-L67)
+- [功能详解 · 写作与表达](../README.md#3-功能详解)
 - [apps/web/src/App.tsx:16-50](../apps/web/src/App.tsx#L16-L50)
 
 ## 词汇与复习页面
@@ -190,11 +190,11 @@ Vocabulary 接受英文短语或中文表达，在决定保存前显示释义、
 
 #### 参考文件
 
-- [vocabulary 功能](../README.md:74-92)
+- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
 - [词汇库组件](../apps/web/src/pages/VocabularyLibrary.tsx:1-100)
 
 **小节来源**
-- [README.md:69-92](../README.md#L69-L92)
+- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
 - [apps/web/src/pages/VocabularyLibrary.tsx:1-100](../apps/web/src/pages/VocabularyLibrary.tsx#L1-L100)
 
 ### Review：间隔复习
@@ -237,7 +237,7 @@ flowchart TD
 - [apps/web/src/pages/WordReview.tsx:1-120](../apps/web/src/pages/WordReview.tsx#L1-L120)
 
 **小节来源**
-- [README.md:74-92](../README.md#L74-L92)
+- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
 - [apps/web/src/pages/WordReview.tsx:1-120](../apps/web/src/pages/WordReview.tsx#L1-L120)
 
 ### Saved words：已保存词汇
@@ -306,7 +306,7 @@ flowchart TD
 | Save to practice log | 保存本题目的答题痕迹，包括是否依赖提示 |
 
 **小节来源**
-- [README.md:95-124](../README.md#L95-L124)
+- [功能详解 · 练习](../README.md#3-功能详解)
 - [apps/web/src/pages/Practice.tsx:1-200](../apps/web/src/pages/Practice.tsx#L1-L200)
 
 ## 用法问答与保存笔记
@@ -343,7 +343,7 @@ Ask 适合把一个用法问题一直问清楚：例如比较两个相似短语�
 | Use this as context | 用旧笔记开启新的讨论 |
 
 **小节来源**
-- [README.md:131-165](../README.md#L131-L165)
+- [功能详解 · 问答与笔记](../README.md#3-功能详解)
 - [apps/web/src/pages/Ask.tsx:1-120](../apps/web/src/pages/Ask.tsx#L1-L120)
 
 ## 我的学习汇总页
@@ -389,7 +389,7 @@ flowchart TD
 - [apps/web/src/pages/LearningDashboard.tsx:1-60](../apps/web/src/pages/LearningDashboard.tsx#L1-L60)
 
 **小节来源**
-- [README.md:166-206](../README.md#L166-L206)
+- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
 - [apps/web/src/pages/MyLearning.tsx:1-61](../apps/web/src/pages/MyLearning.tsx#L1-L61)
 - [apps/web/src/pages/LearningDashboard.tsx:1-120](../apps/web/src/pages/LearningDashboard.tsx#L1-L120)
 - [apps/web/src/pages/LearningPages.tsx:1-190](../apps/web/src/pages/LearningPages.tsx#L1-L190)
@@ -415,7 +415,7 @@ Web 设置的本质有两类：
 推荐策略：高频、结构化任务像 Refine 可用本地模型， reasoning 更强的任务像 Ask 和 Coach 可选择能力更强的模型。但无论模型如何变化，用户界面操作保持一致。
 
 **小节来源**
-- [README.md:207-210](../README.md#L207-L210)
+- [功能详解 · 设置与辅助](../README.md#3-功能详解)
 - [apps/web/src/pages/LlmSettings.tsx:1-80](../apps/web/src/pages/LlmSettings.tsx#L1-L80)
 - [apps/web/src/App.tsx:150-215](../apps/web/src/App.tsx#L150-L215)
 
@@ -531,7 +531,7 @@ sequenceDiagram
 | 发音读不出来 | 本地语音服务未配置 | 检查 OpenAI 兼容 `/v1/audio/speech` 等服务设置 |
 
 **小节来源**
-- [README.md:124-210](../README.md#L124-L210)
+- [功能详解与常见问题](../README.md#3-功能详解)
 - [apps/web/src/pages/Practice.tsx:1-200](../apps/web/src/pages/Practice.tsx#L1-L200)
 - [apps/web/src/pages/WordReview.tsx:1-120](../apps/web/src/pages/WordReview.tsx#L1-L120)
 
