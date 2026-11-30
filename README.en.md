@@ -148,7 +148,7 @@ All three share one set of learning records and model configuration. The Android
 | Vocabulary, saved corrections, Ask notes, practice log, Coach reports | Local **Markdown** files (optionally an Obsidian vault) |
 | Practice questions and attempts, vocabulary review schedule, activity records | Local **SQLite** database |
 
-When you choose an online model, only the text needed for that request goes to the service you selected; a local model keeps processing on your computer. There is no account and no cloud sync. To back up your learning history, keep **both the database and the Markdown files**. Configuration and deployment/backup details: [.env.example](.env.example) and [deployment and backups](WEB-DEPLOYMENT-PLAN.md).
+When you choose an online model, only the text needed for that request goes to the service you selected; a local model keeps processing on your computer. There is no account and no cloud sync. To back up your learning history, keep **both the database and the Markdown files**. Configuration details: [.env.example](.env.example).
 
 ---
 
@@ -207,6 +207,6 @@ Run `node igt.mjs` from the project folder. At the prompt, **typing an English s
 
 ## 9. Further reading and licence
 
-[Configuration template](.env.example) · [Development services](DEV-SERVICES.md) · [Deployment and backups](WEB-DEPLOYMENT-PLAN.md) · [Android guide](apps/android/README.md)
+[Configuration template](.env.example) · [Android guide](apps/android/README.md)
 
 Licensed under Apache 2.0.

@@ -15,6 +15,45 @@ const errorTypes = {
 };
 const opts = { logPath: path.join(os.tmpdir(), "igt-test-parse.log") };
 
+for (const [language, expected] of [["zh-CN", "Simplified Chinese"], ["en", "English"]]) {
+  test(`Grammar respects requested feedback language: ${language}`, async () => {
+    const { response } = await analyzeGrammar({
+      text: "I is happy.", language, systemPrompt: "Use simple English.",
+      getLLMManager: async () => ({
+        generateWithFallback: async (_input, prompt, options) => {
+          assert.ok(prompt.includes(`and remember in ${expected}.`));
+          if (language === "zh-CN") assert.doesNotMatch(prompt, /simple English/i);
+          assert.match(prompt, /Keep correction, refine, quoted English examples, error_type and severity in English/);
+          assert.equal(options.jsonSchema, GRAMMAR_RESPONSE_SCHEMA);
+          return JSON.stringify({ correction: "I am happy.", refine: "I'm happy.", evaluate: language === "zh-CN" ? "原句存在语法错误。" : "Feedback", diagnoses: [], remember: "" });
+        },
+        getCurrentProviderName: () => "fixture",
+      }),
+      parseDiagnosis: raw => parseDiagnosis(raw, errorTypes),
+    });
+    assert.equal(response.language, language);
+  });
+}
+
+test("Grammar retries English feedback when Chinese was requested", async () => {
+  let calls = 0;
+  const { response } = await analyzeGrammar({
+    text: "I is happy.", language: "zh-CN", systemPrompt: "Use simple English.",
+    getLLMManager: async () => ({
+      generateWithFallback: async (_input, prompt) => {
+        calls++;
+        if (calls === 2) assert.match(prompt, /previous attempt did not use Simplified Chinese/);
+        return JSON.stringify({ correction: "I am happy.", refine: "I'm happy.", evaluate: calls === 1 ? "The sentence contains an error." : "原句存在语法错误。", diagnoses: [{ error_type: "Subject-Verb Agreement", severity: "Minor", explanation: calls === 1 ? "Use am with I." : "主语 I 应搭配 am。" }], remember: "" });
+      },
+      getCurrentProviderName: () => "fixture",
+    }),
+    parseDiagnosis: raw => parseDiagnosis(raw, errorTypes),
+  });
+  assert.equal(calls, 2);
+  assert.equal(response.result.correction, "I am happy.");
+  assert.match(response.result.evaluate, /\p{Script=Han}/u);
+});
+
 test("Grammar requests a natural alternative even when the configured prompt makes it optional", async () => {
   const refine = "Could you tell me more about the meeting?";
   const { response } = await analyzeGrammar({

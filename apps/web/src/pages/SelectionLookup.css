@@ -5,7 +5,7 @@
   align-items: center;
   gap: .5rem;
   padding: .5rem .75rem;
-  font-size: .875rem;
+  font-size: var(--text-secondary);
   font-weight: 600;
   background: var(--paper);
   color: var(--ink);
