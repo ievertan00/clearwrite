@@ -6,6 +6,7 @@ import { WritingScreen } from "./screens/Writing";
 import { WordsScreen, ReviewSession } from "./screens/Words";
 import { PracticeScreen } from "./screens/Practice";
 import { AskScreen } from "./screens/Ask";
+import { ChatScreen } from "./screens/Chat";
 import { MeScreen, OverviewScreen, HandbookScreen, CoachScreen, NotesScreen } from "./screens/Me";
 import { SettingsScreen } from "./screens/Settings";
 
@@ -36,6 +37,7 @@ function screenFor(path: string): React.ReactNode {
     case "/write": return <WritingScreen />;
     case "/practice": return <PracticeScreen />;
     case "/ask": return <AskScreen />;
+    case "/chat": return <ChatScreen />;
     case "/review": return <ReviewSession />;
     case "/me": return <MeScreen />;
     case "/me/overview": return <OverviewScreen />;
@@ -58,11 +60,11 @@ export function App() {
   const root = "/" + (route.path.split("/")[1] || "home");
   const wordCard = route.path === "/words" && route.params.get("view") === "card";
   const wordLookup = route.path === "/words" && route.params.get("tab") === "lookup";
-  const immersive = wordCard || route.path === "/ask" || route.path === "/review" || route.params.get("immersive") === "1";
+  const immersive = wordCard || route.path === "/ask" || route.path === "/chat" || route.path === "/review" || route.params.get("immersive") === "1";
   const isSub = immersive || wordLookup || route.path === "/settings" || route.path.split("/").length > 2;
   const hideNav = immersive;
   const title = wordCard ? ["单词卡片", "Word cards"] : wordLookup ? ["查词", "Look up"]
-    : TITLES[route.path] || TITLES[root] || ["ClearWrite", "ClearWrite"];
+    : route.path === "/chat" ? ["英语对话", "English conversation"] : TITLES[route.path] || TITLES[root] || ["ClearWrite", "ClearWrite"];
   const activeNav = route.path === "/review" ? "/words" : root === "/me" ? "" : root;
 
   useLayoutEffect(() => {

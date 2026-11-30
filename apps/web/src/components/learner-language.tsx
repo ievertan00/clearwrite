@@ -7,6 +7,23 @@ export const learnerLanguageKey = "clearwrite.learner-language";
 // Only authored interface copy belongs here. Learning content and model output
 // keep their original language, even when they happen to match a UI label.
 export const beginnerCopy: Record<string, string> = {
+  "Conversations": "历史对话",
+  "English conversation": "英语对话",
+  "Speak naturally. Learn as you go.": "自然交流，在对话中学习。",
+  "What shall we talk about?": "今天想聊什么？",
+  "Choose a scenario or start with anything on your mind.": "选择一个场景，或自由地用英语交流。",
+  "Free conversation": "自由对话",
+  "Daily life": "日常生活",
+  "Workplace": "职场",
+  "Travel": "旅行",
+  "Interview": "面试",
+  "Delete conversation": "删除对话",
+  "Delete this conversation?": "确定删除此对话吗？",
+  "Language feedback": "语言反馈",
+  "Message": "消息",
+  "Write in English…": "使用英语输入…",
+  "Conversation could not be saved on this device.": "无法在此设备上保存对话。",
+  "Could not send message.": "无法发送消息，请重试。",
   "Page scrolling": "页面滚动",
   "Scroll to top": "回到顶部",
   "Scroll to bottom": "滚动到底部",

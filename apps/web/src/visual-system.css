@@ -164,7 +164,7 @@ p { overflow-wrap: anywhere; }
 .brand-mark svg { width: 24px; height: 24px; }
 .brand-wordmark { font-size: 1.5rem; font-weight: 750; letter-spacing: -.04em; white-space: nowrap; }
 .top-nav { display: flex; flex: 1; align-items: center; gap: .75rem; font-size: 1.0625rem; font-weight: 600; min-width: 0; }
-.nav-primary { display: grid; grid-template-columns: repeat(4, 1fr); flex: 0 0 auto; width: max-content; align-items: center; gap: .25rem; }
+.nav-primary { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex: 0 0 auto; width: max-content; align-items: stretch; gap: .25rem; }
 .nav-primary > .learning-menu { min-width: 0; }
 .nav-primary > .nav-link, .nav-primary > .learning-menu > summary { position: relative; min-height: var(--target-size); padding: .5rem 1.25rem; border-radius: var(--radius-control); color: var(--muted); }
 .nav-primary > .learning-menu > summary > .icon:not(.nav-item-icon) { display: none; }
@@ -970,17 +970,15 @@ p { overflow-wrap: anywhere; }
   .top-nav { gap: .5rem; font-size: .9375rem; }
 }
 /* Between the mobile layout and 1320px the primary nav has to give up width, otherwise the language switcher is clipped. */
-@media (min-width: 961px) and (max-width: 1240px) {
+@media (min-width: 1141px) and (max-width: 1320px) {
   .topbar { gap: 1rem; }
-  .nav-primary { grid-template-columns: repeat(4, auto); gap: 0; }
+  .nav-primary { gap: 0; }
   .nav-primary > .nav-link, .nav-primary > .learning-menu > summary { padding: .5rem .75rem; }
   .nav-tools { gap: .75rem; }
   .nav-utility { gap: .75rem; padding-left: .75rem; }
   .learner-language-menu > summary { padding: .5rem .625rem; }
 }
-@media (max-width: 960px) {
-  :root { --page-gutter: 1.25rem; }
-  html { scroll-padding-top: 6rem; }
+@media (max-width: 1140px) {
   .topbar { min-height: 72px; flex-wrap: wrap; justify-content: space-between; gap: 0; padding-block: 16px; padding-inline: calc(20px + var(--safe-left)) calc(20px + var(--safe-right)); }
   .topbar:has(.top-nav.is-open) { max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
   .brand-wordmark { font-size: 1.5rem; }
@@ -1006,6 +1004,10 @@ p { overflow-wrap: anywhere; }
   .learning-links { position: static; width: 100%; border: 0; padding: 0; }
   .settings-link { display: flex; width: auto; margin-left: 0; padding-inline: .75rem; }
   .settings-link span { display: inline; }
+}
+@media (max-width: 960px) {
+  :root { --page-gutter: 1.25rem; }
+  html { scroll-padding-top: 6rem; }
   .workspace { padding-top: 24px; padding-bottom: 48px; }
   .grammar-workspace { padding-top: 70px; }
   .columns { grid-template-columns: 1fr; }

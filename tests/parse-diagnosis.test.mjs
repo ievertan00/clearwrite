@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { parseDiagnosis, GRAMMAR_RESPONSE_SCHEMA } from "../lib/domain/parse-diagnosis.mjs";
 import { analyzeGrammar } from "../lib/application/grammar.mjs";
+import { hasInconsistentGrammarCorrection } from "../lib/domain/grammar-consistency.mjs";
 import { formatReviewEntry, parseReviewLog } from "../lib/db/review-log.mjs";
 import { dataToMarkdown } from "../lib/cli/commands/render.mjs";
 import fs from "node:fs";
@@ -14,6 +15,58 @@ const errorTypes = {
   ERROR_TYPES: {},
 };
 const opts = { logPath: path.join(os.tmpdir(), "igt-test-parse.log") };
+
+const inconsistentFeedback = {
+  correction: "", refine: "She goes to work.", evaluate: "The original contains grammatical errors.",
+  diagnoses: [{ error_type: "Grammar / Subject-Verb Agreement", severity: "Moderate", explanation: "Change go to goes." }], remember: "Check subject agreement.",
+};
+
+async function checkFeedback(outputs, text = "She go to work.") {
+  let calls = 0;
+  const result = await analyzeGrammar({
+    text, systemPrompt: "Return JSON.", language: "en",
+    getLLMManager: async () => ({
+      generateWithFallback: async (_input, prompt) => {
+        if (calls > 0) assert.match(prompt, /previous attempt identified objective errors/);
+        return JSON.stringify(outputs[Math.min(calls++, outputs.length - 1)]);
+      },
+      getCurrentProviderName: () => "fixture",
+    }),
+    parseDiagnosis: raw => parseDiagnosis(raw, errorTypes),
+  });
+  return { ...result, calls };
+}
+
+test("Grammar retries a missing correction rather than substituting refine", async () => {
+  const { response, calls } = await checkFeedback([inconsistentFeedback, { ...inconsistentFeedback, correction: "She goes to work." }]);
+  assert.equal(calls, 2);
+  assert.equal(response.result.correction, "She goes to work.");
+  assert.equal(response.data.correction, "She goes to work.");
+});
+
+test("Grammar rejects persistent contradictory feedback", async () => {
+  await assert.rejects(checkFeedback([inconsistentFeedback]), /identified errors but did not provide a correction/);
+});
+
+test("Grammar accepts optional style feedback without retrying", async () => {
+  const { response, calls } = await checkFeedback([{ correction: "", refine: "I'd like to ask a question.", evaluate: "The original is grammatically correct.", diagnoses: [{ error_type: "Style / Phrasing", severity: "Minor", explanation: "Optional: use a shorter phrase." }], remember: "" }], "I would like to ask a question.");
+  assert.equal(calls, 1);
+  assert.equal(response.result.correction, "");
+});
+
+test("Grammar consistency distinguishes objective errors from optional refinements", () => {
+  const original = "She go to work.";
+  for (const correction of ["", original, "No correction needed."]) {
+    assert.equal(hasInconsistentGrammarCorrection({ ...inconsistentFeedback, correction }, original), true);
+  }
+  assert.equal(hasInconsistentGrammarCorrection({ evaluate: "The original contains grammatical errors.", diagnoses: [] }, original), true);
+  assert.equal(hasInconsistentGrammarCorrection({ evaluate: "原句存在语法错误。", diagnoses: [] }, original), true);
+  assert.equal(hasInconsistentGrammarCorrection({ diagnoses: [{ error_type: "Mechanics / Capitalization", severity: "Minor", explanation: "Capitalize I." }] }, original), true);
+  assert.equal(hasInconsistentGrammarCorrection({ evaluate: "The original has no grammatical errors.", diagnoses: [{ error_type: "Style / Phrasing", severity: "Minor", explanation: "Optional: use a shorter phrase." }] }, original), false);
+  assert.equal(hasInconsistentGrammarCorrection({ evaluate: "原句语法正确。", diagnoses: [{ error_type: "Style / Phrasing", severity: "Minor", explanation: "可选：使用更简洁的表达。" }] }, original), false);
+  assert.equal(hasInconsistentGrammarCorrection({ evaluate: "原句不存在语法错误。", diagnoses: [] }, original), false);
+  assert.equal(hasInconsistentGrammarCorrection({ ...inconsistentFeedback, correction: "She goes to work." }, original), false);
+});
 
 for (const [language, expected] of [["zh-CN", "Simplified Chinese"], ["en", "English"]]) {
   test(`Grammar respects requested feedback language: ${language}`, async () => {

@@ -62,6 +62,11 @@ export function HomeScreen() {
     <div>
       <SectionTitle title={t("快捷开始", "Quick start")} />
       <div className="quick-grid">
+        <button type="button" className="quick-tile" onClick={() => go("/chat")}>
+          <span className="tile-icon"><Icon name="sparkles" size={19} /></span>
+          <strong>{t("英语对话", "English conversation")}</strong>
+          <small>{t("多轮对话与表达反馈", "Conversation & feedback")}</small>
+        </button>
         <button type="button" className="quick-tile" onClick={() => go("/write")}>
           <span className="tile-icon"><Icon name="pen" size={19} /></span>
           <strong>{t("写一句", "Check a sentence")}</strong>
