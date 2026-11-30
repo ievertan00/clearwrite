@@ -336,7 +336,7 @@ export function Ask({ active, view }: { active: boolean; view: "ask" | "notes" }
             placeholder={hasConversation ? t("Ask a follow-up. Add an example or tell us what is still unclear…") : t("Type your question here. Add a sentence or an example for context…")} />
           <div className="ask-composer-actions">
             <ModelSwitcher page="ask" disabled={busy} id={active && view === "ask" ? "workspace-model" : "ask-hidden-model"} />
-            <label className="ask-language-control" htmlFor="ask-answer-language">
+            <label className="response-language-control" htmlFor="ask-answer-language">
               <GuideText text="Answer language" />
               <select id="ask-answer-language" aria-describedby="ask-language-hint" title={t("Applies to your next answer. English examples stay in English.")} value={answerLanguage} onChange={event => setAnswerOverride(event.target.value as LearnerLanguage)}>
                 <option value="zh-CN" lang="zh-CN">中文讲解</option>

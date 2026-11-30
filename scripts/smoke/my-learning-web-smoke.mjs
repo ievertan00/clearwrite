@@ -110,6 +110,8 @@ try {
   assert.deepEqual(learningNav, otherNav, 'the primary navigation stays identical when switching between My learning and other pages');
   await page.evaluate(() => { location.hash = '#dashboard?days=30'; }); await ready();
   assert.equal(await page.$$eval('.my-learning-tabs a', nodes => nodes.length), 5);
+  assert.equal(await page.$eval('.my-learning-tabs a', node => getComputedStyle(node).fontSize), '15px', 'secondary navigation uses the shared control size');
+  assert.equal(await page.$eval('.growth-saved-label', node => getComputedStyle(node).fontSize), '15px', 'saved material labels remain readable');
   // The strip names the sub-page, so the title is no longer replaced by the tabs.
   assert.equal(await page.$eval('.my-learning-navigation-title', node => node.textContent), 'Overview');
   assert.equal(await page.$eval('.my-learning-navigation-kicker', node => node.textContent), 'My learning');
@@ -456,6 +458,8 @@ try {
   assert.equal(logShape.pageTitle, 'Practice log');
   assert.ok(logShape.comparison, 'answers share one comparison container');
   assert.equal(logShape.feedbackParagraphs, 2, 'multiline feedback stays in its reading section');
+  assert.equal(await page.$eval('.practice-log-feedback-body p', node => getComputedStyle(node).fontSize), '17px', 'feedback uses the learning reading size');
+  assert.equal(await page.$eval('.practice-log-answer dd', node => getComputedStyle(node).fontSize), '18px', 'answers use the example reading size');
   assert.equal(logShape.feedbackAlignment, 'justify', 'desktop feedback paragraphs are justified');
   assert.ok(logShape.feedbackWidthDelta < 1, 'feedback paragraphs fill the record content width');
   assert.ok(Math.abs(logShape.noteHeights[0] - logShape.noteHeights[1]) < 1, 'feedback columns are equal height');

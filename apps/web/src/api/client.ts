@@ -98,7 +98,7 @@ export const webApi = {
   pickFileSetting: (kind: "file" | "folder") => requestJson<{ path: string }>("/settings/files/pick", { method: "POST", body: JSON.stringify({ kind }), timeoutMs: 0 }),
   getDashboard: (options: { days?: number; offset?: number; limit?: number } = {}) => requestJson<LearningOverview>(`/dashboard?${new URLSearchParams({ days: String(options.days ?? 30), offset: String(options.offset ?? 0), limit: String(options.limit ?? 10) })}`),
   getOverviewPracticeLog: (summary = false) => requestJson<{ count: number; markdown?: string }>(summary ? "/dashboard/practice-log?summary=1" : "/dashboard/practice-log"),
-  checkGrammar: (text: string) => requestJson<any>("/grammar", { method: "POST", body: JSON.stringify({ text }) }),
+  checkGrammar: (text: string, language?: "zh-CN" | "en") => requestJson<any>("/grammar", { method: "POST", body: JSON.stringify({ text, language }), timeoutMs: 180_000 }),
   saveGrammar: (text: string, data: unknown) => requestJson<any>("/grammar/save", { method: "POST", body: JSON.stringify({ text, data }) }),
   translate: (text: string, direction: string) => requestJson<any>("/translation", { method: "POST", body: JSON.stringify({ text, direction }) }),
   // Model generation and provider retries can outlast the default request deadline.

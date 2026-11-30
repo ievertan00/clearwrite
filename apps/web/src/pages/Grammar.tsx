@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useGuideCopy, GuideText } from "../components/learner-language";
+import { useGuideCopy, GuideText, type LearnerLanguage } from "../components/learner-language";
 import { Icon } from "../components/Icon";
 import { State } from "../components/Page";
 import { ModelSwitcher } from "../components/model-settings";
@@ -12,7 +12,10 @@ import { androidApp } from "./AndroidWorkspace";
 import "./Writing.css";
 
 export function Grammar() {
-  const { t } = useGuideCopy();
+  const { t, language } = useGuideCopy();
+  const [feedbackOverride, setFeedbackOverride] = useState<LearnerLanguage>();
+  const feedbackLanguage = feedbackOverride ?? language;
+  const [checkedLanguage, setCheckedLanguage] = useState<LearnerLanguage>(feedbackLanguage);
   const [text, setText] = useState("");
   const [result, setResult] = useState<any>();
   const [busy, setBusy] = useState(false);
@@ -30,7 +33,12 @@ export function Grammar() {
     setResult(undefined);
     setDidSave(false);
     try {
-      setResult(await webApi.checkGrammar(submitted));
+      const response = await webApi.checkGrammar(submitted, feedbackLanguage);
+      if (feedbackLanguage === "zh-CN" && response.language !== "zh-CN") {
+        throw new Error("当前 Local Runtime 未确认中文释义设置，请重启 Local Runtime 后重试。");
+      }
+      setResult(response);
+      setCheckedLanguage(feedbackLanguage);
       setCheckedText(submitted);
     } catch (e: any) {
       setResult({ error: e.message });
@@ -59,12 +67,13 @@ export function Grammar() {
   }
 
   const data = result?.result || result?.data;
+  const feedbackText = (en: string, zh: string) => checkedLanguage === "zh-CN" ? zh : en;
   const diagnoses = (data?.diagnoses || []).map((item: any) =>
     typeof item === "string"
       ? { label: "Issue (Minor)", explanation: item }
       : {
           label: `${(item.error_type || "Issue").split(" / ").pop()} (${item.severity || "Minor"})`,
-          explanation: item.explanation || item.message || "No explanation provided.",
+          explanation: item.explanation || item.message || feedbackText("No explanation provided.", "暂无释义。"),
         },
   );
   const evaluation = (() => {
@@ -85,15 +94,15 @@ export function Grammar() {
     const issues = Array.isArray(data?.diagnoses) ? data.diagnoses : [];
     if (input && data?.correction && normalize(input) !== normalize(data.correction)) {
       const count = Math.max(1, issues.length);
-      return `The original sentence contains ${count === 1 ? "an error" : "several errors"}.`;
+      return feedbackText(`The original sentence contains ${count === 1 ? "an error" : "several errors"}.`, count === 1 ? "原句存在一处错误。" : "原句存在多处错误。");
     }
     if (issues.length) {
-      return "The original sentence is understandable overall, with some wording that could be improved.";
+      return feedbackText("The original sentence is understandable overall, with some wording that could be improved.", "原句整体可以理解，部分措辞可以优化。");
     }
     if (input && data?.refine && normalize(input) !== normalize(data.refine)) {
-      return "The original sentence is grammatically correct. The suggested change is an optional improvement to naturalness.";
+      return feedbackText("The original sentence is grammatically correct. The suggested change is an optional improvement to naturalness.", "原句语法正确，建议修改仅用于提升表达的自然度。");
     }
-    return "The original sentence is grammatically correct and clear.";
+    return feedbackText("The original sentence is grammatically correct and clear.", "原句语法正确，表达清晰。");
   })();
 
   return (
@@ -139,7 +148,16 @@ export function Grammar() {
           <span id="grammar-hint" className="sr-only">
             {busy ? t("Checking grammar and wording…") : t("Try writing it yourself first. Use AI feedback as your continuous learning guide.")}
           </span>
-          <ModelSwitcher disabled={busy || saving} />
+          <div className="grammar-composer-controls">
+            <ModelSwitcher disabled={busy || saving} />
+            <label className="response-language-control" htmlFor="grammar-feedback-language">
+              <GuideText text="Feedback language" />
+              <select id="grammar-feedback-language" title={t("Applies to your next check. English examples stay in English.")} value={feedbackLanguage} disabled={busy || saving} onChange={event => setFeedbackOverride(event.target.value as LearnerLanguage)}>
+                <option value="zh-CN" lang="zh-CN">中文解释</option>
+                <option value="en" lang="en">English</option>
+              </select>
+            </label>
+          </div>
           <button className="primary" type="submit" aria-busy={busy} disabled={busy || saving || !text.trim()}>
             {busy ? (
               <>
@@ -160,6 +178,7 @@ export function Grammar() {
       )}
       {data && (
         <div className="correction-detail" aria-live="polite">
+          <p className="grammar-feedback-language-note">{language === "zh-CN" ? "释义语言：" : "Feedback language: "}{checkedLanguage === "zh-CN" ? "中文" : "English"}{checkedLanguage !== feedbackLanguage && (language === "zh-CN" ? " · 下次检查时应用新语言" : " · New language applies on the next check")}</p>
           <DetailSection variant="evaluate" icon="info" title="Evaluate">
             <p>{evaluation}</p>
           </DetailSection>
@@ -190,11 +209,11 @@ export function Grammar() {
                 ))}
               </ul>
             ) : (
-              <p>No explanation provided.</p>
+              <p>{feedbackText("No explanation provided.", "暂无释义。")}</p>
             )}
           </DetailSection>
           <DetailSection variant="remember" icon="idea" title="Remember">
-            <p>{data.remember || "No reminder provided."}</p>
+            <p>{data.remember || feedbackText("No reminder provided.", "暂无学习提示。")}</p>
           </DetailSection>
           <div className="correction-actions">
             <p className="review-save-hint"><Icon name="bookmark" />{t("Save this feedback to your personalized learning log for revision later.")}</p>

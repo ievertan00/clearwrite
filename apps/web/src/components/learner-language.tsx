@@ -272,6 +272,8 @@ export const beginnerCopy: Record<string, string> = {
   "Settings": "设置",
   "Reset": "重置",
   "Answer language": "回答语言",
+  "Feedback language": "释义语言",
+  "Applies to your next check. English examples stay in English.": "应用于下一次语法检查，英文示例仍保留英文。",
   "Note language": "笔记语言",
   "Applies to your next answer. English examples stay in English.": "用于下一次生成的回答。英语例句仍保留英文。",
   "Save this answer": "保存这条回答",
