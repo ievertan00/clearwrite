@@ -51,7 +51,7 @@ export function checkGrammar({ input, output, expectations = {} }) {
   if (expectations.mustFix && expectations.mustFix.length) {
     // mustFix lists erroneous fragments that must NOT survive into the correction.
     const surviving = expectations.mustFix.filter(fragment => norm(correction).includes(norm(fragment)));
-    add("expected_errors_fixed", "hard", surviving.length === 0, surviving.length ? `still present: ${surviving.join("; ")}` : "");
+    add("expected_errors_fixed", "hard", Boolean(correction.trim()) && surviving.length === 0, !correction.trim() ? "required correction is missing" : surviving.length ? `still present: ${surviving.join("; ")}` : "");
   }
 
   if (expectations.mustKeep && expectations.mustKeep.length) {

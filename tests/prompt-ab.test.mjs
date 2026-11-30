@@ -67,6 +67,9 @@ test("grammar checks catch contract violations", () => {
   const unfixed = checkGrammar({ input, output: grammarOutput({ correction: "My brother works in a bank and he enjoy his job." }), expectations: { mustFix: ["enjoy his"] } });
   assert.ok(unfixed.find(check => check.id === "expected_errors_fixed" && !check.pass));
 
+  const missing = checkGrammar({ input, output: grammarOutput({ correction: "" }), expectations: { mustFix: ["enjoy his"] } });
+  assert.ok(missing.find(check => check.id === "expected_errors_fixed" && !check.pass));
+
   const clean = checkGrammar({ input: "The meeting has been moved to Friday.", output: grammarOutput({ correction: "", diagnoses: [] }), expectations: { clean: true } });
   assert.ok(clean.filter(check => check.level === "hard").every(check => check.pass));
 });

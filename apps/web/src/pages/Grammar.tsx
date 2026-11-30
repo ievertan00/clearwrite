@@ -9,6 +9,7 @@ import { CopyButton } from "../components/CopyButton";
 import { webApi } from "../api/client";
 import { GrammarFollowUp } from "./GrammarFollowUp";
 import { androidApp } from "./AndroidWorkspace";
+import { hasInconsistentGrammarCorrection, hasUsableGrammarCorrection } from "../../../../lib/domain/grammar-consistency.mjs";
 import "./Writing.css";
 
 export function Grammar() {
@@ -34,6 +35,10 @@ export function Grammar() {
     setDidSave(false);
     try {
       const response = await webApi.checkGrammar(submitted, feedbackLanguage);
+      const feedback = response.result || response.data;
+      if (hasInconsistentGrammarCorrection(feedback, submitted)) {
+        throw new Error(feedbackLanguage === "zh-CN" ? "模型识别出了错误，但未提供修正。请重新检查或切换模型。" : "The model identified errors but did not provide a correction. Please check again or choose another model.");
+      }
       if (feedbackLanguage === "zh-CN" && response.language !== "zh-CN") {
         throw new Error("当前 Local Runtime 未确认中文释义设置，请重启 Local Runtime 后重试。");
       }
@@ -68,6 +73,8 @@ export function Grammar() {
 
   const data = result?.result || result?.data;
   const feedbackText = (en: string, zh: string) => checkedLanguage === "zh-CN" ? zh : en;
+  const correction = hasUsableGrammarCorrection(data, checkedText) ? data.correction : "";
+  const noCorrection = feedbackText("No correction needed.", "无需修正。");
   const diagnoses = (data?.diagnoses || []).map((item: any) =>
     typeof item === "string"
       ? { label: "Issue (Minor)", explanation: item }
@@ -186,9 +193,9 @@ export function Grammar() {
             variant="correction"
             icon="check"
             title="Correction"
-            action={<CopyButton value={data.correction} label="Correction" />}
+            action={<CopyButton value={correction} label="Correction" />}
           >
-            <p>{data.correction ? <CorrectionText original={checkedText} correction={data.correction} /> : "No correction needed."}</p>
+            <p>{correction ? <CorrectionText original={checkedText} correction={correction} /> : noCorrection}</p>
           </DetailSection>
             <DetailSection
               variant="natural"
@@ -235,7 +242,7 @@ export function Grammar() {
           <GrammarFollowUp key={JSON.stringify([checkedText, data])} context={[
             `Original sentence: ${checkedText}`,
             `Evaluation: ${evaluation}`,
-            `Correction: ${data.correction || "No correction needed."}`,
+            `Correction: ${correction || noCorrection}`,
             data.refine ? `More natural: ${data.refine}` : "",
             `Why: ${diagnoses.map((item: { label: string; explanation: string }) => `${item.label}: ${item.explanation}`).join("\n") || "No explanation provided."}`,
             `Remember: ${data.remember || "No reminder provided."}`,
