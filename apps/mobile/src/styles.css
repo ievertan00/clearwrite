@@ -514,6 +514,16 @@ html[data-igt-ime="true"] .dock-actions { position: static; padding-bottom: 8px;
 .bubble--user { align-self: flex-end; background: var(--primary); color: var(--primary-ink); border-bottom-right-radius: 6px; }
 .bubble--ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
 .chat-stream { display: flex; flex-direction: column; gap: 12px; padding: 8px 0 16px; }
+.mobile-conversation { display:flex; flex-direction:column; min-height:0; height:100%; gap:12px; }
+.mobile-conversation-tools,.mobile-conversation-scenarios { display:flex; flex-wrap:wrap; gap:8px; }
+.mobile-conversation-stream { flex:1; min-height:0; overflow:auto; }
+.mobile-conversation-stream .bubble { white-space:pre-wrap; overflow-wrap:anywhere; }
+.mobile-conversation-composer { display:flex; gap:8px; align-items:flex-end; padding-bottom:8px; }
+.mobile-conversation-composer textarea { flex:1; min-width:0; min-height:48px; max-height:120px; resize:vertical; }
+.mobile-conversation-history,.mobile-conversation-feedback { width:100%; text-align:left; padding:12px; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere; }
+.mobile-conversation-history { display:grid; gap:6px; background:transparent; color:inherit; }
+.mobile-conversation-feedback strong,.mobile-conversation-feedback del { display:block; margin-top:6px; }
+.mobile-conversation-feedback summary { font-weight:600; cursor:pointer; }
 
 .ring { position: relative; flex: none; display: grid; place-items: center; }
 .ring-track { stroke: var(--surface-3); }

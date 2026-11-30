@@ -7,6 +7,7 @@ import { MyLearningNavigation, myLearningRoutes } from "./pages/MyLearning";
 import { useGuideCopy, LearnerLanguageSwitch, GuideText } from "./components/learner-language";
 import { Icon } from "./components/Icon";
 import { Ask } from "./pages/Ask";
+import { Chat } from "./pages/Chat";
 import { SelectionLookup } from "./pages/SelectionLookup";
 import { webApi } from "./api/client";
 import { VocabularyLibrary } from "./pages/VocabularyLibrary";
@@ -28,6 +29,7 @@ type Route =
   | "word-library"
   | "practice"
   | "ask"
+  | "chat"
   | "handbook"
   | "coach"
   | "settings";
@@ -39,15 +41,17 @@ const items: Array<[Route, string]> = [
   ["word-library", "Saved words"],
   ["practice", "Practice"],
   ["ask", "Ask"],
+  ["chat", "Chat"],
   ["handbook", "Handbook"],
   ["coach", "Learning reports"],
   ["settings", "Model settings"],
 ];
-const primaryRoutes = ["word-lookup", "practice", "ask"] as const satisfies readonly Route[];
+const primaryRoutes = ["word-lookup", "practice", "ask", "chat"] as const satisfies readonly Route[];
 const primaryNavIcons: Record<(typeof primaryRoutes)[number], "word-lookup" | "practice" | "ask"> = {
   "word-lookup": "word-lookup",
   practice: "practice",
   ask: "ask",
+  chat: "ask",
 };
 const navigationGroups: Array<{ label: string; routes: Array<[Route, string]> }> = [
   {
@@ -119,6 +123,7 @@ export function App() {
     dashboard: practiceLogView ? <PracticeLog /> : <Dashboard />,
     translation: <Express />,
     ask: null,
+    chat: <Chat />,
     "word-review": <WordReview />,
     "word-library": <VocabularyLibrary renderDetails={entry => <WordDetails entry={entry} examples={[entry.example, entry.example2, entry.example3].filter(Boolean)} />} />,
     "word-lookup": <WordLookup />,
@@ -189,7 +194,7 @@ export function App() {
               <div className="learning-links">
                 {group.routes.map(([key, label]) => (
                   <a key={key} href={"#" + key} aria-current={route === key ? "page" : undefined}>
-                    <Icon name={key} />
+                    <Icon name={key === "chat" ? "ask" : key} />
                     {label}
                   </a>
                 ))}

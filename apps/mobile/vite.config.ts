@@ -8,7 +8,7 @@ const apiPort = Number(process.env.IGT_DEV_API_PORT || 18964);
 const apiTarget = `http://127.0.0.1:${apiPort}`;
 const proxied = [
   "/status-message", "/dashboard", "/grammar", "/translation", "/runtime",
-  "/coach", "/review", "/vocab", "/ask", "/word", "/practice", "/handbook",
+  "/coach", "/review", "/vocab", "/ask", "/chat", "/word", "/practice", "/handbook",
   "/settings", "/tts", "/health",
 ];
 
