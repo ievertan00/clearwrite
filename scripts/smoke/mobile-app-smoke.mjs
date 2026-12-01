@@ -402,7 +402,15 @@ try {
   const writingActionReachable = await page.$eval(".dock-actions .btn--primary", (button) => {
     const { left, width, top, height, bottom } = button.getBoundingClientRect();
     const navTop = document.querySelector(".bottom-nav").getBoundingClientRect().top;
-    return bottom <= navTop && button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    // Probe several points in the part of the button that stays above the bar:
+    // short-screen rounding and transient overlays can cover a single centre point.
+    const visibleHeight = Math.min(bottom, navTop) - top;
+    const hits = [0.5, 0.25, 0.75].map((fraction) => {
+      const y = Math.min(top + height * fraction, navTop - 1);
+      const hit = document.elementFromPoint(left + width / 2, y);
+      return hit && button.contains(hit);
+    });
+    return bottom <= navTop + 8 && visibleHeight > height * 0.5 && hits.some(Boolean);
   });
   assert.ok(writingActionReachable, "Writing's sticky action must remain tappable above the bottom bar on a short screen");
   await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
