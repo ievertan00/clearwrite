@@ -56,7 +56,7 @@ test("an unrecognized word returns spelling guidance without generating a fake e
   assert.equal(result.status, 422);
   assert.equal(result.body.error.code, "WORD_NOT_FOUND");
   assert.match(result.body.error.message, /spelling/i);
-  assert.match(result.body.error.message, /scrutiny/);
+  assert.doesNotMatch(result.body.error.message, /scrutiny/);
   assert.equal(result.body.data, undefined);
   assert.equal(result.body.error.retryable, false);
   assert.equal(calls.length, 1);
@@ -143,7 +143,7 @@ test("invalid entry shapes and oversized fields cannot reach the client as dicti
 test("provider failures are not retried as JSON repair", async () => {
   const result = await lookup([new Error("Provider request timed out (60s)")]);
   assert.equal(result.status, 502);
-  assert.equal(result.body.error.message, "Provider request timed out (60s)");
+  assert.equal(result.body.error.message, "The model request failed. Check model settings and try again.");
   assert.equal(calls.length, 1);
 });
 
@@ -169,10 +169,10 @@ test("an invalid Chinese counterpart stops before dictionary lookup", async () =
   }
 });
 
-test("Chinese translation failures preserve provider errors and do not generate a dictionary entry", async () => {
+test("Chinese translation failures hide provider errors and do not generate a dictionary entry", async () => {
   const result = await lookup([new Error("Translation service unavailable")], "仔细审查");
   assert.equal(result.status, 502);
-  assert.equal(result.body.error.message, "Translation service unavailable");
+  assert.equal(result.body.error.message, "The model request failed. Check model settings and try again.");
   assert.equal(calls.length, 1);
 });
 

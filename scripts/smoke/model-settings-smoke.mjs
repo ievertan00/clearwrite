@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import http from "node:http";
 import { ConfigLoader } from "../../lib/shared/config-loader.mjs";
 import { registerLlmSettingsRoutes } from "../../lib/server/routes/llm-settings.mjs";
@@ -8,7 +9,7 @@ import { dispatch, register } from "../../lib/server/router.mjs";
 import { initializeLLMProviders } from "../../lib/server/llm/init.mjs";
 import { requestModelManager } from "../../lib/server/llm/request-model.mjs";
 
-const root = fs.mkdtempSync(path.join(process.cwd(), ".cache", "model-settings-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "model-settings-"));
 const originalEnv = { ...process.env };
 const calls = [];
 const server = http.createServer(async (req, res) => {
@@ -63,6 +64,11 @@ try {
   const cloudId = a.activeProfileId;
   assert.ok(cloudId);
   assert.ok(!JSON.stringify(a).includes("cloud-secret"));
+  const previousCalls = calls.length;
+  const changedEndpoint = await request("POST", "/settings/llm/test", { profileId: cloudId, model: "probe", baseUrl: `${endpoint}/different/v1` });
+  assert.equal(changedEndpoint.status, 400, "saved credentials require the original endpoint");
+  assert.equal(calls.length, previousCalls, "validation rejects incompatible settings before network access");
+  assert.equal((await save("CloudRenamed", "custom", "", cloudId)).status, 400, "changing an authenticated endpoint requires replacing or clearing its key");
   const b = await save("Local", "custom");
   assert.equal(b.status, 200);
   const localId = b.activeProfileId;
@@ -82,7 +88,11 @@ try {
   const connection = await request("POST", "/settings/llm/test", { profileId: localId, model: "probe", baseUrl: `${endpoint}/probe/v1` });
   assert.equal(connection.status, 200);
   assert.equal(calls.at(-1).authorization?.trim(), "Bearer", "testing keyless setup cannot reuse the active key");
-  const edited = await save("CloudUpdated", "custom", "", cloudId);
+  const edited = await request("POST", "/settings/llm", {
+    profileId: cloudId, profileName: "CloudUpdated", provider: "custom",
+    models: { custom: { flash: "CloudUpdated-flash", pro: "CloudUpdated-pro" } },
+    baseUrls: { CustomApiBase: `${endpoint}/Cloud/v1` },
+  });
   assert.equal(edited.profiles.length, 3);
   assert.deepEqual(loader.load().CustomApiKeys, ["cloud-secret#with$characters"], "special key characters survive dotenv reload");
   await manager.generate("hello", "test", { taskType: "practice" });

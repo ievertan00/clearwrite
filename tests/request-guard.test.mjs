@@ -24,10 +24,17 @@ test("unknown hosts and cross-origin browser requests are rejected", () => {
   const crossOrigin = capture();
   assert.equal(guardRequest({ headers: { host: "127.0.0.1:8787", origin: "http://attacker.example" } }, crossOrigin), false);
   assert.equal(crossOrigin.status, 403);
+  const crossPort = capture();
+  assert.equal(guardRequest({ headers: { host: "127.0.0.1:8787", origin: "http://127.0.0.1:5173" } }, crossPort), false);
 
   const malformed = capture();
   assert.equal(guardRequest({ headers: { host: "127.0.0.1:8787", origin: "not-a-url" } }, malformed), false);
   assert.equal(malformed.status, 403);
+});
+
+test("configuration writes require a local socket peer", () => {
+  assert.equal(guardRequest({ method: "POST", url: "/settings/llm/test", socket: { remoteAddress: "192.0.2.10" } }, capture()), false);
+  assert.equal(guardRequest({ method: "POST", url: "/settings/llm", socket: { remoteAddress: "::ffff:127.0.0.1" } }, capture()), true);
 });
 
 test("same-origin browser requests pass and preflight echoes only the caller origin", async () => {
