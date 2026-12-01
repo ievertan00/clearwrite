@@ -1,7 +1,6 @@
 <p align="center">
-  <img src="assets/visions/ClearWrite_%20Local-first%20writing%20and%20learning.png" alt="ClearWrite：Write. Learn. Improve. 本地优先、Markdown 学习记录、Web / CLI / Android 与本地大模型" width="820">
+  <img src="assets/readme/hero-zh.svg" alt="ClearWrite：用自己的句子，学英语母语者怎么表达" width="820">
 </p>
-
 
 # ClearWrite · 本地 AI 英语写作与学习
 
