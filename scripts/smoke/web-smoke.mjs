@@ -10,7 +10,7 @@ const server = await preview({
 try {
   const browser = await puppeteer.launch({
     headless: true,
-    executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || "C:\\Users\\Evertan\\.cache\\puppeteer\\chrome\\win64-153.0.8010.36\\chrome-win64\\chrome.exe",
+    ...(process.env.PUPPETEER_EXECUTABLE_PATH ? { executablePath: process.env.PUPPETEER_EXECUTABLE_PATH } : {}),
     args: ["--no-sandbox"],
   });
   try {
@@ -26,7 +26,7 @@ try {
       if (path === "/runtime") {
         await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ runtime: "local", storage: { database: "sqlite", assets: "markdown" } }) });
       } else if (path === "/dashboard") {
-        await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ days: 30, summary: [], events: [], pagination: { total: 0, limit: 10, offset: 0, hasMore: false }, coverage: [], undated: 0, patterns: [] }) });
+        await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ days: 30, summary: [], events: [], pagination: { total: 0, limit: 10, offset: 0, hasMore: false }, coverage: [], undated: 0, patterns: [], savedMaterial: { grammar: 0, ask: 0 }, effort: { daily: [], weekly: [], monthly: [], momentum: { current: 0, previous: 0, percent: null } }, priorities: [] }) });
       } else if (path === "/coach") {
         await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ days: 90, checks: 2, patterns: [], coverage: { grammar: 2, unclassified: 0, excludedOtherSources: 0, undated: 0 } }) });
       } else if (path === "/handbook") {

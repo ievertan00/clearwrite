@@ -10,13 +10,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { collectBoundaryViolations, dependencies, sourceFiles } from "./helpers/architecture-dependencies.mjs";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
 const cliRoot = path.join(projectRoot, "lib", "cli");
-
-// Directories the CLI must never import from.
-const FORBIDDEN_PREFIXES = ["lib/db/", "lib/application/", "lib/server/", "lib/features/", "apps/"];
 
 // Each entry: "relative-source -> relative-target". Adding a new entry is a
 // deliberate architecture decision and requires a reason in the comment.
@@ -49,41 +48,8 @@ const KNOWN_EXCEPTIONS = new Set([
   "igt.mjs -> lib/server/llm/cli-models.mjs",
 ]);
 
-const IMPORT_PATTERN = /(?:from\s*|import\s*\()\s*["'](\.\.?\/[^"']+)["']/g;
-
-function walk(dir) {
-  const files = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...walk(full));
-    else if (entry.name.endsWith(".mjs")) files.push(full);
-  }
-  return files;
-}
-
-function rel(file) {
-  return path.relative(projectRoot, file).replaceAll("\\", "/");
-}
-
-function collectViolations() {
-  const found = new Set();
-  const files = [...walk(cliRoot), path.join(projectRoot, "igt.mjs")];
-  for (const file of files) {
-    const source = fs.readFileSync(file, "utf8");
-    for (const match of source.matchAll(IMPORT_PATTERN)) {
-      const target = path.resolve(path.dirname(file), match[1]);
-      const relTarget = rel(target);
-      if (!FORBIDDEN_PREFIXES.some((prefix) => relTarget.startsWith(prefix))) continue;
-      found.add(`${rel(file)} -> ${relTarget}`);
-    }
-  }
-  return found;
-}
-
 test("CLI does not add new imports into internal layers", () => {
-  const newViolations = [...collectViolations()]
-    .filter((key) => !KNOWN_EXCEPTIONS.has(key))
-    .sort();
+  const newViolations = collectBoundaryViolations(projectRoot, [...sourceFiles(cliRoot), path.join(projectRoot, "igt.mjs")], KNOWN_EXCEPTIONS);
   assert.deepEqual(
     newViolations,
     [],
@@ -91,12 +57,25 @@ test("CLI does not add new imports into internal layers", () => {
   );
 });
 
-test("grandfathered exceptions still exist and stay honest", () => {
-  const observed = collectViolations();
-  const stale = [...KNOWN_EXCEPTIONS].filter((key) => !observed.has(key)).sort();
-  assert.deepEqual(
-    stale,
-    [],
-    `Exception(s) no longer match any import — remove them from KNOWN_EXCEPTIONS:\n${stale.join("\n")}`,
-  );
+test("syntax tree captures source imports and ignores comments or string literals", () => {
+  assert.deepEqual(dependencies(`// import './ignored.mjs'\nconst text = "require('./ignored.js')";\nimport './side-effect.mjs';\nexport * from './barrel.js';\nimport('./dynamic.mjs');\nrequire('./common.cjs');\nimport(name);`), ["./side-effect.mjs", "./barrel.js", "./dynamic.mjs", "./common.cjs", null]);
+});
+
+test("mixed file extensions and indirect re-exports are checked; unused exceptions never block cleanup", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "igt-architecture-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const put = (relative, source) => {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, source); return file;
+  };
+  const cli = put("lib/cli/entry.js", "import '../shared/barrel.js';");
+  put("lib/shared/barrel.js", "export * from '../domain/helper.ts';");
+  put("lib/domain/helper.ts", "export type Example = string; export * from '../db/store.cjs';");
+  put("lib/db/store.cjs", "module.exports = {};");
+  const stale = new Set(["lib/cli/removed.mjs -> lib/db/store.cjs"]);
+  assert.deepEqual(collectBoundaryViolations(root, [cli], stale), ["lib/domain/helper.ts -> lib/db/store.cjs"]);
+  put("lib/domain/helper.ts", "export async function load(name: string) { return import(name); }");
+  assert.deepEqual(collectBoundaryViolations(root, [cli], stale), ["lib/domain/helper.ts -> unresolved or computed module dependency"]);
+  put("lib/domain/helper.ts", "export const pure = true;");
+  assert.deepEqual(collectBoundaryViolations(root, [cli], stale), []);
 });
