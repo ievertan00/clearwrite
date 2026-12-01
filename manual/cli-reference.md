@@ -1,28 +1,5 @@
 # CLI 命令行使用参考
 
-<cite>
-**本文引用的文件**
-- [README.md](../README.md)
-- [package.json](../package.json)
-- [igt.mjs](../igt.mjs)
-- [apps/local/server.mjs](../apps/local/server.mjs)
-- [lib/cli/commands/registry.mjs](../lib/cli/commands/registry.mjs)
-- [lib/cli/commands/dispatch.mjs](../lib/cli/commands/dispatch.mjs)
-- [lib/cli/commands/help.mjs](../lib/cli/commands/help.mjs)
-- [lib/cli/commands/grammar.mjs](../lib/cli/commands/grammar.mjs)
-- [lib/cli/commands/translation.mjs](../lib/cli/commands/translation.mjs)
-- [lib/cli/commands/listen.mjs](../lib/cli/commands/listen.mjs)
-- [lib/cli/commands/render.mjs](../lib/cli/commands/render.mjs)
-- [lib/cli/commands/model.mjs](../lib/cli/commands/model.mjs)
-- [lib/cli/commands/chat.mjs](../lib/cli/commands/chat.mjs)
-- [lib/cli/commands/review.mjs](../lib/cli/commands/review.mjs)
-- [lib/cli/commands/quiz.mjs](../lib/cli/commands/quiz.mjs)
-- [lib/cli/commands/learning.mjs](../lib/cli/commands/learning.mjs)
-- [lib/cli/commands/stats.mjs](../lib/cli/commands/stats.mjs)
-- [lib/cli/server-manager.mjs](../lib/cli/server-manager.mjs)
-- [lib/shared/config-loader.mjs](../lib/shared/config-loader.mjs)
-</cite>
-
 ## 目录
 1. [简介](#简介)
 2. [如何运行 IGT CLI](#如何运行-igt-cli)
@@ -44,10 +21,6 @@ ClearWrite 的 IGT CLI 是一个面向终端、脚本和自动化流程的学习
 
 IGT 不是简单的网页包装器；它会在当前进程里启动 ClearWrite Local Runtime，再通过 `api-client` 调用后端服务。Web/Mobile、Android 开发模式和 CLI 都依赖同一组学习数据和模型设置，因此同一个错误在不同界面可能得到相似的结果来源，但具体任务模型仍可各自配置。
 
-**本节来源**
-- [三种使用形态](../README.md#5-三种使用形态)
-- [package.json:1-10](../package.json#L1-L10)
-
 ## 如何运行 IGT CLI
 
 ### 入口
@@ -68,15 +41,6 @@ flowchart TD
     Interactive --> Commands["解析 / 命令或直接输入文本"]
     Commands --> Backend["向后端 API 发送请求"]
 ```
-
-**图示来源**
-  - [igt.mjs:120-180](../igt.mjs#L120-L180)
-- [server-manager.mjs:40-117](../lib/cli/server-manager.mjs#L40-L117)
-
-**本节来源**
-- [package.json:4-8](../package.json#L4-L8)
-- [igt.mjs:120-180](../igt.mjs#L120-L180)
-- [server-manager.mjs:1-39](../lib/cli/server-manager.mjs#L1-L39)
 
 ## 通用语法与交互模式
 
@@ -106,14 +70,6 @@ flowchart TD
     Handler --> Output
 ```
 
-**图示来源**
-- [igt.mjs:150-200](../igt.mjs#L150-L200)
-- [dispatch.mjs:120-200](../lib/cli/commands/dispatch.mjs#L120-L200)
-
-**本节来源**
-- [igt.mjs:1-30](../igt.mjs#L1-L30)
-- [dispatch.mjs:120-200](../lib/cli/commands/dispatch.mjs#L120-L200)
-
 ## 命令分组参考
 
 下面按学习目标组织常用命令。每个命令包含：用途、输入形式、典型输出、适用场景和可复制命令示例。
@@ -139,9 +95,6 @@ flowchart TD
   - `echo "I look forward to meet you" | node igt.mjs`
   - `cat grammar_input.txt | node igt.mjs`
 
-**本节来源**
-- [grammar.mjs:1-75](../lib/cli/commands/grammar.mjs#L1-L75)
-
 #### 渲染结果（内部流程，非用户命令）
 - **用途**：将语法检查的结构化数据输出为标准章节，适合流水线二次加工。
 - **输入形式**
@@ -154,9 +107,6 @@ flowchart TD
   - 自动化报告、日志整理、批量导出。
 - **示例**
   - 由语法检查结果自动生成，无需用户调用。
-
-**本节来源**
-- [render.mjs:1-105](../lib/cli/commands/render.mjs#L1-L105)
 
 ### 翻译类
 #### `/translate` — 中英文翻译
@@ -176,10 +126,6 @@ flowchart TD
 - **命令示例**
   - 在交互提示符输入 `/translate 我想问同事能不能把会议挪到周五`
   - 在交互提示符输入 `/translate Could you send me the document?`
-
-**本节来源**
-- [translation.mjs:1-66](../lib/cli/commands/translation.mjs#L1-L66)
-- [功能详解 · 翻译](../README.md#3-功能详解)
 
 ### 练习与测试类
 #### `/practice` — 句子练习
@@ -203,10 +149,6 @@ flowchart TD
   - 在交互提示符输入 `/practice --context work-study --style formal`
   - 在交互提示符输入 `/practice sentence 3`
 
-**本节来源**
-- [功能详解 · 练习](../README.md#3-功能详解)
-- [help.mjs:28-47](../lib/cli/commands/help.mjs#L28-L47)
-
 #### 练习反馈格式（内部模块，非用户命令）
 - **用途**：`quiz.mjs` 负责把练习结果格式化为反馈，不作为 CLI 命令分发。
 - **输入形式**
@@ -218,9 +160,6 @@ flowchart TD
   - 练习自动化打分、报告生成。
 - **实际入口**
   - `/practice` 控制题目数量、难度与场景；`quiz.mjs` 不由用户直接调用。
-
-**本节来源**
-- [quiz.mjs:1-97](../lib/cli/commands/quiz.mjs#L1-L97)
 
 ### 复习类
 #### `/word review N` — 间隔重复卡片
@@ -241,10 +180,6 @@ flowchart TD
   - `/word review 10`
   - `/word review 5`（在 `node igt.mjs` 的提示符中输入）
 
-**本节来源**
-- [review.mjs:1-183](../lib/cli/commands/review.mjs#L1-L183)
-- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
-
 ### 学习统计类
 #### `/stats` — 学习概况
 - **用途**：查看一段时间内的学习记录概览和时间线。
@@ -264,16 +199,9 @@ flowchart TD
 - **命令示例**
   - `/stats --days 30 --limit 20`
 
-**本节来源**
-- [stats.mjs:1-57](../lib/cli/commands/stats.mjs#L1-L57)
-- [learning.mjs:13-82](../lib/cli/commands/learning.mjs#L13-L82)
-
 #### 与 `/today` 的关系
 - `/stats` 与今日学习建议共同帮助用户快速开始复习或练习。
 - 当有词汇卡等待复习时，它会引导用户切换到 `/word review`。
-
-**本节来源**
-- [stats.mjs:14-57](../lib/cli/commands/stats.mjs#L14-L57)
 
 ### 学习手册类
 #### `/handbook` — 浏览保存的检查记录
@@ -298,10 +226,6 @@ flowchart TD
   - `/handbook --diagnosis none`
   - `/handbook --search a book --limit 5`
 
-**本节来源**
-- [handbook.mjs:1-88](../lib/cli/commands/handbook.mjs#L1-L88)
-- [help.mjs:47-62](../lib/cli/commands/help.mjs#L47-L62)
-
 ### 学习概览与分析类
 #### `/coach` — 错误规律分析
 - **用途**：分析保存的语法检查中的重复错误模式，并可请求 AI 解释特定错误类型的原因和语法规则。
@@ -321,10 +245,6 @@ flowchart TD
   - `/coach --days 90`
   - `/coach --type Articles`
   - `/coach --type Articles --refresh`
-
-**本节来源**
-- [learning.mjs:13-64](../lib/cli/commands/learning.mjs#L13-L64)
-- [help.mjs:39-47](../lib/cli/commands/help.mjs#L39-L47)
 
 ### 模型与配置类
 #### `/model` — 切换语言模型
@@ -348,10 +268,6 @@ flowchart TD
   - `/model grammar gemma4:12b`
   - `/model chat reset`
 
-**本节来源**
-- [model.mjs:1-91](../lib/cli/commands/model.mjs#L1-L91)
-- [功能详解 · 设置与辅助](../README.md#3-功能详解)
-
 ### 对话类
 #### `/chat` — 英语对话
 - **用途**：进行非持久化的英语对话练习；每次回复会附带温和的纠错。
@@ -371,9 +287,6 @@ flowchart TD
 - **命令示例**
   - `/chat`
   - `/chat` 然后在对话中输入 `/voice on`
-
-**本节来源**
-- [chat.mjs:1-104](../lib/cli/commands/chat.mjs#L1-L104)
 
 ### 音频与语音类
 #### `/listen` — 播放音频（仅在 `/chat` 会话内）
@@ -403,10 +316,6 @@ flowchart TD
   - `/voice off`
   - `/voice status`
 
-**本节来源**
-- [listen.mjs:1-36](../lib/cli/commands/listen.mjs#L1-L36)
-- [chat.mjs:74-104](../lib/cli/commands/chat.mjs#L74-L104)
-
 ## CLI 与 Web/Mobile 的关系
 
 | 维度 | 关系 |
@@ -431,15 +340,6 @@ graph TB
     Server --> Db["本地 SQLite"]
     Server --> Md["本地 Markdown 文件"]
 ```
-
-**图示来源**
-- [server-manager.mjs:40-117](../lib/cli/server-manager.mjs#L40-L117)
-- [config-loader.mjs:70-200](../lib/shared/config-loader.mjs#L70-L200)
-- [三种使用形态](../README.md#5-三种使用形态)
-
-**本节来源**
-- [三种使用形态](../README.md#5-三种使用形态)
-- [server-manager.mjs:1-39](../lib/cli/server-manager.mjs#L1-L39)
 
 ## 环境变量与配置文件
 
@@ -479,11 +379,6 @@ graph TB
 4. 解析默认值和 Vault/DataDir 相关路径。
 5. 提供最终配置给 CLI、后端和服务管理器。
 
-**本节来源**
-- [config-loader.mjs:1-100](../lib/shared/config-loader.mjs#L1-L100)
-- [config-loader.mjs:100-200](../lib/shared/config-loader.mjs#L100-L200)
-- [server-manager.mjs:20-40](../lib/cli/server-manager.mjs#L20-L40)
-
 ## 排错要点
 
 ### 模型不可用或请求失败
@@ -497,11 +392,6 @@ graph TB
 - 确认云端服务正常运行，不要只重启 IGT。
 - CLI 中可先用 `/model list` 和 `/model <task> reset` 确认任务模型。
 
-**参考位置**
-- [/grammar 错误分支](../lib/cli/commands/grammar.mjs#L20-L48)
-- [/translate 错误分支](../lib/cli/commands/translation.mjs#L20-L48)
-- [/chat 错误分支](../lib/cli/commands/chat.mjs#L30-L64)
-
 ### 端口冲突或 Local Runtime 无法启动
 **现象**
 - 提示启动超时。
@@ -513,10 +403,6 @@ graph TB
 - 查看运行锁是否存在且 PID、端口有效。
 - 显式设置 `IGT_SERVER_PORT` 测试其他端口。
 - 确保旧进程不再监听该端口。
-
-**参考位置**
-- [server-manager.mjs:1-39](../lib/cli/server-manager.mjs#L1-L39)
-- [server-manager.mjs:40-95](../lib/cli/server-manager.mjs#L40-L95)
 
 ### JSON Schema 校验失败
 **现象**
@@ -530,10 +416,6 @@ graph TB
 - 将复杂推理任务交给专门模型，不要让轻量模型处理全部工作。
 - 对自动化流程增加输出校验层，捕获缺失字段和非法数组。
 
-**参考位置**
-- [config-loader.mjs:1-40](../lib/shared/config-loader.mjs#L1-L40)
-- [render.mjs:25-88](../lib/cli/commands/render.mjs#L25-L88)
-
 ### 数据路径找不到或写入失败
 **现象**
 - `Config file not found`。
@@ -546,11 +428,6 @@ graph TB
 - 确认输出目录可写。
 - 检查 `DbPath` 是否指向预期的 SQLite 数据库。
 
-**参考位置**
-- [config-loader.mjs:1-20](../lib/shared/config-loader.mjs#L1-L20)
-- [config-loader.mjs:130-200](../lib/shared/config-loader.mjs#L130-L200)
-- [render.mjs:99-105](../lib/cli/commands/render.mjs#L99-L105)
-
 ### 会话状态与旧版本后端不兼容
 **现象**
 - 启动时报“运行的 Local Runtime 不支持 CLI 模型设置，请在启动 IGT 之前重新启动”。
@@ -558,16 +435,6 @@ graph TB
 **排查**
 - 重启现有后端 Runtime，使 CLI 能检测到新能力。
 - 确认没有残留僵尸进程。
-
-**参考位置**
-- [server-manager.mjs:20-39](../lib/cli/server-manager.mjs#L20-L39)
-
-**本节来源**
-- [grammar.mjs:20-48](../lib/cli/commands/grammar.mjs#L20-L48)
-- [translation.mjs:20-48](../lib/cli/commands/translation.mjs#L20-L48)
-- [chat.mjs:30-64](../lib/cli/commands/chat.mjs#L30-L64)
-- [server-manager.mjs:40-95](../lib/cli/server-manager.mjs#L40-L95)
-- [config-loader.mjs:1-40](../lib/shared/config-loader.mjs#L1-L40)
 
 ## 快速速查表
 
@@ -584,8 +451,3 @@ graph TB
 | 对话 | `/chat` | `/chat` | 交互会话 | 对话回复 + 错误纠正 |
 | 音频 | `/listen`（仅在 `/chat` 内） | `/listen --stop` | 文本参数 | 语音输出或不可用提示 |
 | 渲染 | 由语法检查结果产生 | 自动输出 | 内部数据结构 | 章节化学习结果 |
-
-**本节来源**
-- [registry.mjs:1-42](../lib/cli/commands/registry.mjs#L1-L42)
-- [dispatch.mjs:85-200](../lib/cli/commands/dispatch.mjs#L85-L200)
-- [help.mjs:28-80](../lib/cli/commands/help.mjs#L28-L80)

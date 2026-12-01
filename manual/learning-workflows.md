@@ -1,15 +1,5 @@
 # 常见学习任务与工作流
 
-<cite>
-**本文引用的文件**
-- [README.md](../README.md)
-- [Practice.tsx](../apps/web/src/pages/Practice.tsx)
-- [Ask.tsx](../apps/web/src/pages/Ask.tsx)
-- [MyLearning.tsx](../apps/web/src/pages/MyLearning.tsx)
-- [practice.mjs](../lib/application/practice.mjs)
-- [coach-report.mjs](../lib/application/coach-report.mjs)
-</cite>
-
 ## 目录
 1. [引言](#引言)
 2. [项目结构](#项目结构)
@@ -26,8 +16,6 @@
 - 实际学习记录：你自己写的答案、提交的原文、评分、复习进度和保存的结构化笔记。  
 - LLM 建议：系统评估结果、润色改写、参考翻译、Coach 诊断和“Tips”。  
 不要把“提示已使用”解释为自动能力判定，也不要把手写推导当成系统事实；最终的学习决策应由你结合证据做出。
-
-[无“章节来源”，因为本节不直接分析代码]
 
 ## 项目结构
 ClearWrite 由 Web 界面、Android 原生界面、本地服务器、领域与应用层逻辑、SQLite 存储和 Markdown 学习库组成。用户最常用的是 Web 端：**Writing / Vocabulary / Practice / Ask / My learning**。其中：
@@ -50,11 +38,6 @@ graph TB
     App --> LLM["本地或远程语言模型"]
 ```
 
-[无“图表来源”，因为该图为概念性系统图，不对应单个源文件]
-
-**章节来源**
-- [功能总览](../README.md#2-功能总览)
-
 ## 核心组件
 ### 句子练习（Practice）
 - 支持选择题目数量、难度和目标上下文（家、餐饮、购物、社交、健康、工作、通勤、旅行、服务）。
@@ -62,26 +45,14 @@ graph TB
 - 提交后显示参考翻译与反馈；记录是否使用了提示、题目编号、难度等元信息。
 - 练习日志以追加方式写入本地的 Practice Markdown 文件。
 
-**章节来源**
-- [Practice.tsx:1-100](../apps/web/src/pages/Practice.tsx#L1-L100)
-- [Practice.tsx:100-200](../apps/web/src/pages/Practice.tsx#L100-L200)
-- [practice.mjs:1-57](../lib/application/practice.mjs#L1-L57)
-
 ### 用法讨论（Ask）
 - 可进行多轮问答，并独立控制回答语言和笔记语言。
 - 单条回答或整场讨论均可保存为带标题、分类、标签的 Markdown 笔记。
 - Saved notes 页面支持关键词搜索、按分类与主题过滤，并可从现有笔记作为上下文发起新讨论。
 - 笔记增删改查通过 API 调用，列表加载失败时会显示错误状态。
 
-**章节来源**
-- [Ask.tsx:1-120](../apps/web/src/pages/Ask.tsx#L1-L120)
-- [Ask.tsx:120-220](../apps/web/src/pages/Ask.tsx#L120-L220)
-
 ### 学习中心（My learning）
 Navigation 把五大区域组合为一处入口：Overview、Saved words、Saved notes、Handbook、Learning reports。
-
-**章节来源**
-- [MyLearning.tsx:1-61](../apps/web/src/pages/MyLearning.tsx#L1-L61)
 
 ## 架构总览
 下面展示一个典型的写作练习闭环：从网页提交，到服务器路由，再到领域服务、数据库、LLM，最后落盘 Markdown。
@@ -108,14 +79,6 @@ sequenceDiagram
     R->>A: "写入 Handbook 或 Practice 日志"
     A->>F: "追加 Markdown 学习记录"
 ```
-
-**图表来源**
-- [Practice.tsx:100-200](../apps/web/src/pages/Practice.tsx#L100-L200)
-- [Ask.tsx:100-180](../apps/web/src/pages/Ask.tsx#L100-L180)
-- [practice.mjs:20-57](../lib/application/practice.mjs#L20-L57)
-
-**章节来源**
-- [三种使用形态](../README.md#5-三种使用形态)
 
 ## 详细工作流分析
 
@@ -170,13 +133,6 @@ flowchart TD
     IndependentTest --> End["完成一轮理解—记忆—再现"]
 ```
 
-**图表来源**
-- [功能详解](../README.md#3-功能详解)
-- [Practice.tsx:100-200](../apps/web/src/pages/Practice.tsx#L100-L200)
-
-**章节来源**
-- [功能详解](../README.md#3-功能详解)
-
 ### 工作流二：短语学习
 #### 目标
 把“看过释义”转化为“能在写作中说出来”。
@@ -219,13 +175,6 @@ flowchart TD
     Schedule --> UseInContext["在写作或造句中验证"]
     UseInContext --> End["完成收藏—回忆—应用循环"]
 ```
-
-**图表来源**
-- [功能详解](../README.md#3-功能详解)
-- [MyLearning.tsx:1-30](../apps/web/src/pages/MyLearning.tsx#L1-L30)
-
-**章节来源**
-- [功能详解](../README.md#3-功能详解)
 
 ### 工作流三：造句学习
 #### 目标
@@ -279,14 +228,6 @@ flowchart TD
     Repractise --> Done["巩固表达能力"]
 ```
 
-**图表来源**
-- [Practice.tsx:100-200](../apps/web/src/pages/Practice.tsx#L100-L200)
-- [practice.mjs:20-57](../lib/application/practice.mjs#L20-L57)
-
-**章节来源**
-- [Practice.tsx:1-200](../apps/web/src/pages/Practice.tsx#L1-L200)
-- [practice.mjs:1-57](../lib/application/practice.mjs#L1-L57)
-
 ### 工作流四：用法讨论
 #### 目标
 把一个模糊的语言疑问变成可检索、可复用、可二次编辑的结构化知识。
@@ -338,14 +279,6 @@ sequenceDiagram
     U->>Storage: "复制到 Obsidian 或其他仓库"
 ```
 
-**图表来源**
-- [Ask.tsx:100-220](../apps/web/src/pages/Ask.tsx#L100-L220)
-- [学习记录与隐私](../README.md#6-学习记录与隐私)
-
-**章节来源**
-- [Ask.tsx:1-220](../apps/web/src/pages/Ask.tsx#L1-L220)
-- [学习记录与隐私](../README.md#6-学习记录与隐私)
-
 ### 工作流五：周期性总结
 #### 目标
 用证据而非感觉，确定下一阶段的学习重点。
@@ -389,15 +322,6 @@ flowchart TD
     ArchiveReport --> CloseLoop["关闭本次总结—规划循环"]
 ```
 
-**图表来源**
-- [MyLearning.tsx:1-30](../apps/web/src/pages/MyLearning.tsx#L1-L30)
-- [coach-report.mjs:1-120](../lib/application/coach-report.mjs#L1-L120)
-
-**章节来源**
-- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
-- [MyLearning.tsx:1-61](../apps/web/src/pages/MyLearning.tsx#L1-L61)
-- [coach-report.mjs:1-126](../lib/application/coach-report.mjs#L1-L126)
-
 ## 依赖与数据边界
 ### 数据流向概览
 ```mermaid
@@ -437,12 +361,6 @@ erDiagram
 - Review 的调度与评分记录保存在数据库中，以避免只浏览而不回忆。
 - Handbook 同时保存 Refine 修正与诊断，供批量回顾与 Coach 报告采样。
 
-**图表来源**
-- [practice.mjs:20-57](../lib/application/practice.mjs#L20-L57)
-- [ask-notes.mjs](../lib/application/ask-notes.mjs)
-- [srs-cards.mjs](../lib/db/srs-cards.mjs)
-- [handbook-reports.mjs](../lib/application/handbook-reports.mjs)
-
 ### 事实与建议的边界
 | 类别 | 属于事实的记录 | 属于 LLM 建议的材料 |
 |---|---|---|
@@ -459,10 +377,6 @@ erDiagram
 - LLM 说“理解无误”，但你无法自己重新写出。
 - “No diagnosed mistakes”代表语法检查没发现问题，不等于零错误。
 
-**章节来源**
-- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
-- [coach-report.mjs:1-80](../lib/application/coach-report.mjs#L1-L80)
-
 ## 性能与可靠性考虑
 - **生成长文本润色建议**：可能触发长时间响应。若界面提示请求超时，先等待并重试，再考虑拆分段落。
 - **Practice 题目生成慢**：可能因本地模型、网络延迟或题库资源不足引起；降低题目数量或放宽上下文范围可缓解。
@@ -471,45 +385,26 @@ erDiagram
 - **报告过长或结构不合格**：服务端会拒绝空报告、超长 Markdown 和不满足五节/八子节结构的报告。
 - **间隔重复状态不更新**：仅浏览词汇不会改变复习节奏，只有提交评分才会更新下次时间；如果未变化，确认是否只是“查看”而非“作答”。
 
-**章节来源**
-- [Practice.tsx:100-200](../apps/web/src/pages/Practice.tsx#L100-L200)
-- [Ask.tsx:100-220](../apps/web/src/pages/Ask.tsx#L100-L220)
-- [practice.mjs:1-57](../lib/application/practice.mjs#L1-L57)
-- [coach-report.mjs:80-126](../lib/application/coach-report.mjs#L80-L126)
-
 ## 故障排查指南
 ### 润色阶段出问题
 - **现象**：没有看到 Evaluation 或 Correction。
 - **排查**：检查 LLM 分配是否正确、网络连接或服务是否可达；确认输入非空且未超出长度。
 - **处理**：重试；若内容很长，分段提交；必要时更换模型配置。
 
-**章节来源**
-- [功能详解 · 写作与表达](../README.md#3-功能详解)
-
 ### 练习环节中断
 - **现象**：点击评估后没有返回 evaluation，或保存警告提示无法持久化。
 - **排查**：检查 evaluatePractice 调用是否完成、是否出现 REQUEST_TIMEOUT；确认 Practice 目标路径存在。
 - **处理**：重试并缩小请求量；若 persistence.saved 为 false，手动补记或修复存储位置。
-
-**章节来源**
-- [Practice.tsx:100-200](../apps/web/src/pages/Practice.tsx#L100-L200)
-- [practice.mjs:20-57](../lib/application/practice.mjs#L20-L57)
 
 ### Saved notes 无法读写
 - **现象**：笔记列表为空、新增失败、删除报错、复制到外部工具失败。
 - **排查**：确认 list/read/delete/copy API 状态，检查 Notes directory 和 file permissions。
 - **处理**：重启服务后重试；若使用 Obsidian vault，确认 path 指向有效仓库根目录。
 
-**章节来源**
-- [Ask.tsx:100-220](../apps/web/src/pages/Ask.tsx#L100-L220)
-
 ### Coach 报告异常
 - **现象**：报告缺失结构、缺少关键章节、引用无效或被拒。
 - **排查**：确认输入时间窗口内有足够 Evidence；检查后端是否要求严格的 5 个主节和 4.x 子节。
 - **处理**：延长分析窗口、补充 Practice 和 Refine 记录，或重新生成报告。
-
-**章节来源**
-- [coach-report.mjs:1-126](../lib/application/coach-report.mjs#L1-L126)
 
 ## 结论
 ClearWrite 的学习价值不在单次润色、查询或评分，而在把这些动作串成一条“输入 → 理解 → 保存 → 回忆 → 应用 → 诊断 → 调整”的闭环。实践上请始终记住：
@@ -520,5 +415,3 @@ ClearWrite 的学习价值不在单次润色、查询或评分，而在把这些
 - 遇到问题时，先定位是哪一环中断：生成、持久化、检索、复习还是报告；再对应检查接口、数据和文件路径。
 
 把这一套流程养成习惯，ClearWrite 就会从“临时修改工具”变成“个人语言系统”。
-
-[无“章节来源”，因为本节总结前文而不引入新实现细节]

@@ -1,19 +1,5 @@
 # 用户手册
 
-<cite>
-**本文引用的文件**   
-- [README.md](../README.md)
-- [apps/web/src/App.tsx](../apps/web/src/App.tsx)
-- [lib/server/router.mjs](../lib/server/router.mjs)
-- [lib/cli/commands/dispatch.mjs](../lib/cli/commands/dispatch.mjs)
-- [lib/cli/commands/grammar.mjs](../lib/cli/commands/grammar.mjs)
-- [lib/cli/commands/translation.mjs](../lib/cli/commands/translation.mjs)
-- [lib/cli/commands/review.mjs](../lib/cli/commands/review.mjs)
-- [lib/cli/commands/stats.mjs](../lib/cli/commands/stats.mjs)
-- [lib/cli/commands/handbook.mjs](../lib/cli/commands/handbook.mjs)
-- [lib/cli/commands/model.mjs](../lib/cli/commands/model.mjs)
-</cite>
-
 ## 目录
 1. [简介](#简介)
 2. [项目结构与使用入口](#项目结构与使用入口)
@@ -35,10 +21,6 @@
 ClearWrite 是一款以“你自己的英语写作”为中心的学习工具。它不要求你另找语料，而是把邮件、消息和文档中的句子变成理解语法、积累词汇、复习表达和生成报告的素材。大部分本地学习记录以 Markdown 文件和 SQLite 数据库的形式保存在本机；在线模型只在请求语言任务时被调用。
 
 从整体使用目标看，ClearWrite 希望你完成以下闭环：写出草稿 → 通过 Refine 理解错误 → 将关键点保存到 Review log → 通过 Express/Vocabulary 扩展表达 → 在 Practice 中主动输出 → 用 Review 进行间隔回忆 → 用 Handbook 和 My learning 检查证据，而不是只看分数。
-
-**Section sources**
-- [产品是什么](../README.md#1-产品是什么)
-- [一次完整的学习闭环](../README.md#4-一次完整的学习闭环)
 
 ## 项目结构与使用入口
 ClearWrite 提供三种使用方式：
@@ -63,14 +45,6 @@ flowchart TD
     Server --> DB["本地记录<br/>Markdown / SQLite"]
 ```
 
-**Diagram sources**
-- [三种使用形态](../README.md#5-三种使用形态)
-- [apps/web/src/App.tsx:25-52](../apps/web/src/App.tsx#L25-L52)
-
-**Section sources**
-- [三种使用形态](../README.md#5-三种使用形态)
-- [apps/web/src/App.tsx:25-52](../apps/web/src/App.tsx#L25-L52)
-
 ## Web 界面导航与页面总览
 Web 界面的主导航分为两部分：
 
@@ -93,11 +67,6 @@ Web 界面的主导航分为两部分：
 - 不要只靠首页标题判断功能：不同 URL 参数可能改变视图。
 - 在 Ask 中，默认是问答视图；要查看保存笔记需要进入 Notes 视图。
 - Review 只是浏览单词不会自动更新学习记录；只有提交评分或回答才会写数据。
-
-**Section sources**
-- [apps/web/src/App.tsx:25-52](../apps/web/src/App.tsx#L25-L52)
-- [apps/web/src/App.tsx:107-141](../apps/web/src/App.tsx#L107-L141)
-- [apps/web/src/App.tsx:147-165](../apps/web/src/App.tsx#L147-L165)
 
 ## 写作：Refine 五层反馈
 Writing → Refine 接受单句、段落、编号列表或项目符号列表。它会把一条英文输入分成五个信息层次，帮助你从“被改过”走到“知道为什么要这样改”。
@@ -135,10 +104,6 @@ Writing → Refine 接受单句、段落、编号列表或项目符号列表。�
 - 页面支持选中任意英文文本进行就地查询，但查找行为不属于 Refine 的核心流程。
 - 可以继续追问，直到规则解释对你有意义为止。
 
-**Section sources**
-- [功能详解 · 写作与表达](../README.md#3-功能详解)
-- [lib/cli/commands/grammar.mjs:11-75](../lib/cli/commands/grammar.mjs#L11-L75)
-
 ## 表达：Express 中英双向生成
 Writing → Express 解决两类问题：
 - 你知道中文意思，但不知道怎么用自然英文表达。
@@ -167,10 +132,6 @@ Writing → Express 解决两类问题：
 - 两个方向的本质都是语言转换和语境说明，不同于 Grammar Refine 的错误诊断。
 - 如果最终目标是长期记忆某个表达，仍需显式加入 Vocabulary 或 Review log。
 
-**Section sources**
-- [功能详解 · 翻译与表达](../README.md#3-功能详解)
-- [lib/cli/commands/translation.mjs:7-66](../lib/cli/commands/translation.mjs#L7-L66)
-
 ## 词汇、收藏词与保存笔记
 ### Vocabulary 查询
 Vocabulary 接受英文短语（如 `follow up on`）或中文表达（如“跟进”），显示释义、例句和常见搭配，然后由你决定是否保存。它适合“先查后记”，避免随意收藏大量低频词条。
@@ -196,10 +157,6 @@ Ask 的答案可以单独保存，也可以把一个对话整段整理成带有�
 - 不要把“查过”等同于“记住”：Vocabulary 查询不等于掌握。
 - 不要在收藏前先忽略例句；例句能帮助判断短语是否能进入你的主动表达。
 - 不要在 Saved notes 里直接编辑引用原文的对话，除非你想替换该条笔记。
-
-**Section sources**
-- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
-- [apps/web/src/App.tsx:155-165](../apps/web/src/App.tsx#L155-L165)
 
 ## 间隔重复 Review
 Review 强调“先回忆，再核对”。它不是词典浏览，也不是被动朗读。每次呈现一张卡片，你先尝试说出英文表达，再看答案，最后按自己的回忆难度给出 Again、Hard、Good 或 Easy。
@@ -240,14 +197,6 @@ flowchart TD
     Easy --> Next
 ```
 
-**Diagram sources**
-- [lib/cli/commands/review.mjs:46-183](../lib/cli/commands/review.mjs#L46-L183)
-- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
-
-**Section sources**
-- [lib/cli/commands/review.mjs:46-183](../lib/cli/commands/review.mjs#L46-L183)
-- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
-
 ## Practice 句子练习
 Practice 训练的是“从意义到句子”的主动输出，而不是单纯选择题识别。题目来自本地题库，因此开启一次练习不一定依赖你的历史数据，也不会实时生成题目。
 
@@ -282,9 +231,6 @@ Practice 训练的是“从意义到句子”的主动输出，而不是单纯�
 - 不要因为提示就认为自己已经能独立输出；Practice log 会保留是否使用提示的记录。
 - 不要只复制参考答案；重点应是对比差异并理解推荐表达。
 
-**Section sources**
-- [功能详解 · 句子产出练习](../README.md#3-功能详解)
-
 ## Ask 问答与结构化笔记
 Ask 适合走完一个用法疑问的处理全过程：提出问题、看例子、把自己写的句子放进同一对话校验，并最终保存成可检索的笔记。
 
@@ -313,9 +259,6 @@ Ask 适合走完一个用法疑问的处理全过程：提出问题、看例子�
 - 单个回答和整段对话都可以保存，但保存前应先确认定位清晰。
 - 搜索、分类、主题过滤只作用于已保存笔记，不会改变 Ask 的原生会话状态。
 - 保存笔记的目的是建立个人第二语法书，不是为了复制未加思考的聊天记录。
-
-**Section sources**
-- [功能详解 · 问答与笔记](../README.md#3-功能详解)
 
 ## My learning 学习档案
 My learning 不是虚构的成就面板，而是基于你真实学习记录的档案聚合。它包括：
@@ -347,9 +290,6 @@ My learning 不是虚构的成就面板，而是基于你真实学习记录的�
 4. 用 Saved words 直接进入词汇复习。
 5. 在 Learning reports 中选择时间和语言，生成教练报告。
 6. 保存报告 Markdown，以便以后复查。
-
-**Section sources**
-- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
 
 ## Settings 设置
 Settings 负责让“工具如何运行”不打扰你“怎么学语言”。核心内容包括：
@@ -383,9 +323,6 @@ Settings 负责让“工具如何运行”不打扰你“怎么学语言”。�
 4. 设置 Markdown 文件位置和 Obsidian vault。
 5. 启用 Selection lookup。
 6. 如需朗读，配置 TTS 服务地址或侧车进程。
-
-**Section sources**
-- [功能详解 · 设置与辅助](../README.md#3-功能详解)
 
 ## CLI 常用命令
 CLI 以交互式终端为主，普通文本按语言和任务分发；命令以斜杠开头。
@@ -449,16 +386,6 @@ CLI 以交互式终端为主，普通文本按语言和任务分发；命令以�
 - `/handbook --diagnosis none` 不等于“所有句子都正确”，只表示保存的诊断结果中没有诊断出错误。
 - `/model add` 会在找不到 Web 前端构建产物时自动尝试构建。
 
-**Section sources**
-- [lib/cli/commands/grammar.mjs:11-75](../lib/cli/commands/grammar.mjs#L11-L75)
-- [lib/cli/commands/translation.mjs:7-66](../lib/cli/commands/translation.mjs#L7-L66)
-- [lib/cli/commands/quiz.mjs:1-97](../lib/cli/commands/quiz.mjs#L1-L97)
-- [lib/cli/commands/review.mjs:46-183](../lib/cli/commands/review.mjs#L46-L183)
-- [lib/cli/commands/stats.mjs:1-57](../lib/cli/commands/stats.mjs#L1-L57)
-- [lib/cli/commands/handbook.mjs:1-88](../lib/cli/commands/handbook.mjs#L1-L88)
-- [lib/cli/commands/model.mjs:1-91](../lib/cli/commands/model.mjs#L1-L91)
-- [lib/cli/commands/dispatch.mjs:58-200](../lib/cli/commands/dispatch.mjs#L58-L200)
-
 ## 功能关联与工作流
 ClearWrite 的各个模块共同服务于同一个学习目标：让“当时看懂”变成“需要时能用”。
 
@@ -484,19 +411,11 @@ sequenceDiagram
     Archive-->>User: "Overview / Learning reports 基于真实记录"
 ```
 
-**Diagram sources**
-- [功能关联与工作流](../README.md#4-一次完整的学习闭环)
-- [apps/web/src/App.tsx:25-52](../apps/web/src/App.tsx#L25-L52)
-- [lib/cli/commands/handbook.mjs:1-88](../lib/cli/commands/handbook.mjs#L1-L88)
-
 ### 关键关联说明
 - Handbook 数据来源是 Refine 检查结果：未被保存的生成结果不会凭空出现在 Handbook。
 - Learning reports 的数据基础是真实的 Refine 检查、Practice 尝试和 Review 评分，而不是空泛能力估算。
 - Vocab 是收藏入口，Review 是回忆出口；二者由不同存储驱动，不应混为一谈。
 - Ask 的 Saved notes 是可搜索的个人知识库，但不是自动化的语法诊断引擎。
-
-**Section sources**
-- [学习记录与隐私](../README.md#6-学习记录与隐私)
 
 ## 常见问题与排错
 ### 网络连接或 API 限制
@@ -533,13 +452,6 @@ sequenceDiagram
 - 现象：上传或粘贴大文本时报错。
 - 原因：服务端限制请求体超过 2 MB。
 - 处理：缩短输入或分段发送。
-
-**Section sources**
-- [lib/cli/commands/grammar.mjs:25-47](../lib/cli/commands/grammar.mjs#L25-L47)
-- [lib/cli/commands/translation.mjs:23-47](../lib/cli/commands/translation.mjs#L23-L47)
-- [lib/cli/commands/handbook.mjs:61-88](../lib/cli/commands/handbook.mjs#L61-L88)
-- [lib/server/router.mjs:22-99](../lib/server/router.mjs#L22-L99)
-- [快速开始](../README.md#7-快速开始)
 
 ## 结论
 ClearWrite 的设计重点是“你的句子、你的记录、你可带回的真实能力”。  

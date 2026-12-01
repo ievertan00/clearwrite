@@ -1,22 +1,5 @@
 # Web 界面使用指南
 
-<cite>
-**本文引用的文件**
-- [README.md](../README.md)
-- [apps/web/src/main.tsx](../apps/web/src/main.tsx)
-- [apps/web/src/App.tsx](../apps/web/src/App.tsx)
-- [apps/web/src/pages/Express.tsx](../apps/web/src/pages/Express.tsx)
-- [apps/web/src/pages/Ask.tsx](../apps/web/src/pages/Ask.tsx)
-- [apps/web/src/pages/Practice.tsx](../apps/web/src/pages/Practice.tsx)
-- [apps/web/src/pages/VocabularyLibrary.tsx](../apps/web/src/pages/VocabularyLibrary.tsx)
-- [apps/web/src/pages/WordReview.tsx](../apps/web/src/pages/WordReview.tsx)
-- [apps/web/src/pages/MyLearning.tsx](../apps/web/src/pages/MyLearning.tsx)
-- [apps/web/src/pages/LearningPages.tsx](../apps/web/src/pages/LearningPages.tsx)
-- [apps/web/src/pages/LearningDashboard.tsx](../apps/web/src/pages/LearningDashboard.tsx)
-- [apps/web/src/pages/Handbook.tsx](../apps/web/src/pages/Handbook.tsx)
-- [apps/web/src/pages/LlmSettings.tsx](../apps/web/src/pages/LlmSettings.tsx)
-</cite>
-
 ## 目录
 
 1. [介绍](#介绍)
@@ -48,9 +31,6 @@ ClearWrite 是通过“你已经在写的内容”来学习英语的本地工具
 5. 在 My learning 中查看整体进展，并针对重复问题加强练习。
 6. 几天后换一个场景再写一遍，而不是只背规则。
 
-**小节来源**
-- [一次完整的学习闭环](../README.md#4-一次完整的学习闭环)
-
 ## 项目结构与入口
 
 桌面端 Web 界面的入口由 `main.tsx` 启动 React 根组件，随后加载引导语言模式和模型设置上下文，最终渲染顶层应用。
@@ -61,10 +41,6 @@ flowchart TD
     Provider --> App["应用路由与导航<br/>App.tsx"]
     App --> Pages["各个功能页面"]
 ```
-
-**图示来源**
-- [apps/web/src/main.tsx:1-9](../apps/web/src/main.tsx#L1-L9)
-- [apps/web/src/App.tsx:1-50](../apps/web/src/App.tsx#L1-L50)
 
 顶栏导航包含：
 
@@ -78,11 +54,6 @@ flowchart TD
 | 设置 | Model settings / Settings | 模型配置与 Markdown 存储位置 |
 
 注意：虽然 README 使用 “Writing → Refine / Express”，但 Web 导航上写作模块显示为 **Refine** 和 **Express**。
-
-**小节来源**
-- [apps/web/src/main.tsx:1-9](../apps/web/src/main.tsx#L1-L9)
-- [apps/web/src/App.tsx:16-50](../apps/web/src/App.tsx#L16-L50)
-- [三种使用形态](../README.md#5-三种使用形态)
 
 ## 快速导航图
 
@@ -103,11 +74,6 @@ flowchart LR
     Practice --> Dashboard
     Refine --> Reports
 ```
-
-**图示来源**
-- [apps/web/src/App.tsx:16-50](../apps/web/src/App.tsx#L16-L50)
-- [apps/web/src/App.tsx:150-215](../apps/web/src/App.tsx#L150-L215)
-- [apps/web/src/pages/MyLearning.tsx:1-61](../apps/web/src/pages/MyLearning.tsx#L1-L61)
 
 ## 首页与写作区域
 
@@ -141,10 +107,6 @@ Refine 处理单句到完整段落，包括有序列表和项目符号列表。�
 | Save to review log | 把本次检查存入 Notebook 和后续诊断数据 |
 | Follow-up question | 继续追问以彻底弄懂一个用法 |
 
-#### 参考文件
-
-- [功能详解 · 写作与表达](../README.md#3-功能详解)
-
 ### Express 页面（中英互译表达）
 
 Express 支持两种方向：
@@ -162,16 +124,6 @@ Express 支持两种方向：
 6. 等待完成后阅读结果与说明。
 7. 把学到的表达复制到你的邮件、消息或练习中。
 
-#### 参考文件
-
-- [Express 组件逻辑](../apps/web/src/pages/Express.tsx:1-108)
-- [功能详解 · 写作与表达](../README.md#3-功能详解)
-
-**小节来源**
-- [apps/web/src/pages/Express.tsx:1-108](../apps/web/src/pages/Express.tsx#L1-L108)
-- [功能详解 · 写作与表达](../README.md#3-功能详解)
-- [apps/web/src/App.tsx:16-50](../apps/web/src/App.tsx#L16-L50)
-
 ## 词汇与复习页面
 
 ### Vocabulary：查词与保存
@@ -187,15 +139,6 @@ Vocabulary 接受英文短语或中文表达，在决定保存前显示释义、
 5. 如果需要查看已保存的词，进入 **Saved words**。
 6. 在词汇库中可以使用搜索、排序和筛选。
 7. 遇到该词已到期时，点击浮动按钮跳转到 **Review**。
-
-#### 参考文件
-
-- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
-- [词汇库组件](../apps/web/src/pages/VocabularyLibrary.tsx:1-100)
-
-**小节来源**
-- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
-- [apps/web/src/pages/VocabularyLibrary.tsx:1-100](../apps/web/src/pages/VocabularyLibrary.tsx#L1-L100)
 
 ### Review：间隔复习
 
@@ -233,13 +176,6 @@ flowchart TD
     Easy --> NextCard
 ```
 
-**图示来源**
-- [apps/web/src/pages/WordReview.tsx:1-120](../apps/web/src/pages/WordReview.tsx#L1-L120)
-
-**小节来源**
-- [功能详解 · 词汇与记忆](../README.md#3-功能详解)
-- [apps/web/src/pages/WordReview.tsx:1-120](../apps/web/src/pages/WordReview.tsx#L1-L120)
-
 ### Saved words：已保存词汇
 
 Saved words 显示你已经保存的词汇，并提供：
@@ -250,9 +186,6 @@ Saved words 显示你已经保存的词汇，并提供：
 - 学习能力状态筛选
 - 下一页翻页
 - 直接进入 Review 的快捷入口
-
-**小节来源**
-- [apps/web/src/pages/VocabularyLibrary.tsx:1-100](../apps/web/src/pages/VocabularyLibrary.tsx#L1-L100)
 
 ## 句产出练习页面
 
@@ -289,9 +222,6 @@ flowchart TD
     Log --> Next
 ```
 
-**图示来源**
-- [apps/web/src/pages/Practice.tsx:1-200](../apps/web/src/pages/Practice.tsx#L1-L200)
-
 ### 关键字段含义
 
 | 字段或按钮 | 含义 |
@@ -304,10 +234,6 @@ flowchart TD
 | Evaluate | 判断你的答案是否表达正确意图，不要求完全匹配参考译文 |
 | Reference translation | 帮助你对比的参考翻译 |
 | Save to practice log | 保存本题目的答题痕迹，包括是否依赖提示 |
-
-**小节来源**
-- [功能详解 · 练习](../README.md#3-功能详解)
-- [apps/web/src/pages/Practice.tsx:1-200](../apps/web/src/pages/Practice.tsx#L1-L200)
 
 ## 用法问答与保存笔记
 
@@ -341,10 +267,6 @@ Ask 适合把一个用法问题一直问清楚：例如比较两个相似短语�
 | Summarize as note | 把整次对话转成结构化 Markdown 笔记 |
 | Search / Category / Topic | 在保存笔记中搜索 |
 | Use this as context | 用旧笔记开启新的讨论 |
-
-**小节来源**
-- [功能详解 · 问答与笔记](../README.md#3-功能详解)
-- [apps/web/src/pages/Ask.tsx:1-120](../apps/web/src/pages/Ask.tsx#L1-L120)
 
 ## 我的学习汇总页
 
@@ -383,18 +305,6 @@ flowchart TD
     All["All"] --> Dashboard["Overview 学习总览"]
 ```
 
-**图示来源**
-- [apps/web/src/pages/MyLearning.tsx:1-61](../apps/web/src/pages/MyLearning.tsx#L1-L61)
-- [apps/web/src/pages/LearningPages.tsx:120-190](../apps/web/src/pages/LearningPages.tsx#L120-L190)
-- [apps/web/src/pages/LearningDashboard.tsx:1-60](../apps/web/src/pages/LearningDashboard.tsx#L1-L60)
-
-**小节来源**
-- [功能详解 · 学习记录与诊断](../README.md#3-功能详解)
-- [apps/web/src/pages/MyLearning.tsx:1-61](../apps/web/src/pages/MyLearning.tsx#L1-L61)
-- [apps/web/src/pages/LearningDashboard.tsx:1-120](../apps/web/src/pages/LearningDashboard.tsx#L1-L120)
-- [apps/web/src/pages/LearningPages.tsx:1-190](../apps/web/src/pages/LearningPages.tsx#L1-L190)
-- [apps/web/src/pages/Handbook.tsx:1-80](../apps/web/src/pages/Handbook.tsx#L1-L80)
-
 ## 设置页
 
 Web 设置的本质有两类：
@@ -413,11 +323,6 @@ Web 设置的本质有两类：
 7. 保存配置后返回各功能页面继续使用。
 
 推荐策略：高频、结构化任务像 Refine 可用本地模型， reasoning 更强的任务像 Ask 和 Coach 可选择能力更强的模型。但无论模型如何变化，用户界面操作保持一致。
-
-**小节来源**
-- [功能详解 · 设置与辅助](../README.md#3-功能详解)
-- [apps/web/src/pages/LlmSettings.tsx:1-80](../apps/web/src/pages/LlmSettings.tsx#L1-L80)
-- [apps/web/src/App.tsx:150-215](../apps/web/src/App.tsx#L150-L215)
 
 ## 页面关系说明
 
@@ -460,10 +365,6 @@ sequenceDiagram
     MyLearning->>Storage: 汇总 Refine / Practice / Review / Ask 记录
     Storage-->>MyLearning: 趋势、分布、报告和日志
 ```
-
-**图示来源**
-- [apps/web/src/App.tsx:150-215](../apps/web/src/App.tsx#L150-L215)
-- [apps/web/src/pages/LearningPages.tsx:120-190](../apps/web/src/pages/LearningPages.tsx#L120-L190)
 
 ## 典型输入输出示例
 
@@ -530,11 +431,6 @@ sequenceDiagram
 | 保存失败 | 目标文件夹不可写或权限不足 | 在 Settings 的 Markdown file settings 中选择可写路径 |
 | 发音读不出来 | 本地语音服务未配置 | 检查 OpenAI 兼容 `/v1/audio/speech` 等服务设置 |
 
-**小节来源**
-- [功能详解与常见问题](../README.md#3-功能详解)
-- [apps/web/src/pages/Practice.tsx:1-200](../apps/web/src/pages/Practice.tsx#L1-L200)
-- [apps/web/src/pages/WordReview.tsx:1-120](../apps/web/src/pages/WordReview.tsx#L1-L120)
-
 ## 性能与稳定性建议
 
 - 大型段落 Refine 可能需要更长时间，请耐心等待。
@@ -543,8 +439,6 @@ sequenceDiagram
 - 大量历史问题时，优先使用 My learning 的过滤器缩小范围。
 - 如果页面长时间卡住，可在浏览器刷新或切换到稳定模型。
 - 不要把频繁调用的高频任务全部交给缓慢的远程大模型；合理分配模型可降低等待时间和费用。
-
-[本节为通用维护建议，不直接分析具体代码文件]
 
 ## 故障排查
 
@@ -558,13 +452,6 @@ sequenceDiagram
 | Learning reports 加载历史失败 | 已保存报告列表读取异常 | 刷新保存的报告列表，重新生成 |
 | Handbook 删除确认失败 | 后端删除出错或服务异常 | 取消确认后再次尝试删除 |
 
-**小节来源**
-- [apps/web/src/pages/Practice.tsx:100-180](../apps/web/src/pages/Practice.tsx#L100-L180)
-- [apps/web/src/pages/Ask.tsx:120-200](../apps/web/src/pages/Ask.tsx#L120-L200)
-- [apps/web/src/pages/WordReview.tsx:1-120](../apps/web/src/pages/WordReview.tsx#L1-L120)
-- [apps/web/src/pages/LearningPages.tsx:120-190](../apps/web/src/pages/LearningPages.tsx#L120-L190)
-- [apps/web/src/pages/Handbook.tsx:1-80](../apps/web/src/pages/Handbook.tsx#L1-L80)
-
 ## 结论
 
 ClearWrite Web 界面对新用户最重要的是先体验“写 → 改 → 懂 → 用”的闭环：
@@ -577,5 +464,3 @@ ClearWrite Web 界面对新用户最重要的是先体验“写 → 改 → 懂 
 6. 最后通过 My learning 验证自己真的学会了，而不只是“曾经看懂”。
 
 记住：工具留给你的是可重复使用的文件和证据，而不是短暂的分数。真正的掌握发生在几天后、换一个场景、没有提示的情况下，你再能写出正确句子的那一刻。
-
-[本节为总结性内容，不包含具体代码实现细节]

@@ -1,30 +1,5 @@
 # 移动端应用使用指南
 
-<cite>
-**本文引用的文件**   
-- [apps/android/README.md](../apps/android/README.md)
-- [apps/android/build.ps1](../apps/android/build.ps1)
-- [apps/android/src/AndroidManifest.xml](../apps/android/src/AndroidManifest.xml)
-- [apps/android/src/java/app/clearwrite/mobile/MainActivity.java](../apps/android/src/java/app/clearwrite/mobile/MainActivity.java)
-- [apps/android/src/java/app/clearwrite/mobile/IgtBridge.java](../apps/android/src/java/app/clearwrite/mobile/IgtBridge.java)
-- [apps/mobile/src/App.tsx](../apps/mobile/src/App.tsx)
-- [apps/mobile/src/main.tsx](../apps/mobile/src/main.tsx)
-- [apps/mobile/src/core.tsx](../apps/mobile/src/core.tsx)
-- [apps/mobile/src/ui.tsx](../apps/mobile/src/ui.tsx)
-- [apps/mobile/src/api.ts](../apps/mobile/src/api.ts)
-- [apps/mobile/src/screens/Home.tsx](../apps/mobile/src/screens/Home.tsx)
-- [apps/mobile/src/screens/Writing.tsx](../apps/mobile/src/screens/Writing.tsx)
-- [apps/mobile/src/screens/Practice.tsx](../apps/mobile/src/screens/Practice.tsx)
-- [apps/mobile/src/screens/Words.tsx](../apps/mobile/src/screens/Words.tsx)
-- [apps/mobile/src/screens/Ask.tsx](../apps/mobile/src/screens/Ask.tsx)
-- [apps/mobile/src/screens/Me.tsx](../apps/mobile/src/screens/Me.tsx)
-- [apps/mobile/src/screens/Settings.tsx](../apps/mobile/src/screens/Settings.tsx)
-- [apps/web/src/App.tsx](../apps/web/src/App.tsx)
-- [apps/web/src/pages/Ask.tsx](../apps/web/src/pages/Ask.tsx)
-- [apps/web/src/pages/Practice.tsx](../apps/web/src/pages/Practice.tsx)
-- [apps/web/src/pages/VocabularyLibrary.tsx](../apps/web/src/pages/VocabularyLibrary.tsx)
-</cite>
-
 ## 目录
 1. [简介](#简介)
 2. [安装与运行前提](#安装与运行前提)
@@ -65,11 +40,6 @@ adb reverse tcp:5173 "tcp:$clearWritePort"
 | WebView 来源 | 电脑运行的 ClearWrite Local Runtime |
 | 固定前向端口 | 安卓侧使用 `127.0.0.1:5173` |
 
-**Section sources**
-- [应用概览](../apps/android/README.md#whats-in-the-app)
-- [apps/android/build.ps1:1-85](../apps/android/build.ps1#L1-L85)
-- [apps/android/src/AndroidManifest.xml:1-33](../apps/android/src/AndroidManifest.xml#L1-L33)
-
 ## 移动端总体架构
 下图展示从用户操作到后台服务的数据流，以及原生壳与前端界面之间的职责划分。
 
@@ -83,12 +53,6 @@ graph TB
     API --> LocalRuntime["电脑上的 Local Runtime"]
     LocalRuntime --> SQLite["SQLite 数据库与文件资源"]
 ```
-
-**图示数据来源**
-- [apps/android/src/java/app/clearwrite/mobile/MainActivity.java:18-60](../apps/android/src/java/app/clearwrite/mobile/MainActivity.java#L18-L60)
-- [apps/android/src/java/app/clearwrite/mobile/IgtBridge.java:1-45](../apps/android/src/java/app/clearwrite/mobile/IgtBridge.java#L1-L45)
-- [apps/mobile/src/core.tsx:23-40](../apps/mobile/src/core.tsx#L23-L40)
-- [apps/mobile/src/api.ts:45-120](../apps/mobile/src/api.ts#L45-L120)
 
 移动 UI 通过 `App.tsx` 进行路由选择，并由 `core.tsx` 提供状态、本地存储、浏览器/原生能力包装、路由栈和本地草稿存储；`api.ts` 统一调用 `/grammar`、`/translation`、`/ask`、`/word`、`/review`、`/practice/generate` 等接口。
 
@@ -126,13 +90,6 @@ classDiagram
     MobileApp --> LocalRuntime : "发起 HTTP 请求"
 ```
 
-**图示数据来源**
-- [apps/android/src/java/app/clearwrite/mobile/MainActivity.java:18-80](../apps/android/src/java/app/clearwrite/mobile/MainActivity.java#L18-L80)
-- [apps/android/src/java/app/clearwrite/mobile/IgtBridge.java:1-143](../apps/android/src/java/app/clearwrite/mobile/IgtBridge.java#L1-L143)
-- [apps/mobile/src/App.tsx:1-48](../apps/mobile/src/App.tsx#L1-L48)
-- [apps/mobile/src/core.tsx:40-140](../apps/mobile/src/core.tsx#L40-L140)
-- [apps/mobile/src/api.ts:120-251](../apps/mobile/src/api.ts#L120-L251)
-
 ## 主要页面与任务流程
 
 ### 总入口与功能跳转（Today / Home）
@@ -156,13 +113,6 @@ flowchart TD
     QuickPractice --> PracticePage["Practice 页面"]
     QuickAsk --> AskPage["Ask 页面"]
 ```
-
-**图示数据来源**
-- [apps/mobile/src/screens/Home.tsx:1-148](../apps/mobile/src/screens/Home.tsx#L1-L148)
-- [apps/mobile/src/App.tsx:65-110](../apps/mobile/src/App.tsx#L65-L110)
-
-**Section sources**
-- [apps/mobile/src/screens/Home.tsx:1-148](../apps/mobile/src/screens/Home.tsx#L1-L148)
 
 ### Writing：Refine 与 Express
 Writing 页面支持两种模式：
@@ -196,13 +146,6 @@ sequenceDiagram
     API-->>Screen: 确认保存结果
 ```
 
-**图示数据来源**
-- [apps/mobile/src/screens/Writing.tsx:1-201](../apps/mobile/src/screens/Writing.tsx#L1-L201)
-- [apps/mobile/src/api.ts:150-251](../apps/mobile/src/api.ts#L150-L251)
-
-**Section sources**
-- [apps/mobile/src/screens/Writing.tsx:1-201](../apps/mobile/src/screens/Writing.tsx#L1-L201)
-
 ### Practice：练习
 Practice 用于完成“看中文写英文”的句子练习。每次训练支持难度、语体和场景筛选，可逐步查看提示，提交后得到评分、参考译文和改进建议。
 
@@ -229,13 +172,6 @@ flowchart TD
     Result --> Next["下一题或查看记录"]
 ```
 
-**图示数据来源**
-- [apps/mobile/src/screens/Practice.tsx:1-180](../apps/mobile/src/screens/Practice.tsx#L1-L180)
-- [apps/mobile/src/api.ts:198-251](../apps/mobile/src/api.ts#L198-L251)
-
-**Section sources**
-- [apps/mobile/src/screens/Practice.tsx:1-180](../apps/mobile/src/screens/Practice.tsx#L1-L180)
-
 ### Words：词汇与已收藏词条
 Words 页面包含两个入口：
 - Lookup：根据英文单词或中文释义查询词义、词性、音标注释、近义词、搭配、动词变化、例句、备注和记忆提示，并可将词条加入词库；
@@ -255,12 +191,6 @@ flowchart TD
     Review --> Rate["选择回忆评级"]
     Rate --> Schedule["更新间隔与复习计划"]
 ```
-
-**图示数据来源**
-- [apps/mobile/src/screens/Words.tsx:1-505](../apps/mobile/src/screens/Words.tsx#L1-L505)
-
-**Section sources**
-- [apps/mobile/src/screens/Words.tsx:1-505](../apps/mobile/src/screens/Words.tsx#L1-L505)
 
 ### Ask：用法问答与收藏笔记
 Ask 页有两个标签：
@@ -293,13 +223,6 @@ sequenceDiagram
     API-->>Ask: 确认笔记已保存
 ```
 
-**图示数据来源**
-- [apps/mobile/src/screens/Ask.tsx:1-187](../apps/mobile/src/screens/Ask.tsx#L1-L187)
-- [apps/mobile/src/api.ts:162-197](../apps/mobile/src/api.ts#L162-L197)
-
-**Section sources**
-- [apps/mobile/src/screens/Ask.tsx:1-187](../apps/mobile/src/screens/Ask.tsx#L1-L187)
-
 ### Me：我的学习汇总
 Me 页面集中展示 30 天内记录数、词汇与语法统计、学习资料入口和最近活动。其子页面包括：
 - Learning overview：趋势、优先问题、词汇回忆率、错误分类和活动事件；
@@ -308,9 +231,6 @@ Me 页面集中展示 30 天内记录数、词汇与语法统计、学习资料�
 - Saved notes：收藏的 Ask Markdown 笔记。
 
 My learning 与 Settings 顶部都可以通过右上角头像或设置按钮进入。
-
-**Section sources**
-- [apps/mobile/src/screens/Me.tsx:1-412](../apps/mobile/src/screens/Me.tsx#L1-L412)
 
 ### Settings：模型参数、运行环境与连接
 Settings 负责移动端体验和后端运行信息。
@@ -334,12 +254,6 @@ flowchart TD
     Open --> Guide["查看连接失败处理步骤"]
 ```
 
-**图示数据来源**
-- [apps/mobile/src/screens/Settings.tsx:1-158](../apps/mobile/src/screens/Settings.tsx#L1-L158)
-
-**Section sources**
-- [apps/mobile/src/screens/Settings.tsx:1-158](../apps/mobile/src/screens/Settings.tsx#L1-L158)
-
 ## 设置项说明
 | 设置项 | 作用 | 对用户的意义 |
 |---|---|---|
@@ -359,9 +273,6 @@ flowchart TD
 - Markdown 位置会通过设置页面的文件路径信息呈现。Ask 笔记最终保存的位置取决于 computer 上的 Local Runtime 配置。
 - Vault 位置同样属于机器的文件系统配置，应在 Local Runtime 或项目配置中正确设置。
 - Selection lookup 通常是桌面端选词能力；移动端通过独立 UI 提供 Lookup 查询和 Share to ClearWrite。若在手机上没有 Selection lookup 入口，属于体验差异，不是异常；可在 Home 使用“查个词”替代。
-
-**Section sources**
-- [apps/mobile/src/screens/Settings.tsx:1-158](../apps/mobile/src/screens/Settings.tsx#L1-L158)
 
 ## 移动端注意事项
 ### 屏幕尺寸与布局
@@ -389,13 +300,6 @@ flowchart TD
 - 应用声明了 Internet 权限。
 - TTS 能力在 Android 11+ 上使用 `<queries>` 声明，以绑定系统语音引擎。
 - 剪切板读写在锁屏状态下可能失败，此时应解锁设备后再尝试粘贴或朗读。
-
-**Section sources**
-- [构建与运行](../apps/android/README.md#build-and-run)
-- [apps/android/src/AndroidManifest.xml:1-33](../apps/android/src/AndroidManifest.xml#L1-L33)
-- [apps/mobile/src/core.tsx:65-140](../apps/mobile/src/core.tsx#L65-L140)
-- [apps/mobile/src/screens/Home.tsx:25-50](../apps/mobile/src/screens/Home.tsx#L25-L50)
-- [apps/mobile/src/screens/Ask.tsx:110-187](../apps/mobile/src/screens/Ask.tsx#L110-L187)
 
 ## 移动端任务流程图
 以下是一个常见移动端任务集：快速检查一句话、收藏词条、完成几题练习、保存 Ask 笔记。
@@ -434,14 +338,6 @@ flowchart TD
 
 此外，Web 端还提供更丰富的工作区上下文，如独立的 Word review 页面、Handbook 和 Coach 详情页、Selection lookup 工具条等；移动端则由独立布局提供精简入口，核心 API 保持不变。
 
-**Section sources**
-- [apps/mobile/src/App.tsx:1-152](../apps/mobile/src/App.tsx#L1-L152)
-- [apps/mobile/src/ui.tsx:1-120](../apps/mobile/src/ui.tsx#L1-L120)
-- [apps/web/src/App.tsx:1-120](../apps/web/src/App.tsx#L1-L120)
-- [apps/web/src/pages/Ask.tsx:1-120](../apps/web/src/pages/Ask.tsx#L1-L120)
-- [apps/web/src/pages/Practice.tsx:1-120](../apps/web/src/pages/Practice.tsx#L1-L120)
-- [apps/web/src/pages/VocabularyLibrary.tsx:1-80](../apps/web/src/pages/VocabularyLibrary.tsx#L1-L80)
-
 ## 常见问题排查
 
 ### 无法连接服务
@@ -457,12 +353,6 @@ flowchart TD
 4. 如果设备断开后重连，重新执行 adb reverse，然后点击 App 中的 Retry。
 5. 在 Settings 中选择正确的默认模型并点击“测试连接”，以区分 Network 层与 LLM 配置层的问题。
 
-**Section sources**
-- [apps/android/src/java/app/clearwrite/mobile/MainActivity.java:60-140](../apps/android/src/java/app/clearwrite/mobile/MainActivity.java#L60-L140)
-- [apps/mobile/src/screens/Home.tsx:110-148](../apps/mobile/src/screens/Home.tsx#L110-L148)
-- [apps/mobile/src/screens/Settings.tsx:100-158](../apps/mobile/src/screens/Settings.tsx#L100-L158)
-- [apps/mobile/src/api.ts:120-160](../apps/mobile/src/api.ts#L120-L160)
-
 ### Vault 目录不存在或找不到笔记
 症状：
 - Ask 页面可以正常对话；
@@ -475,10 +365,6 @@ flowchart TD
 3. 确认 Obsidian vault 的路径与 Local Runtime 使用的笔记目录一致。
 4. 如有必要，先在电脑端重新执行初始化或迁移脚本，使 vault 结构与 API 期望一致。
 5. 回到 App 刷新 Ask 笔记列表。
-
-**Section sources**
-- [apps/mobile/src/screens/Settings.tsx:70-120](../apps/mobile/src/screens/Settings.tsx#L70-L120)
-- [apps/mobile/src/screens/Ask.tsx:150-187](../apps/mobile/src/screens/Ask.tsx#L150-L187)
 
 ### 图片加载失败
 症状：
@@ -504,10 +390,6 @@ flowchart TD
 3. 如果 Native TTS 不可用，App 会尝试通过 `/tts/speak` 回退到 Local Runtime 音频播放。
 4. 若网络也不通，则需恢复 Local Runtime 连接后再试。
 
-**Section sources**
-- [apps/android/src/java/app/clearwrite/mobile/IgtBridge.java:46-143](../apps/android/src/java/app/clearwrite/mobile/IgtBridge.java#L46-L143)
-- [apps/mobile/src/core.tsx:88-140](../apps/mobile/src/core.tsx#L88-L140)
-
 ### 粘贴失败或剪贴板为空
 症状：
 - Writing 提示剪贴板为空；
@@ -519,10 +401,6 @@ flowchart TD
 2. 先复制一小段文字确认剪贴板有效。
 3. Share to ClearWrite 只能传递纯文本；若从富文本应用分享，可能只获得一段文本。
 4. 过长文本建议分段粘贴或先保存为 Markdown 后通过其他方式查看。
-
-**Section sources**
-- [apps/android/src/AndroidManifest.xml:16-33](../apps/android/src/AndroidManifest.xml#L16-L33)
-- [apps/mobile/src/screens/Writing.tsx:70-105](../apps/mobile/src/screens/Writing.tsx#L70-L105)
 
 ## 结论
 ClearWrite 移动应用的核心价值在于用适合手机的界面承载同一套 ClearWrite 学习数据。用户不必担心手机端与桌面端割裂：Grammar、Vocabulary、Practice、Ask 和 My learning 均指向本地 Local Runtime，而原始数据、笔记和 SQLite 仍停留在电脑中。
