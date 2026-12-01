@@ -2,6 +2,8 @@
  * Same endpoints as the desktop client, but a completely independent client
  * implementation: no imports from apps/web. */
 import { store } from "./core";
+import { readPracticeLogResponse } from "../../../lib/contracts/practice-log.mts";
+import { readCoachReportResponse } from "../../../lib/contracts/coach-report.mts";
 
 export class ApiError extends Error {
   code: string;
@@ -215,7 +217,7 @@ export const api = {
     requestJson<any>(`/dashboard/records${qs(filters)}`, { signal }),
   record: (key: string, historyOffset = 0, signal?: AbortSignal) =>
     requestJson<any>(`/dashboard/record${qs({ key, historyOffset })}`, { signal }),
-  practiceLog: () => requestJson<any>("/dashboard/practice-log"),
+  practiceLog: (signal?: AbortSignal) => requestJson<unknown>("/dashboard/practice-log", { signal }).then(readPracticeLogResponse),
 
   /* handbook + coach */
   handbook: (options: Record<string, string | number> = {}, signal?: AbortSignal) =>
@@ -229,15 +231,16 @@ export const api = {
   }),
   coach: (days = 90, signal?: AbortSignal) => requestJson<any>(`/coach${qs({ days })}`, { signal, modelPage: "coach" }),
   coachReports: () => requestJson<any>("/coach/reports"),
+  readCoachReport: (savedId: string) => requestJson<unknown>(`/coach/reports/${encodeURIComponent(savedId)}`).then(readCoachReportResponse),
   explainCoach: (errorType: string, days: number, version: string, refresh = false) =>
     requestJson<any>("/coach/explain", {
       method: "POST", body: JSON.stringify({ errorType, days, version, refresh }),
       modelPage: "coach", timeoutMs: 180_000,
     }),
   generateCoachReport: (days: number, language: string, refresh = false) =>
-    requestJson<any>("/coach/report", {
+    requestJson<unknown>("/coach/report", {
       method: "POST", body: JSON.stringify({ days, language, refresh }), timeoutMs: 0,
-    }),
+    }).then(readCoachReportResponse),
 
   /* settings */
   llmSettings: () => requestJson<any>("/settings/llm"),

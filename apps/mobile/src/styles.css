@@ -225,6 +225,25 @@ html[data-igt-ime="true"] .screen {
 .screen--flush > * { padding-left: var(--pad-l); padding-right: var(--pad-r); }
 .stack { display: flex; flex-direction: column; gap: 14px; }
 .stack--tight { gap: 9px; }
+.practice-log-toolbar, .practice-log-record-meta, .practice-log-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.practice-log-toolbar > div { min-width: 0; }
+.practice-log-toolbar .btn { flex-shrink: 0; }
+.practice-log-record { display: flex; flex-direction: column; align-items: stretch; gap: 9px; width: 100%; text-align: left; min-width: 0; }
+.practice-log-record-meta { color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+.practice-log-record-prompt { font-size: 17px; font-weight: 690; line-height: 1.5; overflow-wrap: anywhere; }
+.practice-log-record-answer { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; }
+.practice-log-record-answer > span { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.practice-log-record-answer > svg { flex-shrink: 0; }
+.practice-log-pager { font-size: 13px; color: var(--muted); }
+.practice-log-pager .btn { min-width: 0; flex: 1; padding-inline: 10px; }
+.practice-log-detail-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.practice-log-detail-meta > span { background: var(--surface-2); border-radius: 8px; padding: 5px 8px; font-size: 12px; overflow-wrap: anywhere; max-width: 100%; }
+.practice-log-detail-meta > span > span { color: var(--muted); }
+.practice-log-detail-field { border-top: 1px solid var(--line); padding-top: 12px; }
+.practice-log-detail-field > p:not(.card-kicker):not(.card-note) { margin: 5px 0 0; font-size: 17px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.practice-log-detail-field .rich-text { font-size: 16px; }
+.practice-log-detail-field.practice-log-reference { border: 1px solid var(--primary-line); background: var(--primary-soft); border-radius: var(--radius-control); padding: 12px; }
+.practice-log-sheet-actions { display: flex; width: 100%; gap: 8px; }
 .hero-space { height: 4px; }
 
 /* ------------------------------------------------------------ bottom nav -- */

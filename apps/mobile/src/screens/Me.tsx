@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
-import { errorMessage, go, useApp, useRefresh, useResource } from "../core";
+import { errorMessage, go, native, useApp, useRefresh, useResource } from "../core";
+import type { CoachReport } from "../../../../lib/contracts/coach-report.mts";
+import { coachReportDisplayMarkdown, coachReportTitle } from "../../../../lib/domain/coach-report-display.mjs";
 import {
   Badge, Busy, Button, Card, Chip, Empty, ErrorNote, Icon, IconButton, Input,
   ListRow, Progress, RichText, SectionTitle, Sheet, Skeleton, relativeTime,
@@ -53,6 +55,8 @@ export function MeScreen() {
         onClick={() => go("/me/overview")} tone="primary" />
       <ListRow icon="book" title={t("语法手册", "Grammar check log")} sub={t("按类型回看每次纠错", "Browse saved corrections")}
         onClick={() => go("/me/handbook")} tone="primary" />
+      <ListRow icon="target" title={t("练习记录", "Practice log")} sub={t("回看句子练习、答案和反馈", "Review saved answers and feedback")}
+        onClick={() => go("/me/practice-log")} tone="primary" />
       <ListRow icon="sparkles" title={t("学习教练", "Learning coach")} sub={t("反复出现问题的解释与练习", "Explanations for recurring mistakes")}
         onClick={() => go("/me/coach")} tone="accent" />
       <ListRow icon="note" title={t("收藏笔记", "Saved notes")} sub={t("问答保存的 Markdown", "Markdown from Ask")}
@@ -107,6 +111,7 @@ export function OverviewScreen() {
         {value} {t("天", "days")}
       </Chip>)}
     </div>
+    <ListRow icon="list" title={t("练习记录", "Practice log")} sub={t("查看完整的练习日志", "Browse all saved practice entries")} onClick={() => go("/me/practice-log")} />
     {stale && <div className="stale-note"><Icon name="offline" size={16} />{t("离线，显示缓存数据", "Offline — cached data")}</div>}
     {error && !stale && <ErrorNote message={error} onRetry={reload} retryLabel={t("重试", "Retry")} />}
     {loading && !data.growth ? <Card><Skeleton lines={5} /></Card> : <>
@@ -279,6 +284,19 @@ export function CoachScreen() {
   const [detail, setDetail] = useState<any>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [report, setReport] = useState<CoachReport | null>(null);
+  const [loadingReport, setLoadingReport] = useState(false);
+  const [savingReport, setSavingReport] = useState(false);
+  const closeReport = useCallback(() => setReport(null), []);
+  useEffect(() => {
+    const complete = (event: Event) => {
+      setSavingReport(false);
+      if ((event as CustomEvent<string>).detail === "saved") toast(t("Markdown 文件已保存", "Markdown file saved"));
+      if ((event as CustomEvent<string>).detail === "failed") toast(t("无法保存文件", "Could not save file"), "err");
+    };
+    window.addEventListener("igt:export-result", complete);
+    return () => window.removeEventListener("igt:export-result", complete);
+  }, [t, toast]);
   const { data, loading, error, stale, reload } = useResource<any>("me.coach.v1", async (signal) => {
     const [patterns, reports] = await Promise.all([
       api.coach(90, signal),
@@ -301,13 +319,31 @@ export function CoachScreen() {
   }
 
   async function generateReport() {
+    if (generating || loadingReport) return;
     setGenerating(true);
     try {
-      await api.generateCoachReport(90, lang === "zh" ? "zh-CN" : "en");
+      setReport(await api.generateCoachReport(90, lang === "zh" ? "zh-CN" : "en"));
       toast(t("报告已生成", "Report generated"));
       reload();
     } catch (reason) { toast(errorMessage(reason), "err"); }
     finally { setGenerating(false); }
+  }
+
+  async function openReport(savedId: string) {
+    if (loadingReport || generating) return;
+    setLoadingReport(true);
+    try { setReport(await api.readCoachReport(savedId)); }
+    catch (reason) { toast(errorMessage(reason), "err"); }
+    finally { setLoadingReport(false); }
+  }
+
+  function exportReport() {
+    if (!report) return;
+    const status = native.exportMarkdown("english-skills-report.md", `# ${coachReportTitle}\n\nGenerated: ${report.generatedAt}\n\n${coachReportDisplayMarkdown(report)}`);
+    if (status === "native-pending") setSavingReport(true);
+    else if (status === "download-started") toast(t("已请求浏览器下载", "Download requested"));
+    else if (status === "unavailable") toast(t("请更新安卓 APK 后再导出", "Update the Android APK to export files."), "err");
+    else toast(t("无法开始导出", "Could not start export"), "err");
   }
 
   return <div className="stack">
@@ -336,12 +372,20 @@ export function CoachScreen() {
         action={t("生成报告", "Generate")} onAction={generateReport} />
       {generating && <Busy label={t("正在汇总记录…", "Compiling records…")} />}
       {reports.length === 0 ? <p className="muted tiny">{t("暂无已保存的报告", "No saved reports yet")}</p> :
-        reports.slice(0, 6).map((report) => <div key={report.savedId} className="list-row" style={{ cursor: "default" }}>
+        reports.map((report) => <button type="button" name="open-coach-report" key={report.savedId} className="list-row" onClick={() => void openReport(report.savedId)}>
           <span className="list-row-icon"><Icon name="chart" size={18} /></span>
           <span className="list-row-text"><strong>{relativeTime(report.generatedAt, lang)}</strong>
             <small>{report.days} {t("天", "days")} · {report.totalChecks} {t("条检查", "checks")}</small></span>
-        </div>)}
+          <Icon name="forward" size={18} />
+        </button>)}
+      {loadingReport && <Busy label={t("正在读取报告…", "Loading report…")} />}
     </div>
+
+    <Sheet open={!!report} onClose={closeReport} title={t("英语能力报告", "English skills report")} footer={report && <Button variant="secondary" icon="save" name="export-coach-report" disabled={savingReport} onClick={exportReport}>{t("导出 Markdown", "Export Markdown")}</Button>}>
+      {report && <div className="stack"><div className="practice-log-record-meta"><span>{relativeTime(report.generatedAt, lang)}</span><Badge>{report.totalChecks} {t("条记录", "records")}</Badge></div>
+        {report.saveError && <p className="card-note">{t("报告已生成但未保存，请导出保留。", "The report was generated but not saved. Export it to keep a copy.")}</p>}
+        <RichText text={coachReportDisplayMarkdown(report)} /></div>}
+    </Sheet>
 
     <Sheet open={Boolean(detail)} onClose={() => setDetail(null)} title={detail?.errorType || t("解释", "Explanation")}>
       {detail && <>

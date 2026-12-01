@@ -34,6 +34,8 @@ import org.json.JSONObject;
 @SuppressWarnings("deprecation")
 public final class MainActivity extends Activity {
     private static final String HOST = "127.0.0.1";
+    // Fixed DEVICE-side ADB reverse entry, not the host Runtime listen port.
+    // apps/android/connect.mjs maps it to the discovered host port.
     private static final int DEVICE_PORT = 5173;
     private static final String HOME = "http://" + HOST + ":" + DEVICE_PORT + "/mobile/";
     private static final String BRIDGE_NAME = "IgtBridge";
@@ -63,7 +65,7 @@ public final class MainActivity extends Activity {
         configureWebView();
         root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
 
-        bridge = new IgtBridge(this, root, extractSharedText(getIntent()));
+        bridge = new IgtBridge(this, root, extractSharedText(getIntent()), this::notifyExportResult);
 
         connectionPanel = buildConnectionPanel(dark);
         root.addView(connectionPanel, new FrameLayout.LayoutParams(-1, -1));
@@ -310,6 +312,18 @@ public final class MainActivity extends Activity {
         if (webView == null || text == null) return;
         webView.evaluateJavascript("window.__igtShared && window.__igtShared("
             + JSONObject.quote(text) + ")", null);
+    }
+
+    private void notifyExportResult(String result) {
+        if (isDestroyed() || webView == null || !isAppUrl(Uri.parse(String.valueOf(webView.getUrl())))) return;
+        webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('igt:export-result',{detail:"
+            + JSONObject.quote(result) + "}))", null);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == IgtBridge.REQUEST_SAVE_MARKDOWN && bridge != null) bridge.onMarkdownResult(resultCode, data);
     }
 
     private static String extractSharedText(Intent intent) {

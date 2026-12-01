@@ -144,11 +144,12 @@ export function PracticeScreen() {
 
         <div style={{ display: "flex", gap: 8 }}>
           <Button icon="refresh" onClick={start} block>{t("下一题", "Next question")}</Button>
-          <Button variant="secondary" icon="chart" onClick={() => go("/me/overview")}>{t("看记录", "Records")}</Button>
+          <Button variant="secondary" icon="list" onClick={() => go("/me/practice-log")}>{t("看记录", "Records")}</Button>
         </div>
       </>}
     </>}
 
+    {!question && !busy && <Button variant="secondary" icon="list" onClick={() => go("/me/practice-log")} block>{t("查看练习记录", "View practice log")}</Button>}
     {!question && !busy && <SectionTitle title={t("说明", "About")} />}
     {!question && !busy && <Card className="card--tint">
       <p style={{ margin: 0, fontSize: 13 }}>{lang === "zh"

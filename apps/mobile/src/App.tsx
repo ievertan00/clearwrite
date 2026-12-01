@@ -5,6 +5,7 @@ import { HomeScreen } from "./screens/Home";
 import { WritingScreen } from "./screens/Writing";
 import { WordsScreen, ReviewSession } from "./screens/Words";
 import { PracticeScreen } from "./screens/Practice";
+import { PracticeLogScreen } from "./screens/PracticeLog";
 import { AskScreen } from "./screens/Ask";
 import { ChatScreen } from "./screens/Chat";
 import { MeScreen, OverviewScreen, HandbookScreen, CoachScreen, NotesScreen } from "./screens/Me";
@@ -25,6 +26,7 @@ const TITLES: Record<string, [string, string]> = {
   "/write": ["写作", "Writing"],
   "/words": ["词汇", "Vocabulary"],
   "/practice": ["句子练习", "Sentence practice"],
+  "/me/practice-log": ["练习记录", "Practice log"],
   "/ask": ["问一句", "Ask anything"],
   "/me": ["我的", "My learning"],
   "/settings": ["设置", "Settings"],
@@ -41,6 +43,7 @@ function screenFor(path: string): React.ReactNode {
     case "/review": return <ReviewSession />;
     case "/me": return <MeScreen />;
     case "/me/overview": return <OverviewScreen />;
+    case "/me/practice-log": return <PracticeLogScreen />;
     case "/me/handbook": return <HandbookScreen />;
     case "/me/coach": return <CoachScreen />;
     case "/me/notes": return <NotesScreen />;

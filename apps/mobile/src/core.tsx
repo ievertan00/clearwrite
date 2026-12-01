@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { downloadMarkdown, startMarkdownExport, type ExportStartResult } from "./markdown-export.mts";
 
 /* -------------------------------------------------------------------------
  * ClearWrite Mobile runtime core.
@@ -34,6 +35,7 @@ type NativeBridge = {
   speak(text: string): void;
   copy(text: string): void;
   share(text: string): void;
+  saveMarkdown?(filename: string, markdown: string): boolean;
   sharedText(): string;
   paste(): string;
   locale(): string;
@@ -74,6 +76,9 @@ export const native = {
       if (navigator.share) await navigator.share({ text });
       else await navigator.clipboard.writeText(text);
     } catch { /* user cancelled */ }
+  },
+  exportMarkdown(filename: string, markdown: string): ExportStartResult {
+    return startMarkdownExport(filename, markdown, window.IgtBridge, downloadMarkdown);
   },
   sharedText(): string {
     try { return window.IgtBridge?.sharedText?.() || ""; } catch { return ""; }

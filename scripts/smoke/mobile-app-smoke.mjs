@@ -81,10 +81,12 @@ const savedWords = [savedWord,
   { id: "revisit", word: "revisit", pos: "verb", zh: "重新审视", meaning: "To consider something again." },
   ...Array.from({ length: 18 }, (_, index) => ({ id: `word-${index + 1}`, word: `word ${index + 1}`, zh: "示例词条" })),
 ];
+const reportId = "0123456789abcdef01234567";
+const savedCoachReport = { savedId: reportId, generatedAt: "2026-11-26T09:12:00+08:00", language: "en", days: 90, totalChecks: 1, sampled: false, truncated: false, markdown: "# Synthetic skills report\n\nReview the example [S1].", evidenceIds: ["fixture-evidence"], evidence: [{ entryId: "fixture-evidence", timestamp: "2026-11-26T09:12:00+08:00", original: "Example", correction: "Example" }] };
 const FIXTURES = {
   "/runtime": { runtime: "local", storage: { database: "sqlite", assets: "markdown" } },
   "/status-message": { content: "" },
-  "/dashboard": { days: 30, summary: [], events: [], pagination, coverage: [], undated: 0, patterns: [], effort: { daily: [] } },
+  "/dashboard": { days: 30, summary: [], events: [], pagination, coverage: [], undated: 0, patterns: [], savedMaterial: { grammar: 0, ask: 0 }, effort: { daily: [], weekly: [], monthly: [], momentum: { current: 0, previous: 0, percent: null } }, priorities: [] },
   "/dashboard/growth": {
     filters: { start: "", end: "", module: "all", category: "all", errorType: "all", status: "all" },
     taxonomy: {}, asOf: new Date().toISOString(),
@@ -97,7 +99,7 @@ const FIXTURES = {
   },
   "/dashboard/records": { records: [], total: 0, offset: 0, limit: 10, hasMore: false },
   "/dashboard/record": { record: null, history: [] },
-  "/dashboard/practice-log": { count: 0, markdown: "" },
+  "/dashboard/practice-log": { count: 1, markdown: "# Practice log\n\n## Practice — 2026-11-26T09:12:00+08:00\n- Question: fixture-internal-id\n- Prompt: Please translate this sample.\n- Your answer: I write a sample.\n- Correct answer: I wrote a sample.\n- Reference answer: I wrote a sample.\n- Score: 82\n- Feedback: Use the past tense.\n- Strengths: Clear meaning.\n- Improvements: Tense.\n" },
   "/review/due": { cards: [{ ...savedWord, id: 1, prompt: savedWord.zh, answer: savedWord.word,
     masked_example: "I’ll ____ your request tomorrow.", vocab_details: { phonetic: savedWord.phonetic,
       collocations: savedWord.collocations, examples: [savedWord.example, savedWord.example2] } }] },
@@ -122,20 +124,24 @@ const FIXTURES = {
     persistence: { saved: false, requiresConfirmation: true },
   },
   "/grammar/save": { persistence: { saved: true } },
-  "/translation": { translation: "She takes the train to work every day.", notes: "" },
-  "/practice/generate": { questions: [] },
-  "/practice/evaluate": { score: 0, verdict: "", corrected_answer: "", feedback_zh: "", strengths_zh: [], improvements_zh: [], reference_answer: "" },
+  "/translation": { data: { translation: "She takes the train to work every day.", notes: "" } },
+  "/practice/generate": { data: { questions: [], mode: "sentence" } },
+  "/practice/evaluate": { data: { score: 0, verdict: "", corrected_answer: "", feedback_zh: "", strengths_zh: [], improvements_zh: [], reference_answer: "" }, persistence: { saved: true } },
   "/handbook": { days: 90, search: "", errorType: "", diagnosis: "all", coverage: {}, categories: [], pagination, entries: [] },
   "/handbook/reports": [],
   "/handbook/rule": { ok: true },
   "/coach": { days: 90, checks: 0, patterns: [], coverage: {} },
-  "/coach/reports": [],
+  "/coach/reports": [{ savedId: reportId, generatedAt: savedCoachReport.generatedAt, language: "en", days: 90, totalChecks: 1 }],
+  [`/coach/reports/${reportId}`]: savedCoachReport,
   "/coach/explain": { explanation: "" },
-  "/coach/report": { markdown: "" },
-  "/settings/llm": { profiles: [], defaultProfile: "" },
-  "/settings/files": { vocabulary: "", corrections: "", notes: "", practiceLog: "", reports: "" },
+  "/coach/report": savedCoachReport,
+  "/settings/llm": { profiles: [], activeProfileId: "" },
+  "/settings/files": { paths: { vocabularyFile: "", reviewLog: "", askNotesDir: "", practiceLog: "", handbookReports: "" } },
   "/settings/llm/test": { ok: true },
 };
+
+const POST_FIXTURES = new Set(["/review/check", "/review/grade", "/vocab/seed", "/word/add", "/ask/notes/delete", "/ask", "/ask/save", "/grammar", "/grammar/save", "/translation", "/practice/generate", "/practice/evaluate", "/handbook/rule", "/coach/explain", "/coach/report", "/settings/llm/test"]);
+const unexpectedRequests = [];
 
 // Optional --screenshots=DIR writes real browser captures for visual review.
 const screenshotArg = process.argv.find((arg) => arg.startsWith("--screenshots="));
@@ -144,7 +150,7 @@ const screenshotDir = screenshotArg ? path.resolve(process.cwd(), screenshotArg.
 const WIDTHS = [320, 360, 390, 430];
 const ROUTES = [
   "/home", "/write", "/words", "/words?tab=lookup", "/words?view=card", "/practice", "/ask", "/review",
-  "/me", "/me/overview", "/me/handbook", "/me/coach", "/me/notes", "/settings",
+  "/me", "/me/overview", "/me/practice-log", "/me/handbook", "/me/coach", "/me/notes", "/settings",
 ];
 const IMMERSIVE = new Set(["/ask", "/review", "/words?view=card"]);
 
@@ -173,7 +179,15 @@ async function attachFixtures(page, origin) {
       // With base "/mobile/" every app asset is under that prefix; everything
       // else on this origin is a Local Runtime endpoint and gets a fixture.
       if (url.pathname.startsWith("/mobile/")) { await request.continue(); return; }
-      let body = FIXTURES[url.pathname] ?? { ok: true };
+      if (url.pathname === "/favicon.ico" && request.method() === "GET") { await request.respond({ status: 404 }); return; }
+      const known = Object.hasOwn(FIXTURES, url.pathname) || url.pathname === "/vocab/words";
+      const expectedMethod = POST_FIXTURES.has(url.pathname) ? "POST" : "GET";
+      if (!known || request.method() !== expectedMethod) {
+        unexpectedRequests.push(`${request.method()} ${url.pathname}`);
+        await request.respond({ status: 404, contentType: "application/json", body: JSON.stringify({ error: { code: "UNEXPECTED_FIXTURE_REQUEST", message: "No matching API fixture" } }) });
+        return;
+      }
+      let body = FIXTURES[url.pathname];
       if (url.pathname === "/vocab/words") {
         const query = url.searchParams.get("q")?.toLowerCase() ?? "";
         const limit = Number(url.searchParams.get("limit"));
@@ -408,6 +422,42 @@ try {
   await page.waitForSelector("textarea.field-textarea", { timeout: 5000 });
   await page.waitForFunction(() => document.querySelector("textarea.field-textarea")?.value === "Shared from Android", { timeout: 5000 });
 
+  await page.evaluate(() => { location.hash = "#/me/practice-log"; });
+  await page.waitForSelector(".practice-log-record", { timeout: 5000 });
+  assert.match(await page.$eval(".practice-log-record", el => el.textContent), /82\/100/);
+  await page.click(".practice-log-record");
+  await page.waitForSelector(".practice-log-detail", { timeout: 5000 });
+  assert.match(await page.$eval(".practice-log-detail", el => el.textContent), /Use the past tense/);
+  assert.doesNotMatch(await page.$eval(".practice-log-detail", el => el.textContent), /fixture-internal-id/);
+  await page.evaluate(() => {
+    window.__testExport = [];
+    window.IgtBridge = {
+      saveMarkdown(filename, text) { window.__testExport.push({ filename, text }); setTimeout(() => window.dispatchEvent(new CustomEvent("igt:export-result", { detail: "saved" })), 25); return true; },
+      share(text) { window.__testShare = text; },
+    };
+  });
+  await page.click('button[name="share-practice-entry"]');
+  assert.match(await page.evaluate(() => window.__testShare), /I wrote a sample/);
+  await page.click('button[name="export-practice-entry"]');
+  await page.waitForFunction(() => window.__testExport.length === 1);
+  await page.waitForFunction(() => !document.querySelector('button[name="export-practice-entry"]').disabled);
+  assert.equal(await page.evaluate(() => window.__testExport[0].filename), "clearwrite-practice-entry.md");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".practice-log-detail", { hidden: true });
+  await page.click('button[name="export-practice-log"]');
+  await page.waitForFunction(() => window.__testExport.length === 2);
+  assert.match(await page.evaluate(() => window.__testExport[1].text), /fixture-internal-id/);
+  await page.evaluate(() => { location.hash = "#/me/coach"; });
+  await page.waitForSelector('button[name="open-coach-report"]');
+  await page.click('button[name="open-coach-report"]');
+  await page.waitForSelector('button[name="export-coach-report"]');
+  assert.match(await page.$eval(".sheet-body", el => el.textContent), /Synthetic skills report/);
+  assert.doesNotMatch(await page.$eval(".sheet-body", el => el.textContent), /\[S1\]/);
+  await page.click('button[name="export-coach-report"]');
+  await page.waitForFunction(() => window.__testExport.length === 3);
+  assert.equal(await page.evaluate(() => window.__testExport[2].filename), "english-skills-report.md");
+  await page.evaluate(() => { delete window.IgtBridge; });
+
   await page.evaluate(() => { location.hash = "#/words"; });
   await page.waitForSelector(".words-row:not(:disabled)");
   const listScroll = await page.$eval(".words-row:nth-of-type(20)", (row) => {
@@ -547,7 +597,7 @@ try {
   await server.close();
 }
 
-const report = { hosting, renders, widths: WIDTHS, routes: ROUTES.length, darkMode, interactions, pageErrors, failures };
+const report = { hosting, renders, widths: WIDTHS, routes: ROUTES.length, darkMode, interactions, pageErrors, unexpectedRequests, failures };
 console.log(JSON.stringify(report, null, 2));
 console.log(`\nMobile app smoke: ${renders} renders, ${failures.length} failed layout checks, ${pageErrors.length} page errors.`);
-if (failures.length || pageErrors.length) process.exitCode = 1;
+if (failures.length || pageErrors.length || unexpectedRequests.length) process.exitCode = 1;

@@ -6,6 +6,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.HapticFeedbackConstants;
@@ -14,19 +15,27 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 
 import java.util.Locale;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 
 /** Native capabilities exposed to the standalone mobile UI.
  *  The interface is attached only while an app-owned URL is loaded. */
 public final class IgtBridge {
+    static final int REQUEST_SAVE_MARKDOWN = 4103;
+    private static final int MAX_MARKDOWN_BYTES = 8 * 1024 * 1024;
     private final Activity activity;
     private final View hapticView;
+    private final Consumer<String> exportResult;
+    private byte[] pendingMarkdown;
     private TextToSpeech tts;
     private boolean ttsReady;
     private String sharedText;
 
-    IgtBridge(Activity activity, View hapticView, String sharedText) {
+    IgtBridge(Activity activity, View hapticView, String sharedText, Consumer<String> exportResult) {
         this.activity = activity;
         this.hapticView = hapticView;
+        this.exportResult = exportResult;
         this.sharedText = sharedText == null ? "" : sharedText;
         hapticView.setHapticFeedbackEnabled(true);
         tts = new TextToSpeech(activity, status -> {
@@ -90,6 +99,47 @@ public final class IgtBridge {
         });
     }
 
+    /** User-selected document location only. No storage permission, file path
+     * supplied by the page, or general-purpose download URL is accepted. */
+    @JavascriptInterface
+    public synchronized boolean saveMarkdown(String filename, String markdown) {
+        if (pendingMarkdown != null || filename == null || !filename.matches("[a-zA-Z0-9_-]{1,80}\\.md")
+                || markdown == null || markdown.trim().isEmpty() || markdown.length() > MAX_MARKDOWN_BYTES) return false;
+        byte[] payload = markdown.getBytes(StandardCharsets.UTF_8);
+        if (payload.length > MAX_MARKDOWN_BYTES) return false;
+        pendingMarkdown = payload;
+        activity.runOnUiThread(() -> {
+            Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            create.addCategory(Intent.CATEGORY_OPENABLE);
+            create.setType("text/markdown");
+            create.putExtra(Intent.EXTRA_TITLE, filename);
+            try { activity.startActivityForResult(create, REQUEST_SAVE_MARKDOWN); }
+            catch (RuntimeException ignored) { finishExport("failed"); }
+        });
+        return true;
+    }
+
+    void onMarkdownResult(int resultCode, Intent data) {
+        final byte[] payload;
+        synchronized (this) { payload = pendingMarkdown; }
+        if (payload == null) return;
+        if (resultCode != Activity.RESULT_OK) { finishExport("cancelled"); return; }
+        Uri uri = data == null ? null : data.getData();
+        if (uri == null || !"content".equals(uri.getScheme())) { finishExport("failed"); return; }
+        new Thread(() -> {
+            String result = "failed";
+            try (OutputStream stream = activity.getContentResolver().openOutputStream(uri, "wt")) {
+                if (stream != null) { stream.write(payload); stream.flush(); result = "saved"; }
+            } catch (Exception ignored) { result = "failed"; }
+            finishExport(result);
+        }, "clearwrite-markdown-export").start();
+    }
+
+    private void finishExport(String result) {
+        synchronized (this) { pendingMarkdown = null; }
+        activity.runOnUiThread(() -> exportResult.accept(result));
+    }
+
     @JavascriptInterface
     public String paste() {
         try {
@@ -133,6 +183,7 @@ public final class IgtBridge {
     }
 
     void destroy() {
+        synchronized (this) { pendingMarkdown = null; }
         if (tts != null) {
             tts.stop();
             tts.shutdown();
