@@ -42,12 +42,36 @@ test("a stale lock from a dead process is reclaimed", async () => {
   }
 });
 
-test("corrupt locks are stale, updates and releases only touch the owner's lock", () => {
+test("concurrent first-time acquisitions have exactly one owner", async () => {
+  const { dir, db } = tempDb();
+  const moduleUrl = new URL("../lib/db/runtime-lock.mjs", import.meta.url).href;
+  const script = `import { acquireRuntimeLock } from ${JSON.stringify(moduleUrl)};
+    const result = acquireRuntimeLock(process.argv[1], { mode: "test", host: "127.0.0.1", port: 0 });
+    console.log(JSON.stringify({ ok: result.ok }));
+    setInterval(() => {}, 1000);`;
+  const children = [0, 1].map(() => spawn(process.execPath, ["--input-type=module", "-e", script, db], { stdio: ["ignore", "pipe", "ignore"] }));
+  try {
+    const outcomes = await Promise.all(children.map(child => new Promise((resolve, reject) => {
+      child.once("error", reject);
+      child.once("exit", () => reject(new Error("Lock fixture process stopped before responding")));
+      child.stdout.once("data", chunk => resolve(JSON.parse(String(chunk)).ok));
+    })));
+    assert.equal(outcomes.filter(Boolean).length, 1);
+  } finally {
+    await Promise.all(children.map(child => child.exitCode !== null ? Promise.resolve() : new Promise(resolve => { child.once("exit", resolve); child.kill(); })));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("corrupt locks fail closed, updates and releases only touch the owner's lock", () => {
   const { dir, db } = tempDb();
   try {
     fs.writeFileSync(runtimeLockPath(db), "{not json");
+    assert.equal(acquireRuntimeLock(db, { mode: "standalone", host: "127.0.0.1", port: 0 }).ok, false);
+    fs.unlinkSync(runtimeLockPath(db)); // synthetic fixture only
     const acquired = acquireRuntimeLock(db, { mode: "standalone", host: "127.0.0.1", port: 0 });
     assert.equal(acquired.ok, true);
+    assert.equal(acquireRuntimeLock(db, { mode: "migration", host: "127.0.0.1", port: 0 }).ok, false);
 
     updateRuntimeLock(acquired.lockPath, { port: 8787 });
     assert.equal(JSON.parse(fs.readFileSync(acquired.lockPath, "utf8")).port, 8787);

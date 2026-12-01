@@ -8,6 +8,17 @@ live edit. Runtime `served_count` and attempt history are intentionally not seed
 
 - `npm run verify:practice-bank` reads the actual database, compares every content
   field against the export and an in-memory rebuild, and checks migration replay.
+- `npm run test:practice-bank` is the CI-safe export-only integrity check: it
+  verifies the export checksum, identity, shape, and in-memory reconstruction.
+  It deliberately does not open the configured live database.
+- `npm run test:learning:local` includes the read-only live-authority comparison
+  before the learning regression suite. Exporting live content also automatically
+  runs `verify:practice-bank` after the deliberate export operation.
+- Existing metadata exception: `practice-202611-0117/learning_goal` contains a
+  non-string array member. The exact existing value is fingerprinted by the
+  verifier; new malformed dimensions or modifications to that exception fail.
+  Any semantic correction must be made against the authoritative live database
+  and explicitly exported, not normalized by a test or a seed.
 - `npm run export:practice-bank` explicitly refreshes the export from actual live
   content; review the resulting diff and add a new migration when publishing it.
 - Migration 038 restores absent exported IDs and fills historical unknown

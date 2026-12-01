@@ -77,3 +77,24 @@ test("missing .mjs up() throws", async () => {
   await assert.rejects(() => runMigrations(db, env.dir), /missing exported up\(db\)/);
   cleanup(env, db);
 });
+
+test("failed migration rolls back partial schema changes and preserves its history", async () => {
+  const env = tmpEnv();
+  const db = new Database(env.dbPath);
+  try {
+    fs.writeFileSync(path.join(env.dir, "001_partial.sql"), "CREATE TABLE partial (id INTEGER); INSERT INTO missing_table VALUES (1);");
+    await assert.rejects(runMigrations(db, env.dir));
+    assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = 'partial'").get(), undefined);
+    assert.equal(db.prepare("SELECT count(*) AS n FROM schema_version").get().n, 0);
+  } finally { cleanup(env, db); }
+});
+
+test("backup failure prevents any pending migration from executing", async () => {
+  const env = tmpEnv();
+  const db = new Database(env.dbPath);
+  try {
+    fs.writeFileSync(path.join(env.dir, "001_new.sql"), "CREATE TABLE new_table (id INTEGER);");
+    await assert.rejects(runMigrations(db, env.dir, { beforeApply() { throw new Error("backup failed"); } }), /backup failed/);
+    assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('new_table', 'schema_version')").get(), undefined);
+  } finally { cleanup(env, db); }
+});

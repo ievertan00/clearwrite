@@ -1,31 +1,38 @@
 import assert from "node:assert/strict";
 import Database from "better-sqlite3";
 import path from "node:path";
-import { getDb, closeAll } from "../lib/db/connection.mjs";
 import { runMigrations } from "../lib/db/migrations.mjs";
-import { CANONICAL_PRACTICE_QUESTIONS, practiceContent } from "../lib/features/practice/canonical-bank.mjs";
-import { isStandardPracticeQuestionId } from "../lib/features/practice/question-ids.mjs";
+import { PRACTICE_SNAPSHOT } from "../lib/features/practice/canonical-bank.mjs";
+import { validatePracticeSnapshot, assertPracticeRowsMatch, contentHash } from "../lib/features/practice/verification.mjs";
 
-const live = await getDb({ readonly: true });
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 1 || args[0] !== "--export-only")) throw new Error("Usage: verify-practice-bank.mjs [--export-only]");
+const exportOnly = args.includes("--export-only");
+const report = validatePracticeSnapshot(PRACTICE_SNAPSHOT);
+let closeLive;
 const fresh = new Database(":memory:");
 try {
-  const rows = live.prepare("SELECT * FROM practice_questions ORDER BY id").all();
-  const content = rows.map(practiceContent);
-  for (const row of rows) {
-    if (row.id.startsWith("practice-")) assert.equal(isStandardPracticeQuestionId(row.id), true, `Nonstandard new Practice ID: ${row.id}`);
+  let content = PRACTICE_SNAPSHOT.questions;
+  if (!exportOnly) {
+    const { getDb, closeAll } = await import("../lib/db/connection.mjs");
+    closeLive = closeAll;
+    const live = await getDb({ readonly: true });
+    // A single read transaction gives a consistent authority snapshot.
+    content = live.transaction(() => {
+      assert.equal(live.pragma("quick_check", { simple: true }), "ok");
+      return live.prepare("SELECT * FROM practice_questions ORDER BY id").all();
+    })();
+    assertPracticeRowsMatch(content, PRACTICE_SNAPSHOT.questions, "Authoritative database differs from its versioned export");
   }
-  for (const row of rows) assert.equal(Object.hasOwn(JSON.parse(row.practice_fields_json), "_legacy"), false, `Retired compatibility payload in ${row.id}`);
-  assert.deepEqual(content, CANONICAL_PRACTICE_QUESTIONS.map(practiceContent), "Authoritative database differs from its versioned export. Export deliberate live changes before rebuilding.");
   const migrations = path.join(import.meta.dirname, "..", "migrations");
   await runMigrations(fresh, migrations);
-  assert.deepEqual(fresh.prepare("SELECT * FROM practice_questions ORDER BY id").all().map(practiceContent), content, "Fresh migration content differs from the authoritative database");
+  assertPracticeRowsMatch(fresh.prepare("SELECT * FROM practice_questions ORDER BY id").all(), content, "Fresh migration content differs");
   const before = fresh.prepare("SELECT * FROM practice_questions ORDER BY id").all();
   assert.deepEqual(await runMigrations(fresh, migrations), []);
-  assert.deepEqual(fresh.prepare("SELECT * FROM practice_questions ORDER BY id").all(), before);
-  assert.equal(live.pragma("quick_check", { simple: true }), "ok");
+  assert.equal(contentHash(fresh.prepare("SELECT * FROM practice_questions ORDER BY id").all()), contentHash(before), "Migration replay changed rows");
   assert.equal(fresh.pragma("quick_check", { simple: true }), "ok");
-  console.log(JSON.stringify({ questions: rows.length, contentDifferences: 0, migrationReplayChanges: 0, integrity: "ok", liveWrites: 0 }));
+  console.log(JSON.stringify({ mode: exportOnly ? "export-only" : "live-authority", ...report, contentDifferences: 0, migrationReplayChanges: 0, integrity: "ok", liveWrites: 0 }));
 } finally {
   fresh.close();
-  closeAll();
+  closeLive?.();
 }

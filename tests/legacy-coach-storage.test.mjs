@@ -8,7 +8,7 @@ import { up } from "../migrations/002_retire_legacy_storage.mjs";
 import { insertPracticeAttempt, readLearningPracticeAttempts } from "../lib/features/practice/attempts.mjs";
 import { gradeVocabularyReview } from "../lib/application/vocabulary-review.mjs";
 
-test("legacy Coach cleanup preserves evidence and scheduling and supports new reviews", async t => {
+test("legacy Coach retirement refuses nonempty tables and preserves evidence and scheduling", async t => {
   const db = new Database(":memory:");
   t.after(() => db.close());
   db.pragma("foreign_keys = ON");
@@ -35,12 +35,12 @@ test("legacy Coach cleanup preserves evidence and scheduling and supports new re
       VALUES (20, 'practice-sentence', 'Vocabulary', '你好', 'Hello', 'Hello', 95, '{"source":"handbook"}', 1);
     INSERT INTO srs_cards (source_type, prompt, answer, word, due_date, ease, interval_days, total_reviews, correct_streak)
       VALUES ('vocab', 'hello', 'hello', 'hello', '2026-01-01', 2.8, 30, 10, 5);`);
-  const { learning_task_id, ...originalAttempt } = db.prepare("SELECT * FROM practice_attempts").get();
+  const originalAttempt = db.prepare("SELECT * FROM practice_attempts").get();
   const originalCards = db.prepare("SELECT * FROM srs_cards").all();
-  up(db);
-  up(db);
+  assert.throws(() => up(db), /contains data/);
+  assert.throws(() => up(db), /contains data/);
   for (const name of ["learning_plans", "learning_tasks", "quiz_questions"]) {
-    assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = ?").get(name), undefined);
+    assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = ?").get(name)?.name, name);
   }
   assert.deepEqual(db.prepare("SELECT * FROM practice_attempts").get(), originalAttempt);
   assert.deepEqual(db.prepare("SELECT * FROM srs_cards").all(), originalCards);
