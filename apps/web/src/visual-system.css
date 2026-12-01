@@ -969,8 +969,8 @@ p { overflow-wrap: anywhere; }
   .topbar { gap: 1.5rem; }
   .top-nav { gap: .5rem; font-size: .9375rem; }
 }
-/* Between the mobile layout and 1320px the primary nav has to give up width, otherwise the language switcher is clipped. */
-@media (min-width: 1141px) and (max-width: 1320px) {
+/* Between the mobile layout and 1500px the primary nav has to give up width, otherwise the language switcher is clipped. */
+@media (min-width: 1141px) and (max-width: 1500px) {
   .topbar { gap: 1rem; }
   .nav-primary { gap: 0; }
   .nav-primary > .nav-link, .nav-primary > .learning-menu > summary { padding: .5rem .75rem; }
