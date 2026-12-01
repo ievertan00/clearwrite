@@ -1,13 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="social-title">
   <title id="social-title">ClearWrite — 本地 AI 英语写作与学习</title>
-  <!-- GitHub 社交分享图源：1200×630，可用 .tmp/render-svg.mjs 转成 social-card.png -->
+  <!-- GitHub 社交分享图源：1200×630，由 scripts/brand/render.mjs 转成 social-card.png -->
   <rect width="1200" height="630" fill="#f6f8fb"/>
   <g font-family="Inter, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', Roboto, Arial, sans-serif">
-    <!-- 品牌锁定组合 -->
+    <!-- 品牌锁定组合：与 brand-kit.svg 的主标识同构 -->
     <g transform="translate(72 92) scale(1.5)">
       <rect width="64" height="64" rx="15" fill="#101827"/>
-      <path d="M14 41h10C30 41 37 35 37 29C37 23 32 22 29 25C25 29 24 36 30 41L50 41"
-            fill="none" stroke="#2fbe63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7"
+            fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z"
+            fill="#2fbe63"/>
+      <path d="M32.4 33.3L41.8 27.2" stroke="#101827" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="41.8" cy="27.2" r="2.2" fill="#101827"/>
     </g>
     <text x="188" y="160" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#101827">ClearWrite</text>
     <text x="190" y="192" font-size="15" font-weight="600" letter-spacing="3" fill="#64748b">WRITE WITH CLARITY</text>

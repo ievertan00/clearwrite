@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="cw-favicon-title">
   <title id="cw-favicon-title">ClearWrite favicon</title>
-  <!-- 16px 可读的简化版「手迹回环」：加粗单笔画，与 mark.svg 同构 -->
+  <!-- 与 mark.svg / brand-kit.svg 同构：深墨底 + C 形页框 + 品牌绿笔锋，16px 下保持可辨 -->
   <rect width="64" height="64" rx="14" fill="#101827"/>
-  <path d="M13 41h9C28 41 35 35 35 28C35 21 29 20 25 25C21 30 21 37 28 41L51 41"
-        fill="none" stroke="#2fbe63" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7"
+        fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z"
+        fill="#2fbe63"/>
+  <path d="M32.4 33.3L41.8 27.2" stroke="#101827" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="41.8" cy="27.2" r="2.2" fill="#101827"/>
 </svg>

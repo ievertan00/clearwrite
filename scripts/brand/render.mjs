@@ -74,6 +74,7 @@ try {
   await renderSvgToPng(page, path.join(brandDir, "logo.svg"), 1056, 256, path.join(brandDir, "logo.png"), { omitBackground: true });
   await renderSvgToPng(page, path.join(brandDir, "logo-dark.svg"), 1056, 256, path.join(brandDir, "logo-dark.png"), { omitBackground: true });
   await renderSvgToPng(page, path.join(brandDir, "brand-kit.svg"), 1440, 880, path.join(brandDir, "preview.png"), { scale: 2 });
+  await renderSvgToPng(page, path.join(brandDir, "social-card.svg"), 1200, 630, path.join(brandDir, "social-card.png"));
 
   const readmeSpecs = [
     ["hero", 1600, 560],
