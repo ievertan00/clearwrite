@@ -88,7 +88,8 @@ For UI-related tasks:
 - Read the root-level `DESIGN.md` before making design decisions.
 - Follow the existing design tokens and shared components.
 - Preserve product functionality and business logic.
-- Do not independently introduce a new visual style.
+- Do not change the visual style as a side effect of feature or bug-fix work; an unrequested restyle is hard to review and easy to regress.
+- Visual-system changes are allowed when they are the explicit goal of the change: preserve the product principles in `DESIGN.md` §1, apply the change consistently across affected surfaces (respecting the mobile layout exception below), update `DESIGN.md` and the affected visual assertions in the same change, and follow the browser-verification and sibling-page checks below. "Follow the existing design tokens and shared components" means following the current system until a task explicitly changes it — it does not freeze today's implementation as permanent.
 - Verify rendered results in a browser when available.
 - Check affected sibling pages after shared component changes.
 - **Exception — `apps/mobile/`**: the Android client keeps an independent, mobile-first **layout system** (`apps/mobile/src/styles.css`, "Pocket Studio"): one-hand bottom navigation, thumb-zone actions, full-screen focus modes and bottom sheets. Its **colour palette is aligned with the ClearWrite Design System** (`DESIGN.md` §2 / `apps/web/src/visual-system.css`): slate canvas, white cards, obsidian primary actions, brand-green accents and web semantic colours; night mode is derived from the same hues. Do not reflow it to match desktop layouts or import desktop components/CSS, and do not introduce a second colour system — only colour values and the Local Runtime HTTP contract are shared. Changes to the mobile UI are verified with `npm run test:mobile-app`, not the desktop `test:mobile-ui` audit.
