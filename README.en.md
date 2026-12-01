@@ -135,7 +135,7 @@ This loop targets the most common gap in English learning: **it made sense at th
 | --- | --- | --- |
 | **Web interface (main)** | `npm run web:start` | Everyday learning, the full feature set, Chinese guidance and visual reports |
 | **CLI companion** | `node igt.mjs` | Terminal habits; type English for grammar feedback or Chinese for translation |
-| **Android development app** | ADB-connected to the computer running ClearWrite | A phone-native interface — Today, Write, Ask, Words, Practice, My learning, Settings — with one-handed navigation, offline drafts, system share and dark mode, using the same data and model settings |
+| **Android development companion** | `npm run android:connect` after starting the Runtime and connecting the device via ADB; not a standalone production APK | A phone-native interface — Today, Write, Ask, Words, Practice, My learning, Settings — with one-handed navigation, offline drafts, system share and dark mode, using the same data and model settings |
 
 All three share one set of learning records and model configuration. The Android interface is an independent mobile client (`apps/mobile`), not a copy of the desktop layout; its colour palette follows the same ClearWrite design tokens as the desktop client. See the [Android installation and connection guide](apps/android/README.md) ([中文](apps/android/README.zh.md)).
 
@@ -165,7 +165,15 @@ npm run client:build
 npm run web:start
 ```
 
-`client:build` produces both the desktop bundle and the Android mobile bundle (served at `/mobile/`). Use `web:build` alone only if the phone app is not needed. To install the Android app, also run `npm run android:build` and follow the [Android guide](apps/android/README.md).
+`client:build` produces both the desktop bundle and the Android mobile bundle (served at `/mobile/`). Use `web:build` alone only if the phone app is not needed. To use the Android development companion, keep the Runtime above running, connect an authorized USB debugging device and run these commands in another PowerShell window:
+
+```powershell
+npm run android:build
+adb install -r apps\android\build\ClearWrite-debug.apk
+npm run android:connect
+```
+
+After a Runtime restart or USB reconnect, rerun `npm run android:connect`; no APK rebuild is required. See the [Android guide](apps/android/README.md) for multiple devices and hot-reload development.
 
 1. Keep the terminal open and visit the local address printed after **Ready on**. The interface opens in English; turn on **中文引导** for Chinese guidance.
 2. Open **Settings → Model settings**, add a model you have access to and select it as the Web default, supplying the model ID, credentials and endpoint as applicable. For local Ollama, keep `IGT_LLM_PROVIDER=ollama` in `.env`, set `IGT_DEFAULT_MODEL` to an installed name from `ollama list`, start Ollama and restart ClearWrite.

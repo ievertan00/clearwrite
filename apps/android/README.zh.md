@@ -4,7 +4,7 @@
 
 安卓 App 拥有**独立的手机端界面**（`apps/mobile`）。它不是桌面 Web 端的缩小版：布局系统、组件、导航与页面都按单手操作重新设计。**配色则沿用桌面端 ClearWrite 设计规范**——冷灰蓝底、白卡、深曜石黑主动作与品牌绿，深色模式由同一套色相推导（`apps/mobile/src/styles.css`）。不引入桌面端的 CSS 或组件，只共享色值与 Local Runtime 的 HTTP API，因此学习记录与模型设置和电脑端完全一致。
 
-Java WebView 外壳（`apps/android`）通过 ADB 反向端口转发，加载电脑端 Local Runtime 提供的 `http://127.0.0.1:5173/mobile/`。使用 App 时，电脑需要保持 ClearWrite 运行。
+当前 APK 是**开发伴随端，不是可独立运行或面向最终用户发布的生产 App**。Java WebView 外壳通过 ADB 反向转发加载手机侧 `http://127.0.0.1:5173/mobile/`；电脑端 Runtime 可以使用随机端口。使用时电脑必须保持 ClearWrite 运行，不应为了连接 APK 而开放 LAN 访问。
 
 ## 功能
 
@@ -38,11 +38,12 @@ npm run web:start
 ```powershell
 adb devices -l
 adb install -r apps\android\build\ClearWrite-debug.apk
-$clearWritePort = Read-Host 'ClearWrite Ready on 端口'
-adb reverse tcp:5173 "tcp:$clearWritePort"
+npm run android:connect
 ```
 
-同时连接多台设备时，在安装和转发命令的 `adb` 后加上 `-s 设备序列号`。从应用列表打开 **ClearWrite**。设备重连后如果转发规则丢失，重新执行 `adb reverse`，再点 **重试**。安卓侧端口固定为 `5173`。
+命令从当前数据库的 Runtime 锁中读取真实端口，校验服务健康和移动端构建后再设置 ADB 转发；多设备使用 `npm run android:connect -- --serial DEVICE_SERIAL`。Runtime 重启后重新运行该命令即可，无需重新构建 APK。
+
+同时连接多台设备时，安装使用 `adb -s 设备序列号 install -r apps\android\build\ClearWrite-debug.apk`，连接使用 `npm run android:connect -- --serial 设备序列号`。从应用列表打开 **ClearWrite**。设备重连后重新执行 `npm run android:connect`（多设备附带序列号），再点 **重试**。安卓侧端口固定为 `5173`。
 
 ### 界面开发（免重复构建）
 
@@ -66,6 +67,10 @@ adb reverse tcp:5173 tcp:5174
 
 可用 `.env` 中的 `IGT_MOBILE_PORT` / `IGT_DEV_API_PORT` 调整端口。前端改动会热更新；修改 Android 外壳代码仍需 `npm run android:build` 并重新安装 APK。
 
+### 练习记录与导出
+
+从练习页或「我的学习」进入练习记录，可回看每次题目、答案、得分和反馈。支持分享单条记录，以及通过 Android 系统文件选择器导出单条或完整 Markdown 日志（最大 8 MB）。学习报告也支持阅读和导出 Markdown。更新此功能需要重新构建并安装 APK。
+
 ### 校验
 
 ```powershell
@@ -77,4 +82,4 @@ npm run test:mobile-app
 
 ## 设备验证
 
-确认 App 打开 **今天**，用底栏访问写作、提问、词汇、练习，用右上角头像进入「我的」与设置。检查安卓返回键能回到前一页、软键盘弹出时底栏隐藏、系统深色模式切换生效、从其他应用**分享到 ClearWrite** 后文本出现在写作输入框。关闭 App 后执行 `adb reverse --remove tcp:5173`，重新打开验证连接提示页，恢复转发后点 **重试**。APK 使用保存在构建目录中的本地调试签名密钥，构建目录已被 Git 忽略。
+确认 App 打开 **今天**，用底栏访问写作、提问、词汇、练习，用右上角头像进入「我的」与设置。检查安卓返回键能回到前一页、软键盘弹出时底栏隐藏、系统深色模式切换生效、从其他应用**分享到 ClearWrite** 后文本出现在写作输入框。关闭 App 后执行 `adb reverse --remove tcp:5173`，重新打开验证连接提示页，再执行 `npm run android:connect` 并点 **重试**。APK 使用保存在构建目录中的本地调试签名密钥，构建目录已被 Git 忽略。

@@ -2,6 +2,6 @@
     <string name="app_name">ClearWrite</string>
     <string name="connecting">Connecting to ClearWrite…</string>
     <string name="disconnected">Couldn’t connect to ClearWrite.</string>
-    <string name="connection_steps">1. Start the ClearWrite Local Runtime on your computer.\n2. Connect this phone over USB with debugging enabled.\n3. Run  adb reverse tcp:5173 tcp:PORT  (PORT is on the Ready on line).\n4. Come back here and tap Retry.</string>
+    <string name="connection_steps">Development companion — requires a running computer.\n1. Start the ClearWrite Local Runtime.\n2. Connect this phone over USB with debugging enabled.\n3. Run npm run android:connect on the computer.\n4. Come back here and tap Retry.</string>
     <string name="retry">Retry</string>
 </resources>

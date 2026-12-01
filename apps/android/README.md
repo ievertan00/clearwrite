@@ -4,7 +4,7 @@
 
 The Android app has its **own mobile-first interface** (`apps/mobile`). It is not a scaled-down copy of the desktop Web client: the layout system, components, navigation and screens were built independently for one-handed phone use. Its **colour palette follows the desktop ClearWrite Design System** — cool slate canvas, white cards, obsidian primary actions and brand green, plus a dark variant derived from the same hues (`apps/mobile/src/styles.css`). No desktop CSS or components are imported. Only colour values and the Local Runtime HTTP API are shared, so learning records and model settings stay identical to the desktop workspace.
 
-A WebView shell (`apps/android`) loads the mobile build from `http://127.0.0.1:5173/mobile/`, which the Windows Local Runtime serves over ADB reverse. The computer must be running ClearWrite while the app is in use.
+This is a **development companion**, not a standalone or production-distributed Android app. A WebView shell (`apps/android`) loads the mobile build from `http://127.0.0.1:5173/mobile/` through ADB reverse. The device-side port is fixed; the host Runtime port may be random. The computer must be running ClearWrite while the app is in use. Do not expose the Runtime to LAN to connect the APK.
 
 ## What's in the app
 
@@ -12,8 +12,8 @@ A WebView shell (`apps/android`) loads the mobile build from `http://127.0.0.1:5
 - **Write** — Refine (correction / more natural / why / remember, save to Handbook, follow-up into Ask) and Express (two-way Chinese ↔ English), with paste, share, copy, read-aloud and auto-saved drafts.
 - **Ask** — multi-turn usage questions, saved notes, read/delete, language choice.
 - **Words** — lookup, saved-word library with filters and history, and the full four-rating spaced-review session.
-- **Practice** — sentence production with difficulty/style/context filters, progressive hints, evaluation and reference answers.
-- **My learning** — overview and growth metrics, Handbook with filters, Coach reports and explanations, saved notes.
+- **Practice** — sentence production with difficulty/style/context filters, progressive hints, evaluation and reference answers. Open Practice log from Practice or My learning to browse saved entries, share an individual entry, or export Markdown through Android's document picker (up to 8 MB).
+- **My learning** — overview and growth metrics, Handbook with filters, saved Coach reports and explanations (read and export Markdown), saved notes.
 - **Settings** — language, theme, haptics, model profiles, Markdown paths and runtime status.
 
 Mobile-only behaviour: five-destination bottom bar with a raised Ask action, full-screen focus modes, bottom sheets, pull-to-refresh, offline cache of the last learning state, drafts that survive a WebView reload, safe-area/inset handling, bottom bar hiding while the keyboard is open, Android Back navigation, system dark-mode sync, native haptics, clipboard, system TTS with a Runtime TTS fallback, screen-on control, and a **Share to ClearWrite** (`ACTION_SEND text/plain`) entry that opens text directly in the composer. A native connection panel with **Retry** appears when the Local Runtime is unreachable.
@@ -38,11 +38,10 @@ Connect a phone with USB debugging enabled, approve the computer on the phone, o
 ```powershell
 adb devices -l
 adb install -r apps\android\build\ClearWrite-debug.apk
-$clearWritePort = Read-Host 'Port shown on the ClearWrite Ready on line'
-adb reverse tcp:5173 "tcp:$clearWritePort"
+npm run android:connect
 ```
 
-If several devices are connected, add `-s DEVICE_SERIAL` after `adb` for install and reverse. Open **ClearWrite** from the launcher. If forwarding disappears after reconnecting, rerun `adb reverse` and tap **Retry**. Port `5173` on the Android side is fixed.
+The command discovers the current Runtime port from its database lock, verifies health and the mobile build, then sets ADB reverse. For several devices, use `npm run android:connect -- --serial DEVICE_SERIAL` (and `adb -s DEVICE_SERIAL install ...`). After a Runtime restart or USB reconnect, rerun the command and tap **Retry**. Port `5173` on Android is fixed; no host-port rebuild is needed.
 
 ### UI development without rebuilding
 
@@ -77,4 +76,4 @@ npm run test:mobile-app
 
 ## Device checks
 
-Confirm the app opens **Today**, then use the bottom bar to visit Write, Ask, Words and Practice, and the top-right avatar for My learning and Settings. Check that Android Back returns to the previous screen, the bottom bar hides while the soft keyboard is open, system dark mode changes the theme, and **Share → ClearWrite** from another app lands in the Write composer. With the app closed, remove forwarding with `adb reverse --remove tcp:5173`, reopen the app to see the connection panel, then restore forwarding and tap **Retry**. The APK uses a local debug signing key kept in the ignored build directory.
+Confirm the app opens **Today**, then use the bottom bar to visit Write, Ask, Words and Practice, and the top-right avatar for My learning and Settings. Check that Android Back returns to the previous screen, the bottom bar hides while the soft keyboard is open, system dark mode changes the theme, and **Share → ClearWrite** from another app lands in the Write composer. With the app closed, remove forwarding with `adb reverse --remove tcp:5173`, reopen the app to see the connection panel, then run `npm run android:connect` and tap **Retry**. The APK uses a local debug signing key kept in the ignored build directory.

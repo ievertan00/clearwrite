@@ -130,11 +130,13 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 
 ## 5. 三种使用形态
 
+安卓 APK 目前是需要电脑 Local Runtime 和 ADB 转发的开发伴随端，不是可独立运行的生产应用。启动 Runtime 后，可运行 `npm run android:connect` 自动连接当前端口。
+
 | 形态 | 启动方式 | 适合 |
 | --- | --- | --- |
 | **Web 界面（主入口）** | `npm run web:start` | 日常学习、完整功能、中文引导与可视化报告 |
 | **命令行工具** | `node igt.mjs` | 习惯终端；直接输入英文查语法、输入中文即翻译 |
-| **安卓开发版** | ADB 连接正在运行 ClearWrite 的电脑 | 为手机重做的界面：今天、写作、提问、词汇、练习、我的、设置；单手底栏、离线草稿、系统分享与深色模式，共用同一份数据和模型设置 |
+| **安卓开发伴随端** | 启动 Runtime 并通过 ADB 连接设备后执行 `npm run android:connect` | 为手机重做的界面：今天、写作、提问、词汇、练习、我的、设置；单手底栏、离线草稿、系统分享与深色模式，共用同一份数据和模型设置 |
 
 三者共用同一套学习记录与模型配置。安卓界面是独立的移动端客户端（`apps/mobile`），并非桌面布局的缩放版；配色沿用桌面端同一套 ClearWrite 设计色值。安装与连接见[中文指南](apps/android/README.zh.md) / [English guide](apps/android/README.md)。
 
@@ -164,7 +166,15 @@ npm run client:build
 npm run web:start
 ```
 
-`client:build` 会同时构建桌面端与安卓移动端产物（移动端挂在 `/mobile/`）。只有不需要手机端时才可以单独用 `web:build`。安装安卓 App 还需执行 `npm run android:build`，详见[安卓指南](apps/android/README.zh.md)。
+`client:build` 会同时构建桌面端与安卓移动端产物（移动端挂在 `/mobile/`）。只有不需要手机端时才可以单独用 `web:build`。如需使用安卓开发伴随端，保持上面的 Runtime 运行，连接已开启 USB 调试的设备，在另一个 PowerShell 窗口执行：
+
+```powershell
+npm run android:build
+adb install -r apps\android\build\ClearWrite-debug.apk
+npm run android:connect
+```
+
+Runtime 重启或 USB 重连后，重新执行 `npm run android:connect`，无需重新构建 APK。多设备连接与热更新说明见[安卓指南](apps/android/README.zh.md)。
 
 1. 保持终端运行，打开启动信息中 **Ready on** 后的本地地址。界面默认英文，需要中文提示时开启「中文引导」。
 2. 打开 **Settings → Model settings**，添加你能使用的模型并设为 Web 默认；按所选服务填写模型 ID、密钥与接口地址。使用本机 Ollama 时，在 `.env` 保留 `IGT_LLM_PROVIDER=ollama`，把 `IGT_DEFAULT_MODEL` 填为 `ollama list` 中已安装的模型名，启动 Ollama 后重启 ClearWrite。

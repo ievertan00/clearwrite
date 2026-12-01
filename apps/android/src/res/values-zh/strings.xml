@@ -2,6 +2,6 @@
     <string name="app_name">ClearWrite</string>
     <string name="connecting">正在连接 ClearWrite…</string>
     <string name="disconnected">无法连接 ClearWrite。</string>
-    <string name="connection_steps">1. 在电脑上启动 ClearWrite Local Runtime。\n2. 用 USB 连接手机并开启 USB 调试。\n3. 执行  adb reverse tcp:5173 tcp:端口 （端口见 Ready on 一行）。\n4. 回到这里点「重试」。</string>
+    <string name="connection_steps">开发伴随端，需要电脑保持运行。\n1. 在电脑上启动 ClearWrite Local Runtime。\n2. 用 USB 连接手机并开启 USB 调试。\n3. 在电脑上执行 npm run android:connect。\n4. 回到这里点「重试」。</string>
     <string name="retry">重试</string>
 </resources>
