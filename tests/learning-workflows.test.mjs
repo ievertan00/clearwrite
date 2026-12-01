@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { api } from '../lib/cli/api-client.mjs';
+import { api, setApiBaseUrl } from '../lib/cli/api-client.mjs';
 import { runChat } from '../lib/cli/commands/chat.mjs';
 import { isEnabled } from '../lib/cli/tts.mjs';
 
@@ -87,9 +87,10 @@ test("today does not recreate retired Coach plans or task controls", async (t) =
 });
 
 test("listen uses English translation and quiz feedback even with automatic voice off", async (t) => {
+  setApiBaseUrl("http://127.0.0.1:12345");
   const spoken = [];
   t.mock.method(globalThis, "fetch", async (_url, options) => {
-    spoken.push(JSON.parse(options.body).input);
+    spoken.push(JSON.parse(options.body).text);
     return { ok: false, status: 503 };
   });
   const ctx = { config: { Tts: { Enabled: false } }, setSigint() {}, rl: null };
@@ -218,9 +219,10 @@ import { EventEmitter } from "node:events";
 import { handleCommand } from "../lib/cli/commands/dispatch.mjs";
 
 test("word lookup-and-add replays the returned English entry", async (t) => {
+  setApiBaseUrl("http://127.0.0.1:12345");
   const spoken = [];
   t.mock.method(globalThis, "fetch", async (_url, options) => {
-    spoken.push(JSON.parse(options.body).input);
+    spoken.push(JSON.parse(options.body).text);
     return { ok: false, status: 503 };
   });
   t.mock.method(childProcess, "spawn", (_exe, args, options) => {

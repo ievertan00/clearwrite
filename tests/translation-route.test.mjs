@@ -140,6 +140,7 @@ describe("Ollama structured output", () => {
         },
         taskType: "practice",
         jsonSchema: schema,
+        fetcher: globalThis.fetch,
       });
     } finally {
       globalThis.fetch = originalFetch;

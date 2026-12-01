@@ -155,6 +155,7 @@ test("Ollama report requests preserve context/output budgets and reject truncate
     await assert.rejects(ollama.generateWithFallback("input", "prompt", {
       config: { OllamaGemmaProModel: "fixture" }, taskType: "handbook",
       contextTokens: 16384, maxOutputTokens: 8192,
+      fetcher: globalThis.fetch,
     }), { code: "LLM_OUTPUT_TRUNCATED" });
     assert.equal(body.options.num_ctx, 16384);
     assert.equal(body.options.num_predict, 8192);
