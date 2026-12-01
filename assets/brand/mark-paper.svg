@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="cw-mark-paper-title">
+  <title id="cw-mark-paper-title">ClearWrite mark (paper tile)</title>
+  <!-- ClearWrite Paper Mark: Paper (#ffffff) tile with Line (#e5ecf4) stroke, Ink (#101827) C frame, Brand Green (#2fbe63) pen nib -->
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+  <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7"
+        fill="none" stroke="#101827" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z"
+        fill="#2fbe63"/>
+  <path d="M32.4 33.3L41.8 27.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="41.8" cy="27.2" r="2.2" fill="#ffffff"/>
+</svg>

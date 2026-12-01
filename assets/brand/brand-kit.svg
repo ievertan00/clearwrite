@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 880" role="img" aria-labelledby="cw-kit-title">
+  <title id="cw-kit-title">ClearWrite Brand Kit (DESIGN.md)</title>
+  <defs>
+    <g id="mark-ink">
+      <rect width="64" height="64" rx="15" fill="#101827"/>
+      <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z" fill="#2fbe63"/>
+      <path d="M32.4 33.3L41.8 27.2" stroke="#101827" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="41.8" cy="27.2" r="2.2" fill="#101827"/>
+    </g>
+    <g id="mark-green">
+      <rect width="64" height="64" rx="15" fill="#2fbe63"/>
+      <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7" fill="none" stroke="#101827" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z" fill="#ffffff"/>
+      <path d="M32.4 33.3L41.8 27.2" stroke="#2fbe63" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="41.8" cy="27.2" r="2.2" fill="#2fbe63"/>
+    </g>
+    <g id="mark-paper">
+      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7" fill="none" stroke="#101827" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z" fill="#2fbe63"/>
+      <path d="M32.4 33.3L41.8 27.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="41.8" cy="27.2" r="2.2" fill="#ffffff"/>
+    </g>
+  </defs>
+
+  <rect width="1440" height="880" rx="24" fill="#f6f8fb" stroke="#e5ecf4" stroke-width="1.5"/>
+
+  <g font-family="'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <!-- Header -->
+    <text x="64" y="64" font-size="13" font-weight="700" letter-spacing="2.4" fill="#166534">CLEARWRITE · DESIGN.MD BRAND SYSTEM</text>
+    <text x="64" y="106" font-size="34" font-weight="700" letter-spacing="-0.6" fill="#101827">澄明之页与绿锋 · Brand Identity &amp; Tokens</text>
+    <text x="64" y="138" font-size="16" fill="#475569">面向长期英语学习的个人工作台：白色纸面阅读优先、克制品牌绿与极简几何笔锋</text>
+
+    <!-- Card 1: Primary Mark & Lockup (Light) -->
+    <rect x="64" y="172" width="644" height="296" rx="20" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+    <text x="92" y="208" font-size="12" font-weight="700" letter-spacing="2" fill="#64748b">PRIMARY MARK &amp; HORIZONTAL LOCKUP</text>
+
+    <!-- Large 128px mark -->
+    <use href="#mark-ink" transform="translate(96 244) scale(2)"/>
+    <!-- Horizontal lockup -->
+    <use href="#mark-ink" transform="translate(278 276) scale(1)"/>
+    <text x="362" y="319" font-size="38" font-weight="700" letter-spacing="-0.8" fill="#101827">Clear<tspan font-weight="600" fill="#475569">Write</tspan></text>
+
+    <line x1="92" y1="400" x2="680" y2="400" stroke="#e5ecf4" stroke-width="1"/>
+    <text x="92" y="432" font-size="14" fill="#475569">C 形页框代表留白与清晰行距；45° 绿锋笔尖落于框心，象征从草稿到定稿的精炼动作。</text>
+
+    <!-- Card 2: Dark Surface & Alternate Tiles -->
+    <rect x="732" y="172" width="644" height="296" rx="20" fill="#101827"/>
+    <text x="760" y="208" font-size="12" font-weight="700" letter-spacing="2" fill="#8391a4">ON DARK SURFACE &amp; TILE VARIANTS</text>
+
+    <use href="#mark-green" transform="translate(764 244) scale(1.65)"/>
+    <use href="#mark-green" transform="translate(906 266) scale(0.95)"/>
+    <text x="984" y="308" font-size="36" font-weight="700" letter-spacing="-0.8" fill="#ffffff">Clear<tspan font-weight="600" fill="#cbd5e1">Write</tspan></text>
+
+    <!-- Paper variant preview inside dark card -->
+    <rect x="760" y="378" width="588" height="64" rx="12" fill="#1e293b"/>
+    <use href="#mark-paper" transform="translate(776 390) scale(0.625)"/>
+    <text x="832" y="416" font-size="14" font-weight="600" fill="#ffffff">Paper Tile Variant</text>
+    <text x="968" y="416" font-size="14" fill="#94a3b8">浅色表面嵌入 · 1.5px --line 描边</text>
+
+    <!-- Card 3: Optical Scale Check (per DESIGN.md §3 42px topbar + favicons) -->
+    <rect x="64" y="492" width="644" height="324" rx="20" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+    <text x="92" y="528" font-size="12" font-weight="700" letter-spacing="2" fill="#64748b">OPTICAL SCALE &amp; TOPBAR SPEC (DESIGN.MD §3)</text>
+
+    <g transform="translate(96 588)">
+      <use href="#mark-ink" transform="translate(0 38) scale(0.25)"/>
+      <text x="8" y="96" text-anchor="middle" font-size="13" fill="#64748b">16 px</text>
+
+      <use href="#mark-ink" transform="translate(76 22) scale(0.5)"/>
+      <text x="92" y="96" text-anchor="middle" font-size="13" fill="#64748b">32 px</text>
+
+      <rect x="160" y="6" width="64" height="72" rx="12" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <use href="#mark-ink" transform="translate(171 14) scale(0.65625)"/>
+      <text x="192" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">42 px</text>
+      <text x="192" y="114" text-anchor="middle" font-size="11" fill="#166534">Web 顶栏</text>
+
+      <use href="#mark-ink" transform="translate(274 0) scale(1)"/>
+      <text x="306" y="96" text-anchor="middle" font-size="13" fill="#64748b">64 px</text>
+
+      <use href="#mark-green" transform="translate(392 0) scale(1)"/>
+      <text x="424" y="96" text-anchor="middle" font-size="13" fill="#64748b">Accent</text>
+
+      <use href="#mark-paper" transform="translate(504 0) scale(1)"/>
+      <text x="536" y="96" text-anchor="middle" font-size="13" fill="#64748b">Paper</text>
+    </g>
+
+    <line x1="92" y1="736" x2="680" y2="736" stroke="#e5ecf4" stroke-width="1"/>
+    <text x="92" y="766" font-size="14" fill="#475569">圆角比例同步 --radius-control (12px) 与 --radius (20px)；无渐变、无重阴影，16px 下笔锋清晰可辨。</text>
+    <text x="92" y="790" font-size="13" fill="#64748b">字体栈：Plus Jakarta Sans / DM Sans / system-ui · 顶栏字标 24px 配 42px 品牌方块</text>
+
+    <!-- Card 4: DESIGN.md Color & Radius Tokens -->
+    <rect x="732" y="492" width="644" height="324" rx="20" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+    <text x="760" y="528" font-size="12" font-weight="700" letter-spacing="2" fill="#64748b">DESIGN.MD COLOR &amp; DATA TOKENS</text>
+
+    <!-- Core Palette Row -->
+    <g transform="translate(760 554)">
+      <rect x="0" y="0" width="84" height="52" rx="12" fill="#f6f8fb" stroke="#e5ecf4" stroke-width="1.5"/>
+      <text x="0" y="70" font-size="12" font-weight="600" fill="#101827">--canvas</text>
+      <text x="0" y="86" font-size="11" fill="#64748b">#f6f8fb</text>
+
+      <rect x="100" y="0" width="84" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="100" y="70" font-size="12" font-weight="600" fill="#101827">--paper</text>
+      <text x="100" y="86" font-size="11" fill="#64748b">#ffffff</text>
+
+      <rect x="200" y="0" width="84" height="52" rx="12" fill="#101827"/>
+      <text x="200" y="70" font-size="12" font-weight="600" fill="#101827">--ink</text>
+      <text x="200" y="86" font-size="11" fill="#64748b">#101827</text>
+
+      <rect x="300" y="0" width="84" height="52" rx="12" fill="#2fbe63"/>
+      <text x="300" y="70" font-size="12" font-weight="600" fill="#101827">--accent</text>
+      <text x="300" y="86" font-size="11" fill="#64748b">#2fbe63</text>
+
+      <rect x="400" y="0" width="84" height="52" rx="12" fill="#edfbf2" stroke="#d5efdf" stroke-width="1.5"/>
+      <text x="400" y="70" font-size="12" font-weight="600" fill="#166534">--accent-soft</text>
+      <text x="400" y="86" font-size="11" fill="#64748b">#edfbf2</text>
+
+      <rect x="500" y="0" width="84" height="52" rx="12" fill="#64748b"/>
+      <text x="500" y="70" font-size="12" font-weight="600" fill="#101827">--muted</text>
+      <text x="500" y="86" font-size="11" fill="#64748b">#64748b</text>
+    </g>
+
+    <!-- Shared Data Palette Row (§2.2) -->
+    <text x="760" y="676" font-size="12" font-weight="700" letter-spacing="1.6" fill="#64748b">SHARED DATA PALETTE (CHARTS &amp; BADGES ONLY)</text>
+    <g transform="translate(760 694)">
+      <rect x="0" y="0" width="108" height="36" rx="8" fill="#eef4ff" stroke="#d5e4fb" stroke-width="1"/>
+      <circle cx="16" cy="18" r="5" fill="#2f6ac9"/>
+      <text x="28" y="23" font-size="12" font-weight="600" fill="#1c4f9c">Blue</text>
+
+      <rect x="120" y="0" width="108" height="36" rx="8" fill="#f5effd" stroke="#e5d7f7" stroke-width="1"/>
+      <circle cx="136" cy="18" r="5" fill="#7b4bc9"/>
+      <text x="148" y="23" font-size="12" font-weight="600" fill="#6230a8">Violet</text>
+
+      <rect x="240" y="0" width="108" height="36" rx="8" fill="#fff5e7" stroke="#f5ddb7" stroke-width="1"/>
+      <circle cx="256" cy="18" r="5" fill="#a5660d"/>
+      <text x="268" y="23" font-size="12" font-weight="600" fill="#90500c">Amber</text>
+
+      <rect x="360" y="0" width="108" height="36" rx="8" fill="#e9f7f3" stroke="#c6e9df" stroke-width="1"/>
+      <circle cx="376" cy="18" r="5" fill="#128577"/>
+      <text x="388" y="23" font-size="12" font-weight="600" fill="#0d6558">Teal</text>
+
+      <rect x="480" y="0" width="108" height="36" rx="8" fill="#fff0f4" stroke="#f7d5e0" stroke-width="1"/>
+      <circle cx="496" cy="18" r="5" fill="#c2436c"/>
+      <text x="508" y="23" font-size="12" font-weight="600" fill="#a32b54">Rose</text>
+    </g>
+
+    <text x="760" y="766" font-size="14" fill="#475569">卡片容器保持白色纸面与 1px --line 细边；色彩克制地落于图标、数字、图表与卡内提示。</text>
+    <text x="760" y="790" font-size="13" fill="#64748b">圆角规范：--radius 20px（卡片） · --radius-control 12px（控件） · --radius-sm 8px（徽标）</text>
+  </g>
+</svg>

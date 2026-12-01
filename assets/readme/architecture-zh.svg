@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" role="img" aria-labelledby="arch-zh-title">
+  <title id="arch-zh-title">ClearWrite 本地优先架构：Web、CLI 与安卓伴随端共用同一套本地数据与模型配置</title>
+  <defs>
+    <marker id="arch-arrow-zh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 1L9 5L0 9Z" fill="#2fbe63"/>
+    </marker>
+    <filter id="arch-shadow-zh" x="-3%" y="-4%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1" stdDeviation="3" flood-color="#101827" flood-opacity="0.04"/>
+    </filter>
+  </defs>
+
+  <rect x="1" y="1" width="1598" height="638" rx="24" fill="#f6f8fb" stroke="#e5ecf4" stroke-width="1.5"/>
+
+  <g font-family="'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <!-- Header -->
+    <text x="64" y="54" font-size="12" font-weight="700" letter-spacing="2.4" fill="#166534">ARCHITECTURE · 本地优先</text>
+    <text x="64" y="92" font-size="32" font-weight="700" letter-spacing="-0.5" fill="#101827">三个入口，一份留在本机的学习记录</text>
+    <text x="1536" y="90" text-anchor="end" font-size="16" fill="#64748b">Clients → Local HTTP Runtime → Local Storage &amp; Models</text>
+
+    <!-- Left Column: Three Clients -->
+    <g transform="translate(64 134)" filter="url(#arch-shadow-zh)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">Web 界面（主入口）</text>
+      <text x="28" y="68" font-size="14" fill="#475569">npm run web:start · 完整桌面工作台</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">apps/web</text>
+    </g>
+
+    <g transform="translate(64 268)" filter="url(#arch-shadow-zh)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">命令行伴侣</text>
+      <text x="28" y="68" font-size="14" fill="#475569">node igt.mjs · 英文查语法 / 中文即翻译</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">lib/cli</text>
+    </g>
+
+    <g transform="translate(64 402)" filter="url(#arch-shadow-zh)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">安卓开发伴随端</text>
+      <text x="28" y="68" font-size="14" fill="#475569">npm run android:connect · Pocket Studio 移动界面</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">apps/mobile · apps/android</text>
+    </g>
+
+    <!-- Orthogonal Bus Lines -->
+    <g fill="none" stroke="#8391a4" stroke-width="2" stroke-linecap="round">
+      <path d="M454 190H522 M454 324H522 M454 458H522"/>
+      <path d="M522 190V458"/>
+      <path d="M522 324H582" marker-end="url(#arch-arrow-zh)"/>
+
+      <path d="M1010 324H1078"/>
+      <path d="M1078 190V458"/>
+      <path d="M1078 190H1138" marker-end="url(#arch-arrow-zh)"/>
+      <path d="M1078 324H1138" marker-end="url(#arch-arrow-zh)"/>
+      <path d="M1078 458H1138" marker-end="url(#arch-arrow-zh)"/>
+    </g>
+    <text x="552" y="310" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">HTTP</text>
+    <text x="1044" y="310" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">I/O</text>
+
+    <!-- Center Hub: Local HTTP Runtime -->
+    <g transform="translate(590 162)" filter="url(#arch-shadow-zh)">
+      <rect width="420" height="324" rx="20" fill="#101827"/>
+      <!-- Mini Accent Mark -->
+      <g transform="translate(32 30) scale(0.5625)">
+        <rect width="64" height="64" rx="15" fill="#2fbe63"/>
+        <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7" fill="none" stroke="#101827" stroke-width="6" stroke-linecap="round"/>
+        <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z" fill="#ffffff"/>
+        <path d="M32.4 33.3L41.8 27.2" stroke="#2fbe63" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="41.8" cy="27.2" r="2.2" fill="#2fbe63"/>
+      </g>
+      <text x="80" y="54" font-size="13" font-weight="700" letter-spacing="2.2" fill="#2fbe63">LOCAL RUNTIME</text>
+
+      <text x="32" y="114" font-size="30" font-weight="700" fill="#ffffff">本地 HTTP 服务</text>
+      <line x1="32" y1="138" x2="388" y2="138" stroke="#334155" stroke-width="1.2"/>
+
+      <text x="32" y="174" font-size="16" font-family="Consolas, 'SFMono-Regular', monospace" fill="#cbd5e1">lib/server/</text>
+      <text x="32" y="210" font-size="15" fill="#cbd5e1">Web / CLI / Mobile 共用同一份</text>
+      <text x="32" y="234" font-size="15" fill="#cbd5e1">HTTP 契约、学习记录与模型配置</text>
+
+      <rect x="32" y="262" width="218" height="32" rx="8" fill="#1e293b"/>
+      <text x="141" y="283" text-anchor="middle" font-size="12" font-weight="600" letter-spacing="1.2" fill="#94a3b8">NO ACCOUNT · NO SYNC</text>
+    </g>
+
+    <!-- Right Column: Local Storage & Model Providers -->
+    <g transform="translate(1146 134)" filter="url(#arch-shadow-zh)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">Markdown 文件</text>
+      <text x="28" y="68" font-size="14" fill="#475569">词汇、修改、Ask 笔记、练习日志、报告</text>
+      <text x="28" y="92" font-size="12" font-weight="600" fill="#166534">可直连 Obsidian 仓库 · 资料完全属于你</text>
+    </g>
+
+    <g transform="translate(1146 268)" filter="url(#arch-shadow-zh)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2f6ac9"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">SQLite 数据库</text>
+      <text x="28" y="68" font-size="14" fill="#475569">Practice 题库与作答、复习排期、统计记录</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">igt_data.db (本机存储)</text>
+    </g>
+
+    <g transform="translate(1146 402)" filter="url(#arch-shadow-zh)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#a5660d"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">模型服务（按任务分配）</text>
+      <text x="28" y="68" font-size="14" fill="#475569">本机 Ollama 零外发，或自定义在线 API</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">lib/server/llm · .env</text>
+    </g>
+
+    <!-- Bottom Privacy Bar -->
+    <rect x="64" y="550" width="1472" height="52" rx="12" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+    <rect x="64" y="550" width="4" height="52" rx="2" fill="#2fbe63"/>
+    <text x="88" y="582" font-size="15" font-weight="600" fill="#166534">隐私与数据所有权：<tspan font-weight="400" fill="#101827">学习记录全部留在本机；仅使用在线模型时发送当次请求所需文本，备份时保留 SQLite 与 Markdown 文件即可。</tspan></text>
+  </g>
+</svg>

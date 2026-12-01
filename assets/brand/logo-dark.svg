@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 64" role="img" aria-labelledby="cw-logo-dark-title">
+  <title id="cw-logo-dark-title">ClearWrite (dark background)</title>
+  <!-- ClearWrite Horizontal Lockup (dark background): Accent tile mark + light wordmark -->
+  <g transform="translate(8 8) scale(0.75)">
+    <rect width="64" height="64" rx="15" fill="#2fbe63"/>
+    <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7"
+          fill="none" stroke="#101827" stroke-width="6" stroke-linecap="round"/>
+    <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z"
+          fill="#ffffff"/>
+    <path d="M32.4 33.3L41.8 27.2" stroke="#2fbe63" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="41.8" cy="27.2" r="2.2" fill="#2fbe63"/>
+  </g>
+  <text x="72" y="42"
+        font-family="'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif"
+        font-size="28" font-weight="700" letter-spacing="-0.6" fill="#ffffff">Clear<tspan font-weight="600" fill="#cbd5e1">Write</tspan></text>
+</svg>

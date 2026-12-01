@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" role="img" aria-labelledby="loop-zh-title">
+  <title id="loop-zh-title">ClearWrite 完整学习闭环：写 → 懂 → 存 → 扩 → 练 → 看 → 复现</title>
+  <defs>
+    <marker id="loop-arrow-zh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 1L9 5L0 9Z" fill="#2fbe63"/>
+    </marker>
+    <filter id="node-shadow-zh" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1" stdDeviation="3" flood-color="#101827" flood-opacity="0.04"/>
+    </filter>
+  </defs>
+
+  <rect x="1" y="1" width="1598" height="758" rx="24" fill="#f6f8fb" stroke="#e5ecf4" stroke-width="1.5"/>
+
+  <g font-family="'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <!-- Subtle inner track ring -->
+    <ellipse cx="800" cy="356" rx="570" ry="236" fill="none" stroke="#e5ecf4" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+    <!-- Static Clockwise Curved Connectors -->
+    <g fill="none" stroke="#8391a4" stroke-width="2" stroke-linecap="round" marker-end="url(#loop-arrow-zh)">
+      <path d="M946 134 Q1055 144 1126 176"/>
+      <path d="M1316 284 Q1348 314 1356 342"/>
+      <path d="M1316 482 Q1272 532 1192 560"/>
+      <path d="M902 578 Q800 594 698 578"/>
+      <path d="M408 560 Q328 532 284 482"/>
+      <path d="M244 342 Q252 314 284 284"/>
+      <path d="M474 176 Q545 144 654 134"/>
+    </g>
+
+    <!-- Center Core -->
+    <g transform="translate(768 258)">
+      <rect width="64" height="64" rx="15" fill="#101827"/>
+      <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z" fill="#2fbe63"/>
+      <path d="M32.4 33.3L41.8 27.2" stroke="#101827" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="41.8" cy="27.2" r="2.2" fill="#101827"/>
+    </g>
+    <text x="800" y="362" text-anchor="middle" font-size="28" font-weight="700" letter-spacing="-0.4" fill="#101827">一次完整的学习闭环</text>
+    <text x="800" y="394" text-anchor="middle" font-size="16" fill="#475569">每一环都以你自己的真实句子为材料</text>
+    <rect x="688" y="414" width="224" height="30" rx="8" fill="#ffffff" stroke="#e5ecf4" stroke-width="1"/>
+    <text x="800" y="434" text-anchor="middle" font-size="12" font-weight="600" fill="#166534">7 步闭环 · Markdown 可追溯记录</text>
+
+    <!-- Step 1: 写 -->
+    <g transform="translate(668 67)" filter="url(#node-shadow-zh)">
+      <rect width="264" height="116" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <rect x="18" y="18" width="32" height="24" rx="7" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <text x="34" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">01</text>
+      <text x="60" y="36" font-size="19" font-weight="700" fill="#101827">写</text>
+      <text x="246" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">Draft</text>
+      <text x="18" y="68" font-size="14" fill="#475569">从正在写的邮件与消息出发</text>
+      <text x="18" y="90" font-size="13" fill="#64748b">把卡住的原句直接放进工作台</text>
+    </g>
+
+    <!-- Step 2: 懂 -->
+    <g transform="translate(1114 156)" filter="url(#node-shadow-zh)">
+      <rect width="264" height="116" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <rect x="18" y="18" width="32" height="24" rx="7" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <text x="34" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">02</text>
+      <text x="60" y="36" font-size="19" font-weight="700" fill="#101827">懂</text>
+      <text x="246" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">Refine</text>
+      <text x="18" y="68" font-size="14" fill="#475569">必要修改与可选润色分开呈现</text>
+      <text x="18" y="90" font-size="13" fill="#64748b">就地追问 Why，直到把规则问透</text>
+    </g>
+
+    <!-- Step 3: 存 -->
+    <g transform="translate(1224 354)" filter="url(#node-shadow-zh)">
+      <rect width="264" height="116" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <rect x="18" y="18" width="32" height="24" rx="7" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <text x="34" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">03</text>
+      <text x="60" y="36" font-size="19" font-weight="700" fill="#101827">存</text>
+      <text x="246" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">Handbook</text>
+      <text x="18" y="68" font-size="14" fill="#475569">原句、订正与解释写入日志</text>
+      <text x="18" y="90" font-size="13" fill="#64748b">由你决定留存为本地 Markdown</text>
+    </g>
+
+    <!-- Step 4: 扩 -->
+    <g transform="translate(915 514)" filter="url(#node-shadow-zh)">
+      <rect width="264" height="116" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <rect x="18" y="18" width="32" height="24" rx="7" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <text x="34" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">04</text>
+      <text x="60" y="36" font-size="19" font-weight="700" fill="#101827">扩</text>
+      <text x="246" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">Express · Vocab</text>
+      <text x="18" y="68" font-size="14" fill="#475569">中英双向表达与词组收藏</text>
+      <text x="18" y="90" font-size="13" fill="#64748b">把 Ask 对话沉淀为可检索笔记</text>
+    </g>
+
+    <!-- Step 5: 练 -->
+    <g transform="translate(421 514)" filter="url(#node-shadow-zh)">
+      <rect width="264" height="116" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <rect x="18" y="18" width="32" height="24" rx="7" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <text x="34" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">05</text>
+      <text x="60" y="36" font-size="19" font-weight="700" fill="#101827">练</text>
+      <text x="246" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">Practice · Review</text>
+      <text x="18" y="68" font-size="14" fill="#475569">场景中译英与四档主动回忆</text>
+      <text x="18" y="90" font-size="13" fill="#64748b">三层渐进提示并如实记录辅助</text>
+    </g>
+
+    <!-- Step 6: 看 -->
+    <g transform="translate(112 354)" filter="url(#node-shadow-zh)">
+      <rect width="264" height="116" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <rect x="18" y="18" width="32" height="24" rx="7" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <text x="34" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">06</text>
+      <text x="60" y="36" font-size="19" font-weight="700" fill="#101827">看</text>
+      <text x="246" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">My learning</text>
+      <text x="18" y="68" font-size="14" fill="#475569">按错误类型筛选历史修改</text>
+      <text x="18" y="90" font-size="13" fill="#64748b">Overview 与 Coach 定位反复模式</text>
+    </g>
+
+    <!-- Step 7: 复现 -->
+    <g transform="translate(222 156)" filter="url(#node-shadow-zh)">
+      <rect width="264" height="116" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <rect x="18" y="18" width="32" height="24" rx="7" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+      <text x="34" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">07</text>
+      <text x="60" y="36" font-size="19" font-weight="700" fill="#101827">复现</text>
+      <text x="246" y="34" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">Transfer</text>
+      <text x="18" y="68" font-size="14" fill="#475569">隔几天换个情境、不看提示再写</text>
+      <text x="18" y="90" font-size="13" fill="#64748b">对照最初作答，验证持久掌握</text>
+    </g>
+
+    <!-- Bottom Insight Callout (DESIGN.md §3.2 shallow green note) -->
+    <rect x="112" y="668" width="1376" height="52" rx="12" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+    <rect x="112" y="668" width="4" height="52" rx="2" fill="#2fbe63"/>
+    <text x="136" y="700" font-size="15" font-weight="600" fill="#166534">真实学习证据边界：<tspan font-weight="400" fill="#101827">一次改对或借助提示答对不等于长期掌握；隔天脱离提示独立写出，才完成一次有效闭环。</tspan></text>
+  </g>
+</svg>

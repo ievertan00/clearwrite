@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="assets/visions/ClearWrite_%20Local-first%20writing%20and%20learning.png" alt="ClearWrite：Write. Learn. Improve. 本地优先、Markdown 学习记录、Web / CLI / Android 与本地大模型" width="820">
+</p>
+
+
 # ClearWrite · 本地 AI 英语写作与学习
 
 **简体中文** · [English](README.en.md)
@@ -32,6 +37,11 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 | 问答与笔记 | **Ask / Saved notes** | 用法追问、举例、保存单条回答或整段对话为结构化笔记 | 把零散疑问沉淀成带分类和主题、可反复检索的个人语料 |
 | 学习记录与诊断 | **My learning**（Overview / Saved words / Saved notes / Handbook / Learning reports） | 库存与趋势、按错误类型筛选、基于真实记录的 Coach 报告 | 把「我好像总错冠词」变成可核对的记录，决定下一步练什么 |
 | 设置与辅助 | **Settings**、划词查词、语音朗读 | 模型与 Markdown 位置配置、选中英文即可查词、可选朗读 | 降低操作成本，让注意力留在语言本身 |
+
+<p align="center">
+  <img src="assets/readme/screens-zh.svg" alt="Writing、Practice 与 My learning 界面一览" width="820">
+</p>
+
 ---
 
 ## 3. 功能详解
@@ -124,6 +134,10 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 6. **看** —— Overview 回看这段时间的活动，Handbook 按错误类型筛选，Learning reports 找出反复出现的问题。
 7. **复现** —— 隔几天换一个情境，不看提示再写一次，用最初的作答作对照。
 
+<p align="center">
+  <img src="assets/readme/loop-zh.svg" alt="学习闭环：写 → 懂 → 存 → 扩 → 练 → 看 → 复现" width="820">
+</p>
+
 这条闭环解决的正是英语学习里最常见的落差：**当时看懂了，之后用不出来**。每一环都以你自己的句子为材料，产物是可以随时翻回的记录，而不是一次性的分数。
 
 ---
@@ -137,6 +151,10 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 | **Web 界面（主入口）** | `npm run web:start` | 日常学习、完整功能、中文引导与可视化报告 |
 | **命令行工具** | `node igt.mjs` | 习惯终端；直接输入英文查语法、输入中文即翻译 |
 | **安卓开发伴随端** | 启动 Runtime 并通过 ADB 连接设备后执行 `npm run android:connect` | 为手机重做的界面：今天、写作、提问、词汇、练习、我的、设置；单手底栏、离线草稿、系统分享与深色模式，共用同一份数据和模型设置 |
+
+<p align="center">
+  <img src="assets/readme/architecture-zh.svg" alt="三个客户端通过本地 HTTP Runtime 访问 Markdown、SQLite 与模型服务" width="820">
+</p>
 
 三者共用同一套学习记录与模型配置。安卓界面是独立的移动端客户端（`apps/mobile`），并非桌面布局的缩放版；配色沿用桌面端同一套 ClearWrite 设计色值。安装与连接见[中文指南](apps/android/README.zh.md) / [English guide](apps/android/README.md)。
 
@@ -221,5 +239,6 @@ igt
 - [Web 界面使用指南](manual/web-guide.md)
 - [移动端应用使用指南](manual/mobile-guide.md)
 - [常见学习任务与工作流](manual/learning-workflows.md)
+- 品牌与配图素材：`assets/brand/`（[品牌规范图](assets/brand/brand-kit.svg)）、`assets/readme/`；均依据 [DESIGN.md](DESIGN.md) 规范提供 `.svg` 矢量源文件，运行 `node scripts/brand/render.mjs` 可导出各尺寸 `.png` 位图
 
 许可证：Apache 2.0

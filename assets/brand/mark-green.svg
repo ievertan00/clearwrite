@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="cw-mark-green-title">
+  <title id="cw-mark-green-title">ClearWrite mark (accent tile)</title>
+  <!-- ClearWrite Accent Mark: Brand Green (#2fbe63) tile, Ink (#101827) Clear-C frame, Paper (#ffffff) precision pen nib -->
+  <rect width="64" height="64" rx="15" fill="#2fbe63"/>
+  <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7"
+        fill="none" stroke="#101827" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z"
+        fill="#ffffff"/>
+  <path d="M32.4 33.3L41.8 27.2" stroke="#2fbe63" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="41.8" cy="27.2" r="2.2" fill="#2fbe63"/>
+</svg>

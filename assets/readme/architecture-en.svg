@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640" role="img" aria-labelledby="arch-en-title">
+  <title id="arch-en-title">ClearWrite Local-First Architecture: Web, CLI, and Android Companion sharing local records and model settings</title>
+  <defs>
+    <marker id="arch-arrow-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 1L9 5L0 9Z" fill="#2fbe63"/>
+    </marker>
+    <filter id="arch-shadow-en" x="-3%" y="-4%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1" stdDeviation="3" flood-color="#101827" flood-opacity="0.04"/>
+    </filter>
+  </defs>
+
+  <rect x="1" y="1" width="1598" height="638" rx="24" fill="#f6f8fb" stroke="#e5ecf4" stroke-width="1.5"/>
+
+  <g font-family="'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif">
+    <text x="64" y="54" font-size="12" font-weight="700" letter-spacing="2.4" fill="#166534">ARCHITECTURE · LOCAL-FIRST</text>
+    <text x="64" y="92" font-size="32" font-weight="700" letter-spacing="-0.5" fill="#101827">Three clients, one local set of learning records</text>
+    <text x="1536" y="90" text-anchor="end" font-size="16" fill="#64748b">Clients → Local HTTP Runtime → Local Storage &amp; Models</text>
+
+    <!-- Left Column -->
+    <g transform="translate(64 134)" filter="url(#arch-shadow-en)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">Web interface (main)</text>
+      <text x="28" y="68" font-size="14" fill="#475569">npm run web:start · Full desktop workbench</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">apps/web</text>
+    </g>
+
+    <g transform="translate(64 268)" filter="url(#arch-shadow-en)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">CLI companion</text>
+      <text x="28" y="68" font-size="14" fill="#475569">node igt.mjs · Type English or Chinese directly</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">lib/cli</text>
+    </g>
+
+    <g transform="translate(64 402)" filter="url(#arch-shadow-en)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">Android dev companion</text>
+      <text x="28" y="68" font-size="14" fill="#475569">npm run android:connect · Pocket Studio UI</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">apps/mobile · apps/android</text>
+    </g>
+
+    <!-- Orthogonal Bus Lines -->
+    <g fill="none" stroke="#8391a4" stroke-width="2" stroke-linecap="round">
+      <path d="M454 190H522 M454 324H522 M454 458H522"/>
+      <path d="M522 190V458"/>
+      <path d="M522 324H582" marker-end="url(#arch-arrow-en)"/>
+
+      <path d="M1010 324H1078"/>
+      <path d="M1078 190V458"/>
+      <path d="M1078 190H1138" marker-end="url(#arch-arrow-en)"/>
+      <path d="M1078 324H1138" marker-end="url(#arch-arrow-en)"/>
+      <path d="M1078 458H1138" marker-end="url(#arch-arrow-en)"/>
+    </g>
+    <text x="552" y="310" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">HTTP</text>
+    <text x="1044" y="310" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">I/O</text>
+
+    <!-- Center Hub -->
+    <g transform="translate(590 162)" filter="url(#arch-shadow-en)">
+      <rect width="420" height="324" rx="20" fill="#101827"/>
+      <g transform="translate(32 30) scale(0.5625)">
+        <rect width="64" height="64" rx="15" fill="#2fbe63"/>
+        <path d="M31.6 19.3A13.5 13.5 0 1 0 31.6 44.7" fill="none" stroke="#101827" stroke-width="6" stroke-linecap="round"/>
+        <path d="M30.5 34.5Q32.5 27.5 36.4 22.5L48.2 18.0Q49.5 17.6 50.2 18.7L52.8 22.7Q53.5 23.8 52.5 24.8L43.8 33.9Q37.8 34.8 30.5 34.5Z" fill="#ffffff"/>
+        <path d="M32.4 33.3L41.8 27.2" stroke="#2fbe63" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="41.8" cy="27.2" r="2.2" fill="#2fbe63"/>
+      </g>
+      <text x="80" y="54" font-size="13" font-weight="700" letter-spacing="2.2" fill="#2fbe63">LOCAL RUNTIME</text>
+
+      <text x="32" y="114" font-size="30" font-weight="700" fill="#ffffff">Local HTTP Service</text>
+      <line x1="32" y1="138" x2="388" y2="138" stroke="#334155" stroke-width="1.2"/>
+
+      <text x="32" y="174" font-size="16" font-family="Consolas, 'SFMono-Regular', monospace" fill="#cbd5e1">lib/server/</text>
+      <text x="32" y="210" font-size="15" fill="#cbd5e1">Web, CLI, and Mobile share one HTTP</text>
+      <text x="32" y="234" font-size="15" fill="#cbd5e1">contract, record store, and model setup</text>
+
+      <rect x="32" y="262" width="218" height="32" rx="8" fill="#1e293b"/>
+      <text x="141" y="283" text-anchor="middle" font-size="12" font-weight="600" letter-spacing="1.2" fill="#94a3b8">NO ACCOUNT · NO SYNC</text>
+    </g>
+
+    <!-- Right Column -->
+    <g transform="translate(1146 134)" filter="url(#arch-shadow-en)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2fbe63"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">Markdown files</text>
+      <text x="28" y="68" font-size="14" fill="#475569">Vocabulary, edits, Ask notes, logs, reports</text>
+      <text x="28" y="92" font-size="12" font-weight="600" fill="#166534">Obsidian-compatible · Your files stay yours</text>
+    </g>
+
+    <g transform="translate(1146 268)" filter="url(#arch-shadow-en)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#2f6ac9"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">SQLite database</text>
+      <text x="28" y="68" font-size="14" fill="#475569">Practice bank, attempts, schedule, stats</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">igt_data.db (stored locally)</text>
+    </g>
+
+    <g transform="translate(1146 402)" filter="url(#arch-shadow-en)">
+      <rect width="390" height="112" rx="16" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5"/>
+      <circle cx="28" cy="34" r="5" fill="#a5660d"/>
+      <text x="44" y="40" font-size="20" font-weight="700" fill="#101827">Model providers (per-task)</text>
+      <text x="28" y="68" font-size="14" fill="#475569">Local Ollama offline, or custom online APIs</text>
+      <text x="28" y="92" font-size="12" font-family="Consolas, 'SFMono-Regular', monospace" fill="#64748b">lib/server/llm · .env</text>
+    </g>
+
+    <!-- Bottom Privacy Bar -->
+    <rect x="64" y="550" width="1472" height="52" rx="12" fill="#edfbf2" stroke="#d5efdf" stroke-width="1"/>
+    <rect x="64" y="550" width="4" height="52" rx="2" fill="#2fbe63"/>
+    <text x="88" y="582" font-size="15" font-weight="600" fill="#166534">Privacy &amp; ownership: <tspan font-weight="400" fill="#101827">all records stay on your computer; online models only receive text for that request. Back up both SQLite and Markdown.</tspan></text>
+  </g>
+</svg>

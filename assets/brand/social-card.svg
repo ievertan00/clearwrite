@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="social-title">
+  <title id="social-title">ClearWrite — 本地 AI 英语写作与学习</title>
+  <!-- GitHub 社交分享图源：1200×630，可用 .tmp/render-svg.mjs 转成 social-card.png -->
+  <rect width="1200" height="630" fill="#f6f8fb"/>
+  <g font-family="Inter, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', Roboto, Arial, sans-serif">
+    <!-- 品牌锁定组合 -->
+    <g transform="translate(72 92) scale(1.5)">
+      <rect width="64" height="64" rx="15" fill="#101827"/>
+      <path d="M14 41h10C30 41 37 35 37 29C37 23 32 22 29 25C25 29 24 36 30 41L50 41"
+            fill="none" stroke="#2fbe63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="188" y="160" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#101827">ClearWrite</text>
+    <text x="190" y="192" font-size="15" font-weight="600" letter-spacing="3" fill="#64748b">WRITE WITH CLARITY</text>
+
+    <!-- 主张 -->
+    <text x="72" y="296" font-size="40" font-weight="700" fill="#101827">用自己的句子，</text>
+    <text x="72" y="350" font-size="40" font-weight="700" fill="#101827">学英语母语者怎么表达。</text>
+    <text x="72" y="400" font-size="22" fill="#475569">本地优先的 AI 英语写作与学习工具</text>
+    <text x="72" y="436" font-size="18" fill="#64748b">Local-first AI for English writing and learning</text>
+
+    <!-- 三种形态 -->
+    <g>
+      <rect x="72" y="478" width="112" height="44" rx="22" fill="#ffffff" stroke="#e5ecf4" stroke-width="2"/>
+      <circle cx="94" cy="500" r="5" fill="#2fbe63"/>
+      <text x="110" y="507" font-size="17" font-weight="600" fill="#101827">Web</text>
+      <rect x="196" y="478" width="96" height="44" rx="22" fill="#ffffff" stroke="#e5ecf4" stroke-width="2"/>
+      <circle cx="218" cy="500" r="5" fill="#2fbe63"/>
+      <text x="234" y="507" font-size="17" font-weight="600" fill="#101827">CLI</text>
+      <rect x="304" y="478" width="142" height="44" rx="22" fill="#ffffff" stroke="#e5ecf4" stroke-width="2"/>
+      <circle cx="326" cy="500" r="5" fill="#2fbe63"/>
+      <text x="342" y="507" font-size="17" font-weight="600" fill="#101827">Android</text>
+    </g>
+
+    <!-- 修订示例卡 -->
+    <rect x="650" y="150" width="478" height="316" rx="20" fill="#ffffff" stroke="#e5ecf4" stroke-width="2"/>
+    <text x="682" y="194" font-size="15" font-weight="700" letter-spacing="2.4" fill="#64748b">WRITING · REFINE</text>
+    <text x="682" y="248" font-size="20" fill="#475569">I look forward to <tspan fill="#c2436c" font-weight="600">meet</tspan> you</text>
+    <text x="682" y="276" font-size="20" fill="#475569">next Friday.</text>
+    <path d="M682 298H1096" stroke="#e5ecf4" stroke-width="2"/>
+    <text x="682" y="340" font-size="20" fill="#101827">I look forward to <tspan fill="#166534" font-weight="700">meeting</tspan> you</text>
+    <text x="682" y="368" font-size="20" fill="#101827">next Friday.</text>
+    <path d="M682 392H1096" stroke="#e5ecf4" stroke-width="2"/>
+    <text x="682" y="430" font-size="17" fill="#475569"><tspan fill="#166534" font-weight="700">Why</tspan> · 这里的 to 是介词，后面接 -ing，不是不定式。</text>
+
+    <!-- 页脚 -->
+    <text x="72" y="580" font-size="17" fill="#94a3b8">Markdown 学习记录属于你 · 不依赖账号</text>
+    <text x="1128" y="580" text-anchor="end" font-size="17" fill="#94a3b8">ClearWrite · Apache 2.0</text>
+  </g>
+</svg>

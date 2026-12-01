@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/readme/hero-en.svg" alt="ClearWrite — learn how native speakers say it, using your own sentences" width="820">
+</p>
+
 # ClearWrite · Local AI for English Writing and Learning
 
 **English** · [简体中文](README.md)
@@ -32,6 +36,10 @@ Real drafts often contain personal or work information, so ClearWrite is designe
 | Questions and notes | **Ask / Saved notes** | Usage questions, examples, saving a single answer or a whole discussion as a structured note | Turns scattered questions into a searchable personal reference with categories and topics |
 | Records and diagnosis | **My learning** (Overview / Saved words / Saved notes / Handbook / Learning reports) | Inventory and trends, filtering by mistake type, Coach reports grounded in real records | Turns "I think I always get articles wrong" into checkable evidence, and shows what to practise next |
 | Settings and helpers | **Settings**, selection lookup, audio | Model and Markdown locations, look up any selected text in place, optional read-aloud | Keeps the mechanics out of the way so attention stays on the language |
+
+<p align="center">
+  <img src="assets/readme/screens-en.svg" alt="A quick tour of Writing, Practice and My learning" width="820">
+</p>
 
 ---
 
@@ -125,6 +133,10 @@ The modules are not a row of unrelated tools; they follow one language problem f
 6. **Inspect** — Overview shows the period's activity, Handbook filters by mistake type, Learning reports surfaces recurring patterns.
 7. **Reproduce** — days later, in a new context, write it again without hints and compare against your first attempt.
 
+<p align="center">
+  <img src="assets/readme/loop-en.svg" alt="The learning loop: Write, Understand, Save, Extend, Practise, Inspect, Reproduce" width="820">
+</p>
+
 This loop targets the most common gap in English learning: **it made sense at the time, but it never came back when you needed it**. Every step uses your own sentences, and what it leaves behind is a record you can return to — not a one-off score.
 
 ---
@@ -136,6 +148,10 @@ This loop targets the most common gap in English learning: **it made sense at th
 | **Web interface (main)** | `npm run web:start` | Everyday learning, the full feature set, Chinese guidance and visual reports |
 | **CLI companion** | `node igt.mjs` | Terminal habits; type English for grammar feedback or Chinese for translation |
 | **Android development companion** | `npm run android:connect` after starting the Runtime and connecting the device via ADB; not a standalone production APK | A phone-native interface — Today, Write, Ask, Words, Practice, My learning, Settings — with one-handed navigation, offline drafts, system share and dark mode, using the same data and model settings |
+
+<p align="center">
+  <img src="assets/readme/architecture-en.svg" alt="Three clients reach Markdown files, SQLite and model providers through one local HTTP runtime" width="820">
+</p>
 
 All three share one set of learning records and model configuration. The Android interface is an independent mobile client (`apps/mobile`), not a copy of the desktop layout; its colour palette follows the same ClearWrite design tokens as the desktop client. See the [Android installation and connection guide](apps/android/README.md) ([中文](apps/android/README.zh.md)).
 
@@ -215,6 +231,6 @@ Run `node igt.mjs` from the project folder. At the prompt, **typing an English s
 
 ## 9. Further reading and licence
 
-[Configuration template](.env.example) · [Android guide](apps/android/README.md)
+[Configuration template](.env.example) · [Android guide](apps/android/README.md) · [Brand kit](assets/brand/brand-kit.svg) (`assets/brand/`, `assets/readme/`; vector `.svg` sources aligned with [DESIGN.md](DESIGN.md); run `node scripts/brand/render.mjs` to export `.png` rasters)
 
 Licensed under Apache 2.0.
