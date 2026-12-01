@@ -20,6 +20,13 @@ test("practice entries preserve answers and multiline feedback without exposing 
   assert.doesNotMatch(practiceEntryMarkdown(entries[1]), /Score: 101/);
 });
 
+test("practice entries accept the log writer's middle-dot heading", () => {
+  const entries = parsePracticeLogEntries(["## Practice · 2026-12-01T10:00:00+08:00", "- Prompt: 练习", "- Your answer: A synthetic answer"].join("\n"));
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].fields.prompt, "练习");
+  assert.equal(entries[0].fields.answer, "A synthetic answer");
+});
+
 test("practice log API distinguishes invalid response from a genuine empty log", () => {
   assert.deepEqual(readPracticeLogResponse({ count: 0, markdown: "" }), { count: 0, markdown: "" });
   for (const bad of [null, {}, { count: -1, markdown: "" }, { count: 1 }, { count: "1", markdown: "" }]) assert.throws(() => readPracticeLogResponse(bad));

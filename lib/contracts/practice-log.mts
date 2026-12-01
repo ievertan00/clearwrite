@@ -36,7 +36,7 @@ export function parsePracticeLogEntries(markdown: string): PracticeLogEntry[] {
   markdown.replace(/\r\n?/g, "\n").split("\n").forEach((line, index) => {
     if (/^##\s+/.test(line)) {
       finish();
-      const heading = /^## Practice\s+[—–-]\s+(.+)$/.exec(line);
+      const heading = /^## Practice\s+[·—–-]\s+(.+)$/.exec(line);
       current = heading ? { id: `practice-${index}`, timestamp: heading[1].trim(), fields: {}, score: null } : null;
       active = null; canonical = new Set();
       return;
