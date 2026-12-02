@@ -13,7 +13,7 @@
       <path d="M32.4 33.3L41.8 27.2" stroke="#101827" stroke-width="1.8" stroke-linecap="round"/>
       <circle cx="41.8" cy="27.2" r="2.2" fill="#101827"/>
     </g>
-    <text x="188" y="160" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#101827">ClearWrite</text>
+    <text x="188" y="160" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#101827">Clear<tspan font-weight="600" fill="#166534">Write</tspan></text>
     <text x="190" y="192" font-size="15" font-weight="600" letter-spacing="3" fill="#64748b">WRITE WITH CLARITY</text>
 
     <!-- 主张 -->

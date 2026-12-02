@@ -43,7 +43,7 @@ ClearWrite 是面向长期英语学习的个人工作台，包含 Writing、Voca
 | `--accent-soft` | `#edfbf2` | 选中卡片、学习提示 |
 | `--accent-border` | `#d5efdf` | 浅绿区域描边 |
 | `--accent-active-text` | `#0e7c46` | 选中导航文字 |
-| `--accent-outline` | `#16a34a` | 选中图标与强调线 |
+| `--accent-outline` | `#16a34a` | 选中图标、强调线、Web 字标的 Write |
 
 ### 2.2 语义与数据色
 

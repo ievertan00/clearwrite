@@ -1,5 +1,6 @@
 import { Icon } from "../components/Icon";
 import { LearnerLanguageSwitch, useGuideCopy } from "../components/learner-language";
+import brandMarkUrl from "../../../../assets/brand/mark.svg";
 
 export const androidApp = /\bClearWriteAndroid\/[0-9]+\b/.test(navigator.userAgent);
 
@@ -18,8 +19,8 @@ export function AndroidHeader({ settings }: { settings: boolean }) {
   const { t } = useGuideCopy();
   return <header className="android-header">
     <a href="#grammar" className="android-brand" aria-label={t("ClearWrite home")}>
-      <span className="android-brand-mark"><Icon name="wand" /></span>
-      ClearWrite
+      <span className="android-brand-mark"><img src={brandMarkUrl} alt="" /></span>
+      <span><span className="wordmark-clear">Clear</span><span className="wordmark-write">Write</span></span>
     </a>
     <div className="android-header-tools">
       {settings && <LearnerLanguageSwitch />}

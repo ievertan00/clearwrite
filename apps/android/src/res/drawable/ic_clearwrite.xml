@@ -1,9 +1,17 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
-    android:viewportWidth="48" android:viewportHeight="48">
+    android:viewportWidth="64" android:viewportHeight="64">
+    <!-- New brand mark: ink tile, paper Clear-C frame, brand-green precision pen nib. -->
+    <path android:fillColor="#101827"
+        android:pathData="M15,0 L49,0 A15,15 0 0,1 64,15 L64,49 A15,15 0 0,1 49,64 L15,64 A15,15 0 0,1 0,49 L0,15 A15,15 0 0,1 15,0 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+        android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M31.6,19.3 A13.5,13.5 0 1,0 31.6,44.7" />
     <path android:fillColor="#2FBE63"
-        android:pathData="M13,2 H35 Q46,2 46,13 V35 Q46,46 35,46 H13 Q2,46 2,35 V13 Q2,2 13,2 Z" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.6"
-        android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M13,32 L30,15 L34,19 L17,36 Z M26,19 L30,23 M16,13 V19 M13,16 H19 M34,28 V34 M31,31 H37" />
+        android:pathData="M30.5,34.5 Q32.5,27.5 36.4,22.5 L48.2,18 Q49.5,17.6 50.2,18.7 L52.8,22.7 Q53.5,23.8 52.5,24.8 L43.8,33.9 Q37.8,34.8 30.5,34.5 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#101827"
+        android:strokeWidth="1.8" android:strokeLineCap="round"
+        android:pathData="M32.4,33.3 L41.8,27.2" />
+    <path android:fillColor="#101827"
+        android:pathData="M39.6,27.2 A2.2,2.2 0 1,0 44,27.2 A2.2,2.2 0 1,0 39.6,27.2 Z" />
 </vector>

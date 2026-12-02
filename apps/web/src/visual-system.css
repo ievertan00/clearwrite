@@ -160,9 +160,11 @@ p { overflow-wrap: anywhere; }
 .shell { min-height: 100dvh; display: flex; flex-direction: column; background: var(--canvas); padding-inline: var(--safe-left) var(--safe-right); }
 .topbar { min-height: 5.25rem; width: calc(100% + var(--safe-left) + var(--safe-right)); padding-block: 0; padding-inline: calc(var(--page-gutter) + var(--safe-left)) calc(var(--page-gutter) + var(--safe-right)); margin-inline: calc(-1 * var(--safe-left)) calc(-1 * var(--safe-right)); display: flex; align-items: center; gap: 3rem; border-bottom: 1px solid var(--topbar-line); box-shadow: var(--shadow-sm); position: sticky; top: 0; z-index: 10; background: var(--paper); }
 .brand { display: inline-flex; align-items: center; text-decoration: none; line-height: 1; flex-shrink: 0; }
-.brand-mark { display: grid; place-items: center; background: var(--accent); color: var(--on-dark); width: 2.625rem; height: 2.625rem; border-radius: 1rem; margin-right: .75rem; box-shadow: 0 4px 8px -3px rgb(33 131 67 / 35%); }
-.brand-mark svg { width: 24px; height: 24px; }
+.brand-mark { display: block; flex: 0 0 auto; width: 2.625rem; height: 2.625rem; margin-right: .75rem; }
+.brand-mark img { display: block; width: 100%; height: 100%; }
 .brand-wordmark { font-size: 1.5rem; font-weight: 750; letter-spacing: -.04em; white-space: nowrap; }
+.wordmark-clear { color: var(--ink); }
+.wordmark-write { color: var(--accent-outline); }
 .top-nav { display: flex; flex: 1; align-items: center; gap: .75rem; font-size: 1.0625rem; font-weight: 600; min-width: 0; }
 .nav-primary { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex: 0 0 auto; width: max-content; align-items: stretch; gap: .25rem; }
 .nav-primary > .learning-menu { min-width: 0; }

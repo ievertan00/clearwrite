@@ -40,7 +40,7 @@
     <use href="#mark-ink" transform="translate(96 244) scale(2)"/>
     <!-- Horizontal lockup -->
     <use href="#mark-ink" transform="translate(278 276) scale(1)"/>
-    <text x="362" y="319" font-size="38" font-weight="700" letter-spacing="-0.8" fill="#101827">Clear<tspan font-weight="600" fill="#475569">Write</tspan></text>
+    <text x="362" y="319" font-size="38" font-weight="700" letter-spacing="-0.8" fill="#101827">Clear<tspan font-weight="600" fill="#166534">Write</tspan></text>
 
     <line x1="92" y1="400" x2="680" y2="400" stroke="#e5ecf4" stroke-width="1"/>
     <text x="92" y="432" font-size="14" fill="#475569">C 形页框代表留白与清晰行距；45° 绿锋笔尖落于框心，象征从草稿到定稿的精炼动作。</text>
@@ -51,7 +51,7 @@
 
     <use href="#mark-green" transform="translate(764 244) scale(1.65)"/>
     <use href="#mark-green" transform="translate(906 266) scale(0.95)"/>
-    <text x="984" y="308" font-size="36" font-weight="700" letter-spacing="-0.8" fill="#ffffff">Clear<tspan font-weight="600" fill="#cbd5e1">Write</tspan></text>
+    <text x="984" y="308" font-size="36" font-weight="700" letter-spacing="-0.8" fill="#ffffff">Clear<tspan font-weight="600" fill="#4ade80">Write</tspan></text>
 
     <!-- Paper variant preview inside dark card -->
     <rect x="760" y="378" width="588" height="64" rx="12" fill="#1e293b"/>

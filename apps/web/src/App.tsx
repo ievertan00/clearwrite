@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import brandMarkUrl from "../../../assets/brand/mark.svg";
 import { Practice } from "./pages/Practice";
 import { Coach, PracticeLog } from "./pages/LearningPages";
 import { Dashboard } from "./pages/LearningDashboard";
@@ -154,9 +155,9 @@ export function App() {
       >
         <a className="brand" href="#grammar" aria-label={t("ClearWrite home")}>
           <span className="brand-mark">
-            <Icon name="wand" />
+            <img src={brandMarkUrl} alt="" />
           </span>
-          <span className="brand-wordmark">ClearWrite</span>
+          <span className="brand-wordmark"><span className="wordmark-clear">Clear</span><span className="wordmark-write">Write</span></span>
         </a>
         <button
           ref={menuRef}

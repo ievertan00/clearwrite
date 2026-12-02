@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import brandMarkUrl from "../../../assets/brand/mark.svg";
 import { go, useApp } from "./core";
 import { Icon } from "./ui";
 import { HomeScreen } from "./screens/Home";
@@ -115,8 +116,8 @@ export function App() {
       </button>}
       <div className="appbar-title">
         {root === "/home" && !isSub ? <div className="brand-row">
-          <span className="brand-mark"><Icon name="wand" size={21} /></span>
-          <div><h1>ClearWrite</h1>
+          <span className="brand-mark brand-mark--logo"><img src={brandMarkUrl} alt="" /></span>
+          <div><h1><span className="wordmark-clear">Clear</span><span className="wordmark-write">Write</span></h1>
             <div className="brand-sub">{new Date().toLocaleDateString(lang === "zh" ? "zh-CN" : "en", { month: "long", day: "numeric", weekday: "long" })}</div>
           </div>
         </div> : <><h1>{lang === "zh" ? title[0] : title[1]}</h1></>}
