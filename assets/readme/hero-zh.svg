@@ -48,7 +48,7 @@
     <text x="84" y="466" font-size="14" fill="#64748b">阅读优先 · 安静层级 · 真实学习证据 · 你的学习资料永远属于你</text>
 
     <!-- Right Column: Paper Refine Card (DESIGN.md §3.2) -->
-    <rect x="768" y="54" width="748" height="452" rx="20" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5" filter="url(#card-shadow)"/>
+    <rect x="768" y="54" width="748" height="408" rx="20" fill="#ffffff" stroke="#e5ecf4" stroke-width="1.5" filter="url(#card-shadow)"/>
 
     <text x="810" y="96" font-size="12" font-weight="700" letter-spacing="2.2" fill="#64748b">WRITING · REFINE</text>
     <rect x="1340" y="75" width="136" height="28" rx="8" fill="#f1f5f9"/>
@@ -72,10 +72,5 @@
     <!-- Why -->
     <text x="810" y="390" font-size="11" font-weight="700" letter-spacing="1.5" fill="#64748b">WHY · PREPOSITION</text>
     <text x="810" y="420" font-size="16" fill="#475569">look forward to 中的 to 是介词，后接名词或动名词（-ing），不用动词原形。</text>
-
-    <line x1="810" y1="448" x2="1476" y2="448" stroke="#e5ecf4" stroke-width="1"/>
-    <text x="810" y="480" font-size="13" fill="#64748b">仅在点击 Save to review log 时写入本地 Markdown 手册</text>
-    <rect x="1338" y="460" width="138" height="30" rx="8" fill="#101827"/>
-    <text x="1407" y="480" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">Save to log</text>
   </g>
 </svg>
