@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>写英文时卡住的那一句，后来变成了 ClearWrite</title>
+  <style>
+    :root {
+      color: #101827;
+      background: #fff;
+      font: 100%/1.9 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    }
+    body { margin: 0; }
+    article {
+      max-width: 46rem;
+      margin-inline: auto;
+      padding: clamp(2rem, 8vw, 5rem) clamp(1rem, 5vw, 2.5rem);
+      font-size: 1.0625rem;
+      overflow-wrap: anywhere;
+    }
+    h1, h2 { line-height: 1.38; }
+    h1 { margin: 0 0 1.25em; font-size: clamp(1.9rem, 5vw, 2.8rem); }
+    h2 { margin: 2.35em 0 .65em; font-size: 1.45rem; }
+    p { margin: 0 0 1em; }
+    blockquote {
+      margin: 1.2rem 0;
+      padding: .8rem 1rem;
+      border-inline-start: .2rem solid #2fbe63;
+      background: #edfbf2;
+    }
+    figure { margin: 1.75rem 0 2rem; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .frame {
+      display: block;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #e5ecf4;
+      border-radius: .75rem;
+      background: #f6f8fb;
+    }
+    .frame:focus-visible { outline: 2px solid #166534; outline-offset: 3px; }
+    .refine { aspect-ratio: 1484 / 505; }
+    .refine img { position: absolute; width: 144.47%; left: -22.24%; top: -149.7%; }
+    .overview { aspect-ratio: 1758 / 500; }
+    .overview img { position: absolute; width: 144.37%; left: -22.18%; top: -29%; }
+    figcaption {
+      margin-top: .55rem;
+      color: #475569;
+      font-size: .875rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+    figcaption a { display: inline-block; color: #166534; }
+  </style>
+</head>
+<body>
+  <article>
+    <h1>写英文时卡住的那一句，后来变成了 ClearWrite</h1>
+
+    <figure>
+      <a class="frame" href="images/wechat-cover-brand.png"><img src="images/wechat-cover-brand.png" width="1921" height="819" alt="查看带有 ClearWrite 品牌 Logo 的公众号封面。便签上手写着 look forward to meeting you，meeting 下方画了一道绿线。"></a>
+    </figure>
+
+    <p>下班前要给国外同事发封邮件。我卡在最后一句，想说「期待下周五见面，聊聊合作的细节」，敲出来却是这样：</p>
+
+    <blockquote lang="en">I am looking forward to meet you at next Friday and discuss about the details of our cooperation.</blockquote>
+
+    <p>自己读着别扭，又说不清是哪儿不对。我打开网页上的 AI 聊天工具，把句子粘进去，补了一句「帮我改一下」。</p>
+
+    <p>有时它改得挺好，还会逐处解释。有时只回一句英文，我得把两句话放在一起找差别。也碰到过几次，它读完我粘进去的内容，认真给我出主意，说合作细节可以怎么谈。我想接着问「为什么这里用 <i lang="en">meeting</i>」，可同一个对话里已经查过词、译过段落，再问下去，有时连前面的话题也被带了进来。</p>
+
+    <p>一次两次没什么。写得多了，我发现自己总在交代同样的事：「这句是草稿」「只改有问题的地方」「顺便说说为什么」。有时候，写这些要求比写邮件最后一句还费劲。</p>
+
+    <p>ClearWrite 就是这么来的。我想给改句子这件事留一个固定的入口，省掉每回从头交代的功夫。</p>
+
+    <h2>这句话到底要改哪儿</h2>
+
+    <p>ClearWrite 里改英文的页面叫 Refine。一句话或一整段都可以贴进去。反馈总按同一个顺序展开：先说整体有没有问题，再列必要修改和可选表达，逐处解释原因，最后留一句方便记的提示。</p>
+
+    <p>比如开头那封邮件，Refine 给出的修改是：</p>
+
+    <blockquote lang="en">I am looking forward to meeting you next Friday to discuss the details of our cooperation.</blockquote>
+
+    <figure>
+      <div class="frame refine"><img src="images/refine.png" width="2538" height="5546" alt="Refine 把邮件反馈分为整体评价、必要修改和更自然的表达，修改栏高亮了 meeting 和 to。"></div>
+      <figcaption>同一句邮件的必要修改和可选写法。<a href="images/refine.png">查看完整 Refine 截图</a></figcaption>
+    </figure>
+
+    <p><i lang="en">Look forward to</i> 里的 <i lang="en">to</i> 是介词，所以这里用 <i lang="en">meeting</i>。拿 <i lang="en">I hope to meet you</i> 一对照，就容易记住两处 <i lang="en">to</i> 的用法。<i lang="en">Next Friday</i> 前面的 <i lang="en">at</i> 可以去掉，<i lang="en">discuss</i> 也直接接 <i lang="en">the details</i>。至于要不要把 <i lang="en">I am looking forward to</i> 换成 <i lang="en">I look forward to</i>，就看我跟这位同事平时怎么说话了。</p>
+
+    <p>在 Refine 里，粘进去的整段文字都按草稿处理。哪怕里面有问句或请求，模型收到的任务也是检查它的英文表达。如果反馈指出有错却没给改法，或者把同一处改动既列为必要又列为可选，程序会让模型重试一次。</p>
+
+    <p>解释得好不好，还是会随模型变化。我能固定的是入口、流程和反馈的栏目，也可以按任务选模型。哪一处没看懂，就在那条反馈下面接着问，围绕这份草稿继续聊。</p>
+
+    <h2>下次写邮件，还能把这条翻出来</h2>
+
+    <p>有些修改，我当时看完觉得讲得挺清楚，过两周碰到类似的句子，又得从头问一遍。想找原来的解释，还得先想起那封邮件是哪天写的。</p>
+
+    <p>在 ClearWrite 里，觉得一条反馈值得留，就点一下保存。原句、改法和解释会一起进纠错手册，之后可以按时间、关键词或错误类型找。查过的词能收进词库，问清楚的用法也能存成带分类和标签的笔记。练习记录和报告同样可以留存。</p>
+
+    <figure>
+      <div class="frame overview"><img src="images/overview.png" width="2538" height="2748" loading="lazy" alt="学习总览列出已保存的单词、Refine 纠错、Ask 笔记和学习报告。"></div>
+      <figcaption>保存过的词、纠错、笔记和报告，都能从「我的学习」翻回去。<a href="images/overview.png">查看完整学习总览</a></figcaption>
+    </figure>
+
+    <p>这些学习记录可以存成电脑上的 Markdown 文件，保存位置也可以指到 Obsidian 仓库。题库、复习排期和统计放在本机数据库里。ClearWrite 无需账号，记录留在本机。用在线模型时，那次请求所需的文字会发给我选的模型服务。邮件草稿里常有收件人、项目名和没定稿的想法，想把处理也留在电脑上时，我可以选本地模型。</p>
+
+    <p>哪天我用别的工具写英文了，之前留下的 Markdown 文件照样能用记事本打开。</p>
+
+    <h2>隔几天，自己再写一遍</h2>
+
+    <p>查词、表达、练习和复习都在同一个界面里。碰到生词，选中就能查。拿不准一句中文怎么写成英文，可以顺手交代是写给谁、想用什么语气。收到同事的回复，也可以贴进来看看对方话里的分寸。</p>
+
+    <p>想练的时候，我可以按难度和场景从本机题库里挑题，先自己写，卡住了再一层层看提示。用到了第几层，练习记录里会留着。</p>
+
+    <figure>
+      <a class="frame" href="images/practice.png"><img src="images/practice.png" width="1728" height="1412" loading="lazy" alt="查看句子翻译练习原图。记录显示未使用提示，并列出题目、我的答案、修改稿、参考答案和反馈。"></a>
+      <figcaption>这道翻译题没有用提示。回看时，还能把自己的答案和修改稿放在一起读。</figcaption>
+    </figure>
+
+    <p>复习单词时也是先回忆，再翻答案，按这次想起来的难易程度选一档，系统据此安排下次复习。过一阵子回看学习总览，我能看到哪些错误反复出现，也能翻到哪些句子是独立写出来的，哪些借了提示。</p>
+
+    <figure>
+      <a class="frame" href="images/learning-loop.png"><img src="images/learning-loop.png" width="3200" height="1520" loading="lazy" alt="查看 ClearWrite 学习流程原图。一句英文可以经过写作、理解、保存、拓展、练习、回顾，再换个场景重写。"></a>
+      <figcaption>一条反馈存下来，还可以拿来复习和练习。</figcaption>
+    </figure>
+
+    <p>那封邮件里，看到 <i lang="en">meeting</i> 的改法，我当时就懂了。可隔几天，换个人、换个场合，再写一句「期待……」，手还是可能先敲出 <i lang="en">meet</i>。我做 ClearWrite，最后想多做的就是这一步：让自己有机会隔几天再写一次，看看这回能不能自己用对。</p>
+  </article>
+</body>
+</html>
