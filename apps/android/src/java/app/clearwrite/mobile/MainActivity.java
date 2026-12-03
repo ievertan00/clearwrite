@@ -49,6 +49,7 @@ public final class MainActivity extends Activity {
     private IgtBridge bridge;
     private boolean loadingFailed;
     private boolean keyboardVisible;
+    private int imeHeight;
     private String requestedPage = HOME;
     private int insetTop, insetRight, insetBottom, insetLeft;
 
@@ -179,8 +180,12 @@ public final class MainActivity extends Activity {
                 insetLeft = Math.round(bars.left / density);
                 injectInsets();
                 boolean ime = insets.isVisible(WindowInsets.Type.ime());
-                if (keyboardVisible != ime) {
+                // Edge-to-edge WebView does not resize for the IME; hand the
+                // keyboard height to CSS so the layout can shrink above it.
+                int imeHeightNow = ime ? Math.round(insets.getInsets(WindowInsets.Type.ime()).bottom / density) : 0;
+                if (keyboardVisible != ime || imeHeight != imeHeightNow) {
                     keyboardVisible = ime;
+                    imeHeight = imeHeightNow;
                     injectIme();
                 }
                 return WindowInsets.CONSUMED;
@@ -194,14 +199,19 @@ public final class MainActivity extends Activity {
 
     private void injectInsets() {
         if (webView == null) return;
-        webView.evaluateJavascript("window.__igtInsets && window.__igtInsets("
+        // Keep the payload on window: a dev-server page can mount React after
+        // this injection runs, and reads the stored values when it is ready.
+        webView.evaluateJavascript("window.__igtInsetsPayload=["
+            + insetTop + "," + insetRight + "," + insetBottom + "," + insetLeft + "];"
+            + "window.__igtInsets && window.__igtInsets("
             + insetTop + "," + insetRight + "," + insetBottom + "," + insetLeft + ")", null);
     }
 
     private void injectIme() {
         if (webView == null || !isAppUrl(Uri.parse(String.valueOf(webView.getUrl())))) return;
-        webView.evaluateJavascript("document.documentElement && document.documentElement.setAttribute('data-igt-ime', '"
-            + keyboardVisible + "')", null);
+        webView.evaluateJavascript("(function(){var d=document.documentElement;if(!d)return;"
+            + "d.setAttribute('data-igt-ime','" + keyboardVisible + "');"
+            + "d.style.setProperty('--ime-height','" + imeHeight + "px');})()", null);
     }
 
     private void injectTheme() {

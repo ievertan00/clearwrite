@@ -47,6 +47,7 @@ declare global {
   interface Window {
     IgtBridge?: NativeBridge;
     __igtInsets?: (top: number, right: number, bottom: number, left: number) => void;
+    __igtInsetsPayload?: number[];
     __igtTheme?: (mode: string) => void;
     __igtShared?: (text: string) => void;
     __igtBack?: () => boolean;
@@ -259,13 +260,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /* Native shell callbacks: insets, system dark mode, shared text, back handling. */
   useEffect(() => {
-    window.__igtInsets = (top, right, bottom, left) => {
+    const applyInsets = (top: number, right: number, bottom: number, left: number) => {
       const style = document.documentElement.style;
       style.setProperty("--inset-top", `${top}px`);
       style.setProperty("--inset-right", `${right}px`);
       style.setProperty("--inset-bottom", `${bottom}px`);
       style.setProperty("--inset-left", `${left}px`);
     };
+    window.__igtInsets = applyInsets;
+    /* The shell may have injected insets before this effect installed the
+       callback (dev-server loads mount late); replay the stored payload. */
+    const payload = window.__igtInsetsPayload;
+    if (Array.isArray(payload) && payload.length === 4) applyInsets(payload[0], payload[1], payload[2], payload[3]);
     window.__igtTheme = (mode) => {
       if (themeRef.current !== "system" || (mode !== "dark" && mode !== "light")) return;
       document.documentElement.setAttribute("data-theme", mode);
@@ -281,10 +287,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       store.write("draft.write", pending);
       setTimeout(() => go("/write"), 0);
     }
+    /* The shell shrinks the app above the IME via --ime-height, but the
+       focused field may still sit below the fold of its scroll container. */
+    const revealEditable = () => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)) return;
+      setTimeout(() => {
+        if (document.activeElement === active) active.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 260);
+    };
+    /* Older shells signal only IME visibility, not its height. Estimate a
+       keyboard-height shrink so inputs stay reachable until the shell that
+       injects the real --ime-height is installed. */
+    let imeEstimated = false;
+    const syncIme = () => {
+      const root = document.documentElement;
+      if (root.getAttribute("data-igt-ime") === "true") {
+        const injected = parseFloat(root.style.getPropertyValue("--ime-height"));
+        if (!Number.isFinite(injected) || injected <= 0) {
+          root.style.setProperty("--ime-height", `${Math.round(window.innerHeight * 0.42)}px`);
+          imeEstimated = true;
+        }
+        revealEditable();
+      } else if (imeEstimated) {
+        root.style.removeProperty("--ime-height");
+        imeEstimated = false;
+      }
+    };
+    const imeObserver = new MutationObserver(syncIme);
+    imeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-igt-ime"] });
+    syncIme();
+    const onFocusIn = () => {
+      if (document.documentElement.getAttribute("data-igt-ime") === "true") revealEditable();
+    };
+    window.addEventListener("focusin", onFocusIn);
     return () => {
       delete window.__igtInsets;
       delete window.__igtTheme;
       delete window.__igtShared;
+      imeObserver.disconnect();
+      window.removeEventListener("focusin", onFocusIn);
     };
   }, []);
 

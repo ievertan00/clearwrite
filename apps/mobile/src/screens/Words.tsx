@@ -271,7 +271,9 @@ function Library({ viewing, onOpenCard }: { viewing: boolean; onOpenCard: (trigg
     <section className="stack stack--tight" aria-labelledby="saved-words-title">
       <div className="words-list-heading">
         <h2 id="saved-words-title">{t("所有单词", "All words")} <span>{total}</span></h2>
-        <Button variant="secondary" icon="search" onClick={() => go("/words?tab=lookup")}>{t("查词", "Look up")}</Button>
+      </div>
+      <div className="words-lookup-row">
+        <Button variant="secondary" icon="search" block onClick={() => go("/words?tab=lookup")}>{t("查词", "Look up")}</Button>
       </div>
       <div className="words-search">
         <Input value={search} onChange={(value) => changeFilter(setSearch, value)} icon="search"
@@ -352,13 +354,16 @@ export function ReviewSession() {
   const [removing, setRemoving] = useState(false);
   const [audioPlayed, setAudioPlayed] = useState(false);
   const [revealIpa, setRevealIpa] = useState(false);
-  const [showExample, setShowExample] = useState(false);
   const [grades, setGrades] = useState<Record<ReviewRating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
   const sessionId = useMemo(makeSessionId, []);
 
   const cards = data.cards;
-  const card = cards[index];
-  const done = !loading && cards.length > 0 && index >= cards.length;
+  /* "Again" keeps the card inside this session: it returns at the end of the
+     queue until the learner passes it with hard / good / easy. */
+  const [requeued, setRequeued] = useState<ReviewCard[]>([]);
+  const queue = useMemo(() => [...cards, ...requeued], [cards, requeued]);
+  const card = queue[index];
+  const done = !loading && queue.length > 0 && index >= queue.length;
   const ratedCount = Object.values(grades).reduce((sum, count) => sum + count, 0);
 
   useEffect(() => { document.querySelector(".screen")?.scrollTo(0, 0); }, [index, checked]);
@@ -383,9 +388,10 @@ export function ReviewSession() {
       const response = await api.gradeReview(card.id, answer.trim(), `${sessionId}-${index}`, audioPlayed, rating);
       if (response?.persistence?.saved !== true) throw new Error(t("评分未保存，请重试", "Rating was not saved, please retry"));
       setGrades((previous) => ({ ...previous, [rating]: previous[rating] + 1 }));
+      if (rating === "again") setRequeued((previous) => [...previous, card]);
       native.haptic("ok");
       setIndex((value) => value + 1);
-      setAnswer(""); setChecked(null); setAudioPlayed(false); setRevealIpa(false); setShowExample(false);
+      setAnswer(""); setChecked(null); setAudioPlayed(false); setRevealIpa(false);
     } catch (reason) { toast(errorMessage(reason), "err"); }
     finally { setGrading(false); }
   }
@@ -395,8 +401,9 @@ export function ReviewSession() {
     setRemoving(true);
     try {
       await api.deleteReview(card.id);
+      setRequeued((previous) => previous.filter((item) => item.id !== card.id));
       setIndex((value) => value + 1);
-      setAnswer(""); setChecked(null); setAudioPlayed(false); setRevealIpa(false); setShowExample(false);
+      setAnswer(""); setChecked(null); setAudioPlayed(false); setRevealIpa(false);
       toast(t("已移除这张卡片", "Card removed"));
     } catch (reason) { toast(errorMessage(reason), "err"); }
     finally { setRemoving(false); }
@@ -426,7 +433,7 @@ export function ReviewSession() {
       {(["again", "hard", "good", "easy"] as ReviewRating[]).map((rating) =>
         <div key={rating} className="metric"><strong>{grades[rating]}</strong><span>{rating}</span></div>)}
     </div>
-    <Button icon="refresh" onClick={() => { setIndex(0); setGrades({ again: 0, hard: 0, good: 0, easy: 0 }); reload(); }} block>
+    <Button icon="refresh" onClick={() => { setIndex(0); setGrades({ again: 0, hard: 0, good: 0, easy: 0 }); setRequeued([]); reload(); }} block>
       {t("再来一组", "Another session")}
     </Button>
     <Button variant="secondary" onClick={back} block>{t("完成", "Done")}</Button>
@@ -439,7 +446,6 @@ export function ReviewSession() {
     ? details.examples.filter((example): example is string => typeof example === "string" && Boolean(example.trim()))
     : [];
   const phonetic = typeof details.phonetic === "string" ? details.phonetic : "";
-  const exampleHint = card.masked_example;
   const reviewEntry = {
     ...card, ...details, word: card.word || card.answer, phonetic,
     example: examples[0] || card.example, example2: examples[1], example3: examples[2],
@@ -449,8 +455,8 @@ export function ReviewSession() {
   return <div className="stack words-layout words-reader">
     <div className="review-progress">
       <span>{t("复习进度", "Review progress")}</span>
-      <span>{index + 1} / {cards.length}</span>
-      <Progress value={(index / cards.length) * 100} />
+      <span>{index + 1} / {queue.length}</span>
+      <Progress value={(index / queue.length) * 100} />
     </div>
 
     {!checked ? <Card className="review-prompt">
@@ -459,25 +465,32 @@ export function ReviewSession() {
         <p className="review-clue">{card.zh || card.prompt}</p>
         {card.pos && <Badge tone="primary">{card.pos}</Badge>}
       </div>
-      {(phonetic || exampleHint) && <div className="words-hints">
-        {phonetic && <Chip selected={revealIpa} onClick={() => setRevealIpa(!revealIpa)} icon="volume">
+      <div className="words-hints">
+        <Chip icon="volume" onClick={() => speak(card.word || card.answer)}>
+          {t("播放音频", "Play audio")}
+        </Chip>
+        {phonetic && <Chip selected={revealIpa} onClick={() => setRevealIpa(!revealIpa)} icon="eye">
           {t("显示音标", "Show IPA")}
         </Chip>}
-        {exampleHint && <Chip selected={showExample} onClick={() => setShowExample(!showExample)} icon="bulb">
-          {t("例句提示", "Example hint")}
-        </Chip>}
-      </div>}
-      {(revealIpa || showExample) && <div className="review-hint-text" role="status">
-        {revealIpa && <div className="mono break">{formatIpa(phonetic)}</div>}
-        {showExample && <div>{exampleHint}</div>}
+      </div>
+      {revealIpa && phonetic && <div className="review-hint-text" role="status">
+        <div className="mono break">{formatIpa(phonetic)}</div>
       </div>}
       <Input value={answer} onChange={setAnswer} onEnter={check}
         label={t("你的答案", "Your answer")} placeholder={t("输入回忆出的单词", "Type the word you recall")} />
     </Card> : <>
-      <p className="review-feedback" role="status">
-        <Badge tone={checked.correct ? "success" : "warning"}>{checked.correct ? t("回忆正确", "Recalled correctly") : t("参考答案", "Correct answer")}</Badge>
-        <span>{t("你的答案", "Your answer")} · <strong>{answer.trim()}</strong></span>
-      </p>
+      <div className={`review-verdict review-verdict--${checked.correct ? "correct" : "wrong"}`} role="status">
+        <span className="review-verdict-mark" aria-hidden="true">
+          <Icon name={checked.correct ? "check" : "close"} size={24} />
+        </span>
+        <div className="review-verdict-body">
+          <strong>{checked.correct ? t("回答正确", "Correct") : t("回答错误", "Incorrect")}</strong>
+          <span className="review-verdict-answers">
+            <span>{t("你的答案", "Your answer")} · <strong className={checked.correct ? undefined : "review-verdict-miss"}>{answer.trim()}</strong></span>
+            {!checked.correct && <span>{t("正确答案", "Correct answer")} · <strong>{card.word || card.answer}</strong></span>}
+          </span>
+        </div>
+      </div>
       <WordCard entry={reviewEntry} onSpeak={speak}
         onSpeakExample={(text) => speakWord(text, () => toast(t("语音服务不可用", "Speech is unavailable"), "err"))} />
     </>}

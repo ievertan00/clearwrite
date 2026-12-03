@@ -188,6 +188,10 @@ async function attachFixtures(page, origin) {
         return;
       }
       let body = FIXTURES[url.pathname];
+      if (url.pathname === "/review/check") {
+        const posted = JSON.parse(request.postData() || "{}");
+        body = { ...body, correct: String(posted.answer || "").trim().toLowerCase() === savedWord.word.toLowerCase() };
+      }
       if (url.pathname === "/vocab/words") {
         const query = url.searchParams.get("q")?.toLowerCase() ?? "";
         const limit = Number(url.searchParams.get("limit"));
@@ -372,9 +376,24 @@ try {
   const insetTop = await page.evaluate(() => document.documentElement.style.getPropertyValue("--inset-top"));
   assert.equal(insetTop, "24px");
   await page.evaluate(() => document.documentElement.setAttribute("data-igt-ime", "true"));
+  // Older shells inject visibility only; the page must estimate a keyboard
+  // shrink on its own before a height-injecting shell is installed.
+  await page.waitForFunction(() => parseFloat(document.documentElement.style.getPropertyValue("--ime-height")) > 0, { timeout: 3000 });
+  await page.evaluate(() => document.documentElement.style.setProperty("--ime-height", "320px"));
   const imeHidden = await page.evaluate(() => getComputedStyle(document.querySelector(".bottom-nav")).pointerEvents);
   assert.equal(imeHidden, "none");
-  await page.evaluate(() => document.documentElement.setAttribute("data-igt-ime", "false"));
+  // The edge-to-edge WebView keeps its full height behind the IME, so the
+  // app column must shrink by the injected keyboard height instead.
+  const imeLayout = await page.evaluate(() => ({
+    appBottom: Math.round(document.querySelector(".app").getBoundingClientRect().bottom),
+    viewport: window.innerHeight,
+  }));
+  assert.ok(Math.abs(imeLayout.viewport - 320 - imeLayout.appBottom) <= 1,
+    `app must end above the soft keyboard (bottom ${imeLayout.appBottom}, viewport ${imeLayout.viewport})`);
+  await page.evaluate(() => {
+    document.documentElement.setAttribute("data-igt-ime", "false");
+    document.documentElement.style.setProperty("--ime-height", "0px");
+  });
   const imeVisible = await page.evaluate(() => getComputedStyle(document.querySelector(".bottom-nav")).pointerEvents);
   assert.equal(imeVisible, "auto");
 
@@ -516,7 +535,7 @@ try {
   await page.waitForSelector(".words-search input");
   assert.equal(await page.$eval(".words-search input", (input) => input.value), "follow");
 
-  await page.click(".words-list-heading .btn");
+  await page.click(".words-lookup-row .btn");
   await page.waitForSelector(".words-layout .field-wrap input");
   await page.type(".words-layout .field-wrap input", "follow up on");
   await page.click(".words-layout .btn--primary");
@@ -533,14 +552,30 @@ try {
   await page.click(".words-action-card .btn--primary:not(:disabled)");
   await page.waitForSelector(".review-prompt");
   assert.doesNotMatch(await page.$eval(".review-prompt", (el) => el.textContent), /fɒləʊ|follow up on/);
-  await page.click(".review-prompt .chip:first-child");
+  // Recall aids are exactly Play audio + Show IPA; the example hint is gone.
+  const promptText = await page.$eval(".review-prompt", (el) => el.textContent);
+  assert.match(promptText, /Play audio|播放音频/);
+  assert.doesNotMatch(promptText, /Example hint|例句提示/);
+  await page.click(".review-prompt .words-hints .chip:nth-child(2)");
   await page.waitForFunction(() => document.querySelector(".review-hint-text")?.textContent.includes("fɒləʊ"));
   await page.type(".review-prompt input", savedWord.word);
   await page.click(".review-dock .btn--primary");
   await page.waitForSelector(".review-dock .grade--good");
+  // The verdict must be unmistakable: tinted banner + icon + explicit label.
+  await page.waitForSelector(".review-verdict--correct");
+  assert.match(await page.$eval(".review-verdict", (el) => el.textContent), /Correct|回答正确/);
   assert.equal(await page.$eval(".word-card h2", (el) => el.textContent), savedWord.word);
+  // "Again" re-queues the card inside this session instead of finishing it.
+  await page.click(".review-dock .grade--again");
+  await page.waitForSelector(".review-prompt");
+  assert.match(await page.$eval(".review-progress", (el) => el.textContent), /2 \/ 2/);
+  assert.doesNotMatch(await page.$eval(".review-prompt", (el) => el.textContent), /fɒləʊ|follow up on/);
+  await page.type(".review-prompt input", savedWord.word);
+  await page.click(".review-dock .btn--primary");
+  await page.waitForSelector(".review-dock .grade--good");
   await page.click(".review-dock .grade--good");
   await page.waitForSelector(".metric-grid .metric");
+  assert.match(await page.$eval(".metric-grid", (el) => el.textContent), /1again/);
   assert.match(await page.$eval(".metric-grid", (el) => el.textContent), /1good/);
 
   interactions = {
@@ -601,6 +636,15 @@ try {
     await page.evaluate(() => window.__igtTheme?.("dark"));
     await shot("11-review-answer-dark");
     await page.evaluate(() => window.__igtTheme?.("light"));
+    // Same-hash goto would not remount the session; leave and re-enter.
+    await open("/words");
+    await open("/review");
+    await page.waitForSelector(".review-prompt");
+    await page.type(".review-prompt input", "wrong guess");
+    await page.click(".review-dock .btn--primary");
+    await page.waitForSelector(".review-verdict--wrong");
+    assert.match(await page.$eval(".review-verdict", (el) => el.textContent), /Incorrect|回答错误/);
+    await shot("13-review-wrong");
     await open("/practice");
     await shot("05-practice");
     await open("/me");

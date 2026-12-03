@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { errorMessage, native, store, useApp, useDraft, useRefresh, useResource } from "../core";
-import { Badge, Busy, Button, Card, Chip, Empty, ErrorNote, Icon, IconButton, RichText, Segmented, Sheet, relativeTime } from "../ui";
+import { Badge, Busy, Button, Chip, Empty, ErrorNote, Icon, IconButton, RichText, Segmented, Sheet, relativeTime } from "../ui";
 
 type Turn = { question: string; answer: string; title?: string; related?: string[]; tags?: string[]; category?: string };
 type Tab = "chat" | "notes";
@@ -17,9 +17,17 @@ export function AskScreen() {
   const [openNote, setOpenNote] = useState<any>(null);
   const autoSent = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => { store.write("ask.conversation", turns); }, [turns]);
   useEffect(() => { scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [turns, busy]);
+  /* Single-row composer that grows with the draft, up to the CSS max-height. */
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [input, tab]);
 
   async function send(question: string) {
     const value = question.trim();
@@ -76,25 +84,26 @@ export function AskScreen() {
 
   const lastRelated = turns.length ? turns[turns.length - 1].related || [] : [];
 
-  return <>
-    <Segmented<Tab> value={tab} onChange={setTab} items={[
-      { value: "chat", label: t("对话", "Chat") },
-      { value: "notes", label: t("收藏笔记", "Saved notes") },
-    ]} />
+  return <div className="ask-layout">
+    <div className="ask-toolbar">
+      <Segmented<Tab> value={tab} onChange={setTab} items={[
+        { value: "chat", label: t("对话", "Chat") },
+        { value: "notes", label: t("收藏笔记", "Saved notes") },
+      ]} />
+      {tab === "chat" && <>
+        <IconButton name="save" label={t("存为笔记", "Save note")} tone="soft" onClick={save}
+          disabled={saving || turns.length === 0} />
+        <IconButton name="refresh" label={t("新对话", "New conversation")} onClick={newChat} />
+      </>}
+    </div>
 
-    {tab === "chat" ? <div className="stack">
-      <div style={{ display: "flex", gap: 8 }}>
-        <Button variant="secondary" icon="save" onClick={save} loading={saving} disabled={turns.length === 0}>
-          {t("存为笔记", "Save note")}
-        </Button>
-        <Button variant="ghost" icon="refresh" onClick={newChat}>{t("新对话", "New")}</Button>
-      </div>
+    {tab === "chat" ? <>
+      <div className="ask-stream">
 
       {turns.length === 0 && !busy && <Empty icon="sparkles" title={t("有任何英语问题都可以问", "Ask anything about English")}
         hint={t("语法、词义、语气、场景用法……回答可保存成 Markdown 笔记。",
           "Grammar, word choice, tone, usage — save the answer as a Markdown note.")} />}
 
-      <div className="chat-stream" ref={scrollRef}>
         {turns.map((turn, index) => <React.Fragment key={index}>
           <div className="bubble bubble--user">{turn.question}</div>
           <div className="bubble bubble--ai">
@@ -106,10 +115,11 @@ export function AskScreen() {
           </div>
         </React.Fragment>)}
         {busy && <div className="bubble bubble--ai"><Busy label={t("正在思考…", "Thinking…")} /></div>}
+        <div ref={scrollRef} aria-hidden="true" />
       </div>
 
-      {lastRelated.length > 0 && !busy && <div>
-        <p className="eyebrow" style={{ margin: "2px 2px 6px" }}>{t("继续追问", "FOLLOW UP")}</p>
+      {lastRelated.length > 0 && !busy && <div className="ask-followup">
+        <p className="eyebrow" style={{ margin: "0 2px 6px" }}>{t("继续追问", "FOLLOW UP")}</p>
         <div className="chip-row" style={{ flexWrap: "wrap" }}>
           {lastRelated.map((question) => <Chip key={question} icon="sparkles" onClick={() => setInput(question)}>{question}</Chip>)}
         </div>
@@ -117,20 +127,18 @@ export function AskScreen() {
 
       {error && <ErrorNote message={error} onRetry={() => send(input)} retryLabel={t("重试", "Retry")} />}
 
-      <Card>
-        <label className="field">
-          <textarea className="field-textarea" value={input} onChange={(event) => setInput(event.target.value)}
-            rows={3} placeholder={t("输入你的问题…", "Type your question…")} />
-        </label>
-        <div className="dock-actions" style={{ position: "static", padding: "10px 0 0" }}>
-          <Button icon="send" onClick={() => send(input)} loading={busy} disabled={!input.trim()} block>
-            {t("发送", "Send")}
-          </Button>
-          <IconButton name="volume" label={t("朗读最后一个回答", "Speak last answer")} tone="soft"
-            onClick={() => turns.length && native.speak(turns[turns.length - 1].answer.replace(/[#*`]/g, ""))} />
-        </div>
-      </Card>
-    </div> : <NotesList onOpen={setOpenNote} />}
+      <div className="ask-composer">
+        <textarea ref={inputRef} className="ask-composer-input" value={input} rows={1}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder={t("输入你的问题…", "Type your question…")}
+          aria-label={t("输入你的问题", "Type your question")} />
+        <IconButton name="volume" label={t("朗读最后一个回答", "Speak last answer")} tone="soft"
+          disabled={turns.length === 0}
+          onClick={() => turns.length && native.speak(turns[turns.length - 1].answer.replace(/[#*`]/g, ""))} />
+        <IconButton name="send" label={t("发送", "Send")} tone="primary"
+          disabled={busy || !input.trim()} onClick={() => send(input)} />
+      </div>
+    </> : <div className="ask-stream"><NotesList onOpen={setOpenNote} /></div>}
 
     <Sheet open={Boolean(openNote)} onClose={() => setOpenNote(null)} title={openNote?.title || openNote?.id || ""}
       footer={<Button variant="danger" icon="trash" block onClick={async () => {
@@ -149,8 +157,7 @@ export function AskScreen() {
         <RichText text={String(openNote.content || "").replace(/^---[\s\S]*?---\n/, "")} />
       </>}
     </Sheet>
-    <div className="hero-space" />
-  </>;
+  </div>;
 }
 
 function NotesList({ onOpen }: { onOpen: (note: any) => void }) {

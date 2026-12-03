@@ -25,6 +25,7 @@ export default defineConfig({
     strictPort: true,
     host: "127.0.0.1",
     port: Number(process.env.IGT_MOBILE_PORT || 5174),
-    proxy: Object.fromEntries(proxied.map((prefix) => [prefix, apiTarget])),
+    // The Runtime compares Origin with Host, which uses the phone-side port over ADB reverse.
+    proxy: Object.fromEntries(proxied.map((prefix) => [prefix, { target: apiTarget, changeOrigin: false }])),
   },
 });
