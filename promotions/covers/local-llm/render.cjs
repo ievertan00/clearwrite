@@ -1,5 +1,5 @@
 // Render the two cover posters at native size.
-// Usage: node promotions/local-llm-cover/render.cjs
+// Usage: node promotions/covers/local-llm/render.cjs
 const puppeteer = require('puppeteer');
 const path = require('path');
 const { pathToFileURL } = require('node:url');

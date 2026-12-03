@@ -1,7 +1,7 @@
 # ClearWrite 小红书发布文案 · 第二篇（Obsidian / 错题本角度）
 
 配套图片：`output/xhs-01-cover.png` … `output/xhs-08-closing.png`（按序上传）
-系列第一篇见[「改完就忘」文案](../xiaohongshu-writing/xhs-post-copy.md)。本篇主打「英语错题本 × Obsidian × 数据归你」，面向笔记 / 知识管理人群，标签与第一篇错开。
+系列第一篇见[「改完就忘」文案](../writing/v1/copy.md)。本篇主打「英语错题本 × Obsidian × 数据归你」，面向笔记 / 知识管理人群，标签与第一篇错开。
 
 ## 标题（≤20 字）
 

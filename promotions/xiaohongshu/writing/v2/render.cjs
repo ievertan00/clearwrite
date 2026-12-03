@@ -1,4 +1,4 @@
-// Export v2 deck: eight 1080x1440 posters into output/v2/.
+// Export v2 deck: eight 1080x1440 posters into output/.
 const puppeteer = require('puppeteer');
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +16,7 @@ const targets = [
 ];
 
 (async () => {
-  const outDir = path.join(__dirname, 'output', 'v2');
+  const outDir = path.join(__dirname, 'output');
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await puppeteer.launch({
     headless: 'new',
@@ -24,7 +24,7 @@ const targets = [
   });
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 1600, deviceScaleFactor: 1 });
-  await page.goto(pathToFileURL(path.join(__dirname, 'index-v2.html')).href, {
+  await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href, {
     waitUntil: 'networkidle0',
     timeout: 60000,
   });

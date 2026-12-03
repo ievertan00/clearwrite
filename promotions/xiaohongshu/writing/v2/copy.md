@@ -1,7 +1,7 @@
 # ClearWrite 小红书图文方案 v2
 
 > 内部策划稿：前两节供你决策，第 3–7 节可直接复制发布。
-> 配图沿用本目录已有真实素材：`assets/shot-refine.png`、`assets/shot-practice.png`、`assets/shot-overview.png`、`assets/learning-loop.png`。
+> 配图沿用本目录已有真实素材：`../../../shared/screenshots/refine-crop.png`、`../../../shared/screenshots/practice-crop.png`、`../assets/overview-crop.png`、`../../../../assets/readme/loop-zh.png`。
 
 ## 1. 核心卖点与目标受众（内部参考）
 
@@ -68,7 +68,7 @@
 
 ## 5. 配图与排版建议（8 图，按顺序上传）
 
-入库参考图见 [reference-v2](reference-v2)，均为 1080×1440。重新渲染的图片输出到 `output/v2/`。
+入库参考图见 [参考图](reference)，均为 1080×1440。重新渲染的图片输出到 `output/`。
 
 统一规格：1080×1440（3:4），安全边距 64px；主标题 72–96px，副标题 32–36px，正文 28px；字体 Noto Sans SC + Inter；配色沿用项目已有模板：纸白 `#fafaf8`、墨黑 `#0a0a0a`、柠檬绿 `#C5E803`。每图只讲一个观点，截图不拉伸、不加滤镜。
 
@@ -76,11 +76,11 @@
 | --- | --- | --- | --- |
 | 1 | 封面：大字 + Refine 截图 | 见第 3 节 | 主标题居中偏上，副标题在下，截图居中，底部三栏 meta；留白多 |
 | 2 | 痛点对比 | 左「AI 改完 ✅ 全懂了」／右「三天后 ✍️ 同一处又错」，中间「看懂 ≠ 会用」 | 灰底 + 柠檬绿强调；字越少越好 |
-| 3 | `shot-refine.png` | 顶部「必要修改 / 可选润色 / Why / Remember 分开说」，角落小字「作者本机真实界面」 | 截图占约 70% 高度，用小圆点标出四层位置 |
+| 3 | `refine-crop.png` | 顶部「必要修改 / 可选润色 / Why / Remember 分开说」，角落小字「作者本机真实界面」 | 截图占约 70% 高度，用小圆点标出四层位置 |
 | 4 | 文字卡片 | 「中文想法 + 对象 + 语气 → 自然英文 + 措辞说明」「说不出 / 读不准，一起补」 | 对话气泡版式，两条并列 |
-| 5 | `shot-practice.png` | 「先自己写 → 三层提示 → 用了几层会被记录」 | 裁切保留提示区，标题条放上方 |
-| 6 | `shot-overview.png` | 「练过什么，都有记录」+「REVIEW · 先回忆再评分 · Again / Hard / Good / Easy · 查过 ≠ 会用」 | 截图在上方，统计数字与复习提示放在下方，不遮数据区 |
-| 7 | `learning-loop.png` | 图下加一句「最后一步：换个情境重写一遍」 | 原图直接使用，不再重绘 |
+| 5 | `practice-crop.png` | 「先自己写 → 三层提示 → 用了几层会被记录」 | 裁切保留提示区，标题条放上方 |
+| 6 | `overview-crop.png` | 「练过什么，都有记录」+「REVIEW · 先回忆再评分 · Again / Hard / Good / Easy · 查过 ≠ 会用」 | 截图在上方，统计数字与复习提示放在下方，不遮数据区 |
+| 7 | `loop-zh.png` | 图下加一句「最后一步：换个情境重写一遍」 | 原图直接使用，不再重绘 |
 | 8 | 收尾深色版 | 「记住三件事」+ `github.com/ievertan00/igt` + `npm run web:start` + 评论引导 | 仓库地址用等宽字体放大，方便读者截图后搜索 |
 
 ## 6. 互动引导
