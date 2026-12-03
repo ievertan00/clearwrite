@@ -170,7 +170,7 @@ When you choose an online model, only the text needed for that request goes to t
 
 ## 7. Quick start
 
-Install Node.js 24, npm and Git. For a first installation, run these commands in PowerShell:
+Install Node.js (see `engines` in [package.json](package.json)), npm and Git. For a first installation, run these commands in PowerShell:
 
 ```powershell
 git clone https://github.com/ievertan00/igt.git
@@ -233,4 +233,6 @@ Run `node igt.mjs` from the project folder. At the prompt, **typing an English s
 
 [Configuration template](.env.example) · [Android guide](apps/android/README.md) · [Brand kit](assets/brand/brand-kit.svg) (`assets/brand/`, `assets/readme/`; vector `.svg` sources aligned with [DESIGN.md](DESIGN.md); run `node scripts/brand/render.mjs` to export `.png` rasters)
 
-Licensed under Apache 2.0.
+[Maintainer handbook (Chinese)](handbook/README.md)
+
+Licensed under the [Apache 2.0 licence](LICENSE).

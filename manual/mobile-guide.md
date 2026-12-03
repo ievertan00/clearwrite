@@ -17,18 +17,7 @@ ClearWrite Android 移动应用为单手握持场景设计，界面不直接复�
 手机上的入口是原生 WebView Shell（`apps/android`），它加载远程构建产物 `http://127.0.0.1:5173/mobile/`。电脑必须运行 ClearWrite，并保持 USB 调试与 ADB 端口转发可用；当连接中断时，应用会显示带“重试”按钮的原生连接提示面板。
 
 ## 安装与运行前提
-- Android 设备或模拟器：Android 8.0（API 26）及以上。
-- 电脑环境：PowerShell 7、JDK 17、Android SDK Platform 36、Build Tools 36.0.0、Platform Tools，并将 `ANDROID_HOME` 指向 SDK 目录，确保 `adb` 在 PATH 中。
-- ClearWrite 本地运行时已在电脑上启动并绑定到 `127.0.0.1`，记住其显示的端口号。
-- 启用 Android 设备的 USB 调试，或在电脑上启动模拟器。
-
-打包 APK 的命令流程包括安装依赖、构建 Android APK、构建前端客户端，再启动 Web 开发服务；正式安装后使用 `adb install -r` 将 `apps/android/build/ClearWrite-debug.apk` 安装到设备上。之后需要把安卓侧的固定端口 `5173` 反向转发到电脑的 ClearWrite 实际端口，例如：
-
-```powershell
-adb reverse tcp:5173 "tcp:$clearWritePort"
-```
-
-如果使用仅前端热更新的开发流程，可分别启动 Web 端开发服务器与移动端 Vite 服务器，并通过 `IGT_MOBILE_PORT` / `IGT_DEV_API_PORT` 调整端口。
+按 [Android 安装与连接指南](../apps/android/README.zh.md) 准备设备、构建客户端和 APK，并在电脑上启动 Local Runtime。安装 APK 后运行 `npm run android:connect`。设备重连或 Runtime 重启后重新运行该命令，再点 App 内的「重试」。多设备和热更新流程见同一指南。
 
 ### WebView 运行时依赖
 | 条目 | 说明 |
@@ -243,7 +232,7 @@ Settings 负责移动端体验和后端运行信息。
 - Model：与桌面端共用模型配置文件，可选择默认 profile，并为 grammar、translation、word-lookup、practice、coach、ask 等功能指定不同模型；
 - Local Runtime：显示运行模式、数据库类型、资料格式、电脑上的文件路径；
 - 连接诊断：测试 LLM 接口是否连通；
-- 连接失败指引：如何重新启动 Local Runtime、连接 USB 调试、执行 adb reverse、重试。
+- 连接失败指引：检查 Local Runtime 和设备连接，运行 `npm run android:connect` 后重试。
 
 ```mermaid
 flowchart TD
@@ -350,7 +339,7 @@ flowchart TD
 1. 确认电脑已启动 ClearWrite Local Runtime。
 2. 确认电脑和手机位于同一调试环境中，手机已通过 USB 调试连接或模拟器正在运行。
 3. 确认执行了端口转发命令，并把 ClearWrite Ready on 行显示的端口替换进去。
-4. 如果设备断开后重连，重新执行 adb reverse，然后点击 App 中的 Retry。
+4. 如果设备断开后重连，重新运行 `npm run android:connect`，然后点击 App 中的「重试」。
 5. 在 Settings 中选择正确的默认模型并点击“测试连接”，以区分 Network 层与 LLM 配置层的问题。
 
 ### Vault 目录不存在或找不到笔记
@@ -406,7 +395,7 @@ flowchart TD
 ClearWrite 移动应用的核心价值在于用适合手机的界面承载同一套 ClearWrite 学习数据。用户不必担心手机端与桌面端割裂：Grammar、Vocabulary、Practice、Ask 和 My learning 均指向本地 Local Runtime，而原始数据、笔记和 SQLite 仍停留在电脑中。
 
 日常使用时最需要注意三点：
-1. 始终确保 Local Runtime 正在运行且 adb reverse 正确转发 `5173`；
+1. 确保 Local Runtime 正在运行，并通过 `npm run android:connect` 连接设备。
 2. 把 Obsidian vault 与 Settings 中看到的文件路径对齐；
 3. 长文本和大段笔记优先拆分操作，把网络等待和磁盘写入放在稳定环境下处理。
 

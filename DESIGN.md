@@ -25,25 +25,7 @@ ClearWrite 是面向长期英语学习的个人工作台，包含 Writing、Voca
 
 ### 2.1 基础色板
 
-| Token | 色值 | 用途 |
-|---|---|---|
-| `--canvas` | `#f6f8fb` | 页面背景 |
-| `--paper` | `#ffffff` | 卡片、阅读面板、顶栏、弹窗 |
-| `--wash` | `#f1f5f9` | 次要背景、控件悬停、辅助内容 |
-| `--ink` | `#101827` | 正文、标题、主要按钮 |
-| `--ink-soft` | `#475569` | 次要正文、浅灰底上的文字 |
-| `--muted` | `#64748b` | 时间戳、辅助标签与说明 |
-| `--line` | `#e5ecf4` | 卡片边界、细分隔线 |
-| `--line-hover` | `#cbd5e1` | 悬停边界 |
-| `--topbar-line` | `#e7ecf3` | 顶栏底边 |
-| `--control` | `#8391a4` | 输入控件及需要辨识的图形边界 |
-| `--accent` | `#2fbe63` | 品牌、学习提示、关键标记 |
-| `--accent-hover` | `#218343` | 品牌交互及焦点 |
-| `--accent-text` | `#166534` | 浅底上的绿色文字 |
-| `--accent-soft` | `#edfbf2` | 选中卡片、学习提示 |
-| `--accent-border` | `#d5efdf` | 浅绿区域描边 |
-| `--accent-active-text` | `#0e7c46` | 选中导航文字 |
-| `--accent-outline` | `#16a34a` | 选中图标、强调线、Web 字标的 Write |
+共享基础色值和 Web Token 对照见 [跨端设计规范 §2.1](DESIGN-SYSTEM.md#21-色彩体系)。桌面顶栏底边使用 [Web 样式](apps/web/src/visual-system.css) 中的 `--topbar-line`，字标的 Write 使用 `--accent-outline`。
 
 ### 2.2 语义与数据色
 
@@ -57,17 +39,7 @@ ClearWrite 是面向长期英语学习的个人工作台，包含 Writing、Voca
 
 词汇保留状态统一使用 `--learning-status-*`，保持 New、Learning、Needs reinforcement、Retained、Well retained、Insufficient history 和 Unavailable 的现有语义与对应色。不可用、零值与未知状态使用中性色，并保留明确的文字或数值。
 
-信息密集页面可使用共享数据色阶；每组依次提供主色、深色文字、浅色内面与同色描边：
-
-| 色系 | 主色 | 深色文字 | 浅色内面 | 描边 |
-|---|---|---|---|---|
-| `--data-blue-*` | #2f6ac9 | #1c4f9c | #eef4ff | #d5e4fb |
-| `--data-violet-*` | #7b4bc9 | #6230a8 | #f5effd | #e5d7f7 |
-| `--data-amber-*` | #a5660d | #90500c | #fff5e7 | #f5ddb7 |
-| `--data-teal-*` | #128577 | #0d6558 | #e9f7f3 | #c6e9df |
-| `--data-rose-*` | #c2436c | #a32b54 | #fff0f4 | #f7d5e0 |
-
-使用时主色为 `--data-blue` 等变量，其余后缀为 `-ink`、`-soft`、`-edge`。
+信息密集页面可使用 [跨端设计规范的共享数据色阶](DESIGN-SYSTEM.md#21-色彩体系)。使用时主色为 `--data-blue` 等变量，其余后缀为 `-ink`、`-soft`、`-edge`。
 
 - 卡片容器统一白面或透明继承白面，外边框使用 `--line`。色彩集中在图标、数字、图表、进度条、徽标及卡内提示，不给整卡铺彩色背景或彩色顶部边条。
 - 同一指标或序列保持可识别的配色，数据分类色不承担成功、失败、掌握等语义。

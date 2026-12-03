@@ -359,9 +359,9 @@ graph TB
 | `IGT_SERVER_PORT` | IGT 使用的后端服务端口；默认允许系统选择空闲端口。 |
 | `IGT_SERVER_HOST` | 绑定主机地址，默认回环地址。 |
 | `IGT_DATA_DIR` | 数据目录，影响数据库和学习文件默认位置。 |
-| `IGT_DB_PATH` | SQLite 数据库路径。 |
-| `IGT_REVIEW_PATH` | 语法检查保存路径。 |
-| `IGT_VAULT_DIR` | Obsidian vault 根目录。 |
+| `IGT_DB_FILE` | SQLite 数据库路径。 |
+| `IGT_REVIEW_FILE` | 语法检查保存路径。 |
+| `IGT_VAULT_PATH` | Obsidian vault 根目录。 |
 | `IGT_THEME` | 终端主题。 |
 | `IGT_DEFAULT_MODEL` | CLI 默认模型名称。 |
 | `IGT_TTS_BASE_URL` | TTS 端点地址。 |
@@ -372,12 +372,7 @@ graph TB
 | `IGT_CUSTOM_API_KEYS` | 自定义 LLM 提供商 API Key。 |
 
 ### 加载顺序
-`config-loader` 会：
-1. 读取 `.env`。
-2. 读取 `igt_config.json`。
-3. 合并环境变量映射。
-4. 解析默认值和 Vault/DataDir 相关路径。
-5. 提供最终配置给 CLI、后端和服务管理器。
+配置来源、环境变量覆盖、旧名称兼容及应用写回行为见 [配置参考](../handbook/configuration.md)。
 
 ## 排错要点
 

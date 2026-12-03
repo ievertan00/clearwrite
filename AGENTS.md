@@ -24,7 +24,10 @@ IGT is a Node.js CLI for English learning: grammar feedback, translation, vocabu
 - `migrations/` — schema migrations applied by `lib/db/migrations.mjs`
 - `scripts/` — development and verification utilities: `scripts/smoke/` (Web/CLI acceptance smokes), `scripts/db/` (database, import, and indexing utilities), `scripts/deploy/`, `scripts/dev-runtime/`, `scripts/prompt-ab/` (auto and blind A/B harnesses); dev-only scratch scripts live in the ignored `scripts/dev/`
 - `tests/` — Node test-suite
-- `docs/` — local-private project documentation and design notes (gitignored, not versioned; keep shareable guidance at the repo root)
+- `manual/` — user guides, linked from the root README
+- `handbook/` — tracked maintainer documentation, including [configuration and file maintenance](handbook/README.md)
+- `promotions/` — campaign sources, rendering instructions, and selected release exports
+- `docs/` — local-private project documentation and design notes (gitignored)
 - `DESIGN.md` — UI design guidelines
 
 ## Directory layout principle
@@ -49,7 +52,7 @@ Do not move `lib/cli/` into `apps/` just because it is a client. A TUI is not a 
 
 ## Development commands
 
-Install dependencies with `npm install`.
+Use the Node.js version range in `package.json` (`engines.node`). CI pins the verified version in `.github/workflows/core-checks.yml`. Install dependencies with `npm install`.
 
 - Initialize the database: `npm run init-db`
 - Run the learning workflow tests: `npm run test:learning`

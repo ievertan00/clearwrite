@@ -172,7 +172,7 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 
 ## 7. 快速开始
 
-准备 Node.js 24、npm 和 Git。首次安装时在 PowerShell 执行：
+准备 Node.js（版本要求见 [package.json](package.json) 的 `engines`）、npm 和 Git。首次安装时在 PowerShell 执行：
 
 ```powershell
 git clone https://github.com/ievertan00/igt.git
@@ -240,4 +240,6 @@ igt
 - [常见学习任务与工作流](manual/learning-workflows.md)
 - 品牌与配图素材：`assets/brand/`（[品牌规范图](assets/brand/brand-kit.svg)）、`assets/readme/`；均依据 [DESIGN.md](DESIGN.md) 规范提供 `.svg` 矢量源文件，运行 `node scripts/brand/render.mjs` 可导出各尺寸 `.png` 位图
 
-许可证：Apache 2.0
+- [开发与维护文档](handbook/README.md)
+
+项目采用 [Apache 2.0 许可证](LICENSE)。

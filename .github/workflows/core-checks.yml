@@ -26,6 +26,7 @@ jobs:
           node-version: 24.16.0
           cache: npm
       - run: npm ci
+      - run: node scripts/verify-project-files.mjs
       - run: npm run test:learning
       - run: npm run test:practice-bank
       - run: npm run test:security

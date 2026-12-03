@@ -1,6 +1,6 @@
 # Grammar / Ask / Coach 优化提示词（v1）
 
-**状态：候选版本，仅落袋，未接入生产。** 本目录只新增文件，没有修改 `lib/**`、`igt_config.json`、两套 A/B harness 的任何现有代码或配置，也没有改动 `variants.json` / `candidates.json`。现行生产提示词仍在原位运行。
+**状态：待验证候选。** 完整候选正文集中在常规 A/B 变体目录。本目录保留盲评的增量策略、评测说明和指纹。
 
 基线取自当前工作树的实际运行值（指纹见 [meta.json](meta.json)），对照 [RUBRIC.md](../RUBRIC.md) 的严重错误定义、[cases.mjs](../cases.mjs) 的题型分组，以及 `candidates.json` 中 context / teaching 两轮试跑所针对的问题。
 
@@ -8,14 +8,14 @@
 
 | 文件 | 替换对象 | 说明 |
 |---|---|---|
-| `grammar/system.txt` | `igt_config.json → Prompts.SystemPrompt` | 完整系统提示词 |
-| `grammar/inputScope.txt` | `lib/application/grammar.mjs → INPUT_SCOPE` | 整段检查与输出完整性规则 |
-| `ask/ask.txt` | `igt_config.json → Prompts.AskPrompt` | 保留 `{{history}}` 占位符 |
-| `coach/system.txt` | `lib/application/coach-report.mjs → SYSTEM` | 诊断报告系统提示词 |
+| [Grammar 系统提示词](../../variants/grammar/optimized/system.txt) | `igt_config.json → Prompts.GrammarSystemPrompt` | 完整系统提示词 |
+| [Grammar 输入范围](../../variants/grammar/optimized/inputScope.txt) | `lib/application/grammar.mjs → INPUT_SCOPE` | 整段检查与输出完整性规则 |
+| [Ask 候选](../../variants/ask/optimized/ask.txt) | `igt_config.json → Prompts.AskPrompt` | 保留 `{{history}}` 占位符 |
+| [Coach 候选](../../variants/coach/optimized/system.txt) | `lib/application/coach-report.mjs → SYSTEM` | 诊断报告系统提示词 |
 | `strategy.json` | 可选桥接 | 三条单行增量指令，`variants.json` 同形状，供根目录 `generate.mjs` 盲测用；**不是**完整优化版本 |
 | `meta.json` | — | 基线/成品 SHA-256、装配方式、契约清单、A/B 命令 |
 
-字节级相同的副本已放入 `scripts/prompt-ab/variants/{grammar,ask,coach}/optimized/`，因此可直接跑完整 A/B，无需改任何 harness 代码。
+完整 A/B 直接读取上表链接的正文，增量盲评继续读取独立的短指令。
 
 ## 三处主要改动
 
@@ -73,6 +73,6 @@ node .\generate.mjs --ollama --split formal --pilot
 
 ## 后续
 
-本目录只是候选。若确认轮胜出，再另行决定是否把文本写回 `igt_config.json` 的 `Prompts.SystemPrompt` / `Prompts.AskPrompt`，以及 `lib/application/grammar.mjs` 的 `INPUT_SCOPE` 与 `lib/application/coach-report.mjs` 的 `SYSTEM`；那一步会改动生产文件，本次未做。
+确认轮完成后，再根据结果决定是否更新表中所列的生产位置。
 
 `lib/features/learning-diagnosis/coach-prompt.mjs` 的 `COACH_PROMPT` 是另一条 JSON-schema 诊断链路，两套 A/B harness 都不走它，故未纳入本次优化；`AskCompactPrompt` 等其他模板同样未改。

@@ -11,6 +11,7 @@ node_modules/
 *.db-shm
 igt_data.db.backup-*
 *.csv
+!/tests/fixtures/**/*.csv
 *.log
 handbook_*.md
 assessment_*.md
@@ -40,7 +41,8 @@ assets/logo.jpg
 graphify-out/
 apps/web/dist/
 apps/android/build/
-output/
+/output/
+/promotions/**/output/
 tools/cosyvoice/server.py.container-bak
 
 # Deployment backups contain private learning data
