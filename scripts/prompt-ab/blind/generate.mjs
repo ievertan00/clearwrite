@@ -21,7 +21,7 @@ const selected = values.pilot ? pool.filter((c,i)=>pool.findIndex(other=>other.t
 const variants = values.candidate ? JSON.parse(fs.readFileSync(path.join(dir,"candidates.json"),"utf8"))[values.candidate] : JSON.parse(fs.readFileSync(path.join(dir,"variants.json"),"utf8"));
 if (!variants?.grammar || !variants.ask || !variants.coach) throw Error("Unknown candidate");
 const config = configLoader.load();
-const grammarPrompt = config.Prompts?.SystemPrompt || fs.readFileSync(path.resolve(projectRoot,config.SystemPromptPath || "system_prompt.txt"),"utf8");
+const grammarPrompt = config.Prompts?.GrammarSystemPrompt || fs.readFileSync(path.resolve(projectRoot,config.SystemPromptPath || "system_prompt.txt"),"utf8");
 const envFile = path.join(dir,".env");
 const env = fs.existsSync(envFile) ? dotenv.parse(fs.readFileSync(envFile)) : {};
 const live = Boolean(values.live || values.ollama);

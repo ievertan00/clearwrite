@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { parseDiagnosis, GRAMMAR_RESPONSE_SCHEMA } from "../lib/domain/parse-diagnosis.mjs";
 import { analyzeGrammar } from "../lib/application/grammar.mjs";
+import * as grammarErrorTypes from "../lib/domain/error-types.mjs";
 import { hasInconsistentGrammarCorrection } from "../lib/domain/grammar-consistency.mjs";
 import { formatReviewEntry, parseReviewLog } from "../lib/db/review-log.mjs";
 import { dataToMarkdown } from "../lib/cli/commands/render.mjs";
@@ -70,21 +71,39 @@ test("Grammar consistency distinguishes objective errors from optional refinemen
 
 for (const [language, expected] of [["zh-CN", "Simplified Chinese"], ["en", "English"]]) {
   test(`Grammar respects requested feedback language: ${language}`, async () => {
+    const config = JSON.parse(fs.readFileSync(new URL("../igt_config.json", import.meta.url), "utf8"));
     const { response } = await analyzeGrammar({
-      text: "I is happy.", language, systemPrompt: "Use simple English.",
+      text: "I am happy.", language, systemPrompt: config.Prompts.GrammarSystemPrompt,
       getLLMManager: async () => ({
         generateWithFallback: async (_input, prompt, options) => {
           assert.ok(prompt.includes(`and remember in ${expected}.`));
-          if (language === "zh-CN") assert.doesNotMatch(prompt, /simple English/i);
+          if (language === "zh-CN") {
+            assert.doesNotMatch(prompt, /simple English|The original sentence is grammatically correct and clear/i);
+            assert.match(prompt, /Examples: 原句语法正确，表达清晰。 原句存在几处错误，但意思明确。 原句整体可以理解，部分措辞可以更自然。/);
+          }
           assert.match(prompt, /Keep correction, refine, quoted English examples, error_type and severity in English/);
+          assert.match(prompt, /Use a leaf label from the Style category, set severity to Minor, and start it with Optional: in English or 可选： in Simplified Chinese/);
+          assert.match(prompt, /When correction is empty, diagnoses contains only the optional refinement explanation/);
           assert.equal(options.jsonSchema, GRAMMAR_RESPONSE_SCHEMA);
-          return JSON.stringify({ correction: "I am happy.", refine: "I'm happy.", evaluate: language === "zh-CN" ? "原句存在语法错误。" : "Feedback", diagnoses: [], remember: "" });
+          return JSON.stringify({
+            correction: "",
+            refine: "I feel happy.",
+            evaluate: language === "zh-CN" ? "原句语法正确。" : "The original is grammatically correct.",
+            diagnoses: [{
+              error_type: "Phrasing",
+              severity: "Minor",
+              explanation: language === "zh-CN" ? "可选：用 feel 强调主观感受。" : "Optional: Use feel to emphasize the personal feeling.",
+            }],
+            remember: "",
+          });
         },
         getCurrentProviderName: () => "fixture",
       }),
-      parseDiagnosis: raw => parseDiagnosis(raw, errorTypes),
+      parseDiagnosis: raw => parseDiagnosis(raw, grammarErrorTypes),
     });
     assert.equal(response.language, language);
+    assert.equal(response.result.correction, "");
+    assert.deepEqual(response.result.diagnoses.map(item => item.error_type), ["Style / Phrasing"]);
   });
 }
 
@@ -180,10 +199,19 @@ test("Grammar carries Evaluate and Why through analysis, CLI, and saved reviews"
   const config = JSON.parse(fs.readFileSync(new URL("../igt_config.json", import.meta.url), "utf8"));
   const { response: analysis } = await analyzeGrammar({
     text: "I is happy.",
-    systemPrompt: config.Prompts.SystemPrompt,
+    systemPrompt: config.Prompts.GrammarSystemPrompt,
     getLLMManager: async () => ({
       generateWithFallback: async (_text, prompt, options) => {
-        assert.match(prompt, /Every correction AND every refinement/);
+        assert.match(prompt, /return the complete corrected passage, including unchanged text, headings, and all list items/);
+        assert.match(prompt, /return a complete standalone rewrite of the passage/);
+        assert.match(prompt, /the way a native English speaker would naturally say or write it in the same situation/);
+        assert.match(prompt, /Let the context determine the phrasing, flow, and amount of rewriting/);
+        assert.match(prompt, /Keep negation in its original clause when it is grammatical there/);
+        assert.match(prompt, /Give each distinct rule its own diagnosis even when two fixes overlap in one phrase/);
+        assert.match(prompt, /End with one optional diagnosis that compares the correction/);
+        assert.match(prompt, /short self-check naming the trigger and what to keep, remove, or replace/);
+        assert.match(prompt, /use one exact leaf label from the taxonomy below/);
+        assert.doesNotMatch(prompt, /Change as little as needed|If there are no changes, return an empty diagnoses array/);
         assert.match(prompt, /simple English/);
         assert.match(prompt, /Do not include evidence or suggestion fields/);
         assert.equal(options.jsonSchema, GRAMMAR_RESPONSE_SCHEMA);

@@ -15,7 +15,7 @@ import { runAB, reportOnly } from "../scripts/prompt-ab/run.mjs";
 
 const fakeConfig = {
   LLMProvider: "custom",
-  Prompts: { SystemPrompt: "BASE SYSTEM", AskPrompt: "ASK TEMPLATE {{history}}" },
+  Prompts: { GrammarSystemPrompt: "BASE SYSTEM", AskPrompt: "ASK TEMPLATE {{history}}" },
 };
 
 test("sign test p-values match exact binomial tails", () => {

@@ -19,7 +19,7 @@ const OPTIONAL_PARTS = { grammar: ["inputScope"], ask: [], coach: [] };
 const sha = text => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
 function readGrammarBaselineSystem(config) {
-  const inline = config.Prompts?.SystemPrompt;
+  const inline = config.Prompts?.GrammarSystemPrompt;
   if (inline) return inline;
   let p = config.SystemPromptPath || "system_prompt.txt";
   if (!path.isAbsolute(p)) p = path.join(PROJECT_ROOT, p);
