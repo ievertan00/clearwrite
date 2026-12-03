@@ -43,6 +43,33 @@ npm run android:connect
 
 The command discovers the current Runtime port from its database lock, verifies health and the mobile build, then sets ADB reverse. For several devices, use `npm run android:connect -- --serial DEVICE_SERIAL` (and `adb -s DEVICE_SERIAL install ...`). After a Runtime restart or USB reconnect, rerun the command and tap **Retry**. Port `5173` on Android is fixed; no host-port rebuild is needed.
 
+### Wireless debugging over Wi-Fi
+
+Wireless debugging with a pairing code requires Android 11 or newer. Connect the phone and computer to the same Wi-Fi network and keep the Local Runtime running on the computer.
+
+1. On the phone, open **Developer options → Wireless debugging** and turn it on. If this computer is already listed under **Paired devices**, skip to step 3.
+2. Tap **Pair device with pairing code** and leave the dialog open. Replace `PHONE_IP` and `PAIRING_PORT` with the values from the dialog, then enter the six-digit code at the PowerShell prompt. Type the address as one argument, with no space after the colon.
+
+   ```powershell
+   adb pair PHONE_IP:PAIRING_PORT
+   ```
+
+3. Run `adb devices -l`. If the phone already shows `device`, continue to step 4. Otherwise, use the connection address on the **Wireless debugging** main screen. If that screen only shows an IP address, run `adb mdns services` and use the address on the phone's `_adb-tls-connect._tcp` line. The `_adb-tls-pairing._tcp` line is for `adb pair`.
+
+   ```powershell
+   adb connect PHONE_IP:CONNECTION_PORT
+   adb devices -l
+   ```
+
+4. Once the phone shows `device`, install the APK and set up ADB reverse from the repository root. If multiple devices are listed, use the `-s` and `--serial` options above with the device identifier from `adb devices -l`.
+
+   ```powershell
+   adb install -r apps\android\build\ClearWrite-debug.apk
+   npm run android:connect
+   ```
+
+Open **ClearWrite** on the phone. If `adb install` reports `no devices/emulators found`, return to step 3 and confirm the phone is connected. If neither the main screen nor `adb mdns services` shows a connection port, confirm both devices are on the same Wi-Fi, toggle wireless debugging on the phone, and check again. You can use the USB steps above if the port still does not appear. After a wireless reconnect, rerun `npm run android:connect` and tap **Retry** if needed. [Android wireless debugging guide](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi)
+
 ### UI development without rebuilding
 
 Terminal 1 starts the Local Runtime (API on `IGT_DEV_API_PORT`, default `18964`) and the desktop Vite server:

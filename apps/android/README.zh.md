@@ -45,6 +45,33 @@ npm run android:connect
 
 同时连接多台设备时，安装使用 `adb -s 设备序列号 install -r apps\android\build\ClearWrite-debug.apk`，连接使用 `npm run android:connect -- --serial 设备序列号`。从应用列表打开 **ClearWrite**。设备重连后重新执行 `npm run android:connect`（多设备附带序列号），再点 **重试**。安卓侧端口固定为 `5173`。
 
+### Wi-Fi 无线调试
+
+使用配对码进行无线调试需要 Android 11 或更高版本。手机和电脑连接同一个 Wi-Fi，电脑上的 Local Runtime 保持运行。
+
+1. 在手机上打开**开发者选项 → 无线调试**并开启开关。如果电脑已经出现在**已配对设备**列表里，直接跳到第 3 步。
+2. 点**使用配对码配对设备**，保持弹窗打开。把 `PHONE_IP` 和 `PAIRING_PORT` 换成弹窗里的 IP 和配对端口，执行命令后在 PowerShell 提示符里输入六位配对码。冒号后不要加空格。
+
+   ```powershell
+   adb pair PHONE_IP:PAIRING_PORT
+   ```
+
+3. 执行 `adb devices -l`。如果手机已显示 `device`，直接进入第 4 步。否则，使用**无线调试主页面**上的连接地址。如果主页面只显示 IP，执行 `adb mdns services`，使用对应手机的 `_adb-tls-connect._tcp` 那一行的地址。`_adb-tls-pairing._tcp` 对应的是 `adb pair` 用的地址。
+
+   ```powershell
+   adb connect PHONE_IP:CONNECTION_PORT
+   adb devices -l
+   ```
+
+4. 手机显示 `device` 后，在仓库根目录安装 APK 并设置 ADB 反向转发。如果同时连接多台设备，按上文用 `-s` 和 `--serial` 指定 `adb devices -l` 显示的设备标识。
+
+   ```powershell
+   adb install -r apps\android\build\ClearWrite-debug.apk
+   npm run android:connect
+   ```
+
+在手机上打开 **ClearWrite**。如果安装时出现 `no devices/emulators found`，回到第 3 步确认手机已连接。如果主页面和 `adb mdns services` 都没有显示连接端口，确认手机与电脑在同一个 Wi-Fi 上，再关闭并重新开启手机的无线调试后检查。仍找不到端口时，可使用上文的 USB 方式。无线重连后，重新执行 `npm run android:connect`，必要时在 App 内点**重试**。[Android 无线调试指南](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi)
+
 ### 界面开发（免重复构建）
 
 终端 1 启动 Local Runtime（API 端口为 `IGT_DEV_API_PORT`，默认 `18964`）和桌面端 Vite：
