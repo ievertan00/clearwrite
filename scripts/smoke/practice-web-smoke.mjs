@@ -34,6 +34,7 @@ try {
   let selection;
   let selectedQuestions;
   let evaluationInput;
+  const distinctRevision = "Could you confirm the arrangements?";
   let failEvaluation = false;
   let failModelSettings = false;
   await page.setRequestInterception(true);
@@ -65,7 +66,8 @@ try {
       const { question, hints_used } = JSON.parse(request.postData());
       evaluationInput = { question, hints_used };
       const stored = db.prepare("SELECT reference_answer FROM practice_questions WHERE id = ?").get(question.id);
-      return respond({ data: { score: 88, verdict: "good", feedback_zh: "意思准确，请注意语气。", corrected_answer: stored.reference_answer, reference_answer: stored.reference_answer, strengths_zh: ["意思清楚"], improvements_zh: ["注意正式语气"] } });
+      const revision = question.id === selectedQuestions[0].id ? stored.reference_answer : distinctRevision;
+      return respond({ data: { score: 88, verdict: "good", feedback_zh: "意思准确，请注意语气。", corrected_answer: revision, reference_answer: stored.reference_answer, strengths_zh: ["意思清楚"], improvements_zh: ["注意正式语气"] } });
     }
     return request.continue();
   });
@@ -129,14 +131,17 @@ try {
     assert.equal(await page.$('#practice-hint-list li'), null);
     assert.equal(await page.$eval('.practice-question button.primary', node => node.disabled), true);
     for (let index = 0; index < selectedQuestions.length; index++) {
+      const reference = db.prepare('SELECT reference_answer FROM practice_questions WHERE id = ?').get(selectedQuestions[index].id).reference_answer;
+      const hints = selectedQuestions[index].hints;
+      const hintCount = index === 0 ? [hints.simple, hints.intermediate, hints.complete].filter(Boolean).length : 0;
       assert.equal(await page.$$eval('#practice-hint-list li', nodes => nodes.length), 0);
       if (index === 0) {
-        for (let hint = 0; hint < 3; hint++) {
-          await page.click('.practice-hints button');
-          assert.equal(await page.$$eval('#practice-hint-list li', nodes => nodes.length), hint + 1);
+        for (let hint = 0; hint < hintCount; hint++) {
+          await page.focus('.practice-hints button');
+          await page.keyboard.press('Space');
+          await page.waitForFunction(count => document.querySelectorAll('#practice-hint-list li').length === count, {}, hint + 1);
         }
-        assert.equal(await page.$eval('.practice-hints button', node => node.disabled), true);
-        const reference = db.prepare('SELECT reference_answer FROM practice_questions WHERE id = ?').get(selectedQuestions[0].id).reference_answer;
+        if (hintCount) assert.equal(await page.$eval('.practice-hints button', node => node.disabled), true);
         assert.ok(!(await page.$eval('.practice-question', node => node.textContent)).includes(reference));
         await page.screenshot({ path: path.join(captures, `${name}-hints.png`), fullPage: true });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -150,7 +155,13 @@ try {
       }
       await page.click('.practice-question button.primary');
       await page.waitForFunction(() => document.body.textContent.includes('意思准确'));
-      assert.equal(evaluationInput.hints_used, index === 0 ? 3 : 0);
+      const answers = await page.$$eval('.evaluation-correction, .evaluation-reference', rows => rows.map(row => [
+        row.querySelector('h4').textContent, row.querySelector('p').textContent,
+      ]));
+      assert.deepEqual(answers, index === 0
+        ? [["Suggested revision / Reference translation", reference]]
+        : [["Suggested revision", distinctRevision], ["Reference translation", reference]]);
+      assert.equal(evaluationInput.hints_used, hintCount);
       await page.waitForFunction(() => !document.querySelector('.practice-question button.primary').disabled);
       if (index === 0) {
         await page.evaluate(() => document.activeElement?.blur());

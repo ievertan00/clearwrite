@@ -521,7 +521,6 @@ export function Practice() {
             <PracticeEvaluation
               evaluation={evaluation}
               answer={answer}
-              question={{ ...question, reference_answer: evaluation.reference_answer }}
               nextLabel={index + 1 < questions.length ? "Next question" : "Finish session"}
               onNext={() => {
                 evaluationRequestId.current += 1;
@@ -550,13 +549,11 @@ const practiceVerdicts: Record<string, string> = {
 function PracticeEvaluation({
   evaluation,
   answer,
-  question,
   nextLabel,
   onNext,
 }: {
   evaluation: any;
   answer: string;
-  question: any;
   nextLabel: string;
   onNext: () => void;
 }) {
@@ -570,6 +567,8 @@ function PracticeEvaluation({
     ? Math.max(0, Math.min(100, Number(evaluation.score)))
     : undefined;
   const verdict = practiceVerdicts[evaluation.verdict] || "Your feedback";
+  const referenceAnswer = evaluation.reference_answer;
+  const revisionMatchesReference = Boolean(referenceAnswer) && evaluation.corrected_answer === referenceAnswer;
   return (
     <section className="evaluation" aria-live="polite" aria-label="Practice feedback">
       <div className="evaluation-summary">
@@ -599,15 +598,15 @@ function PracticeEvaluation({
         <section className="evaluation-phase evaluation-correction">
           <span className="phase-index">02</span>
           <div>
-            <h4>Suggested revision</h4>
+            <h4>{revisionMatchesReference ? "Suggested revision / Reference translation" : "Suggested revision"}</h4>
             <p>{evaluation.corrected_answer || "No revision provided."}</p>
           </div>
         </section>
-        {question.reference_answer && question.reference_answer !== evaluation.corrected_answer && (
+        {referenceAnswer && !revisionMatchesReference && (
           <section className="evaluation-phase evaluation-reference">
             <div>
               <h4>Reference translation</h4>
-              <p>{question.reference_answer}</p>
+              <p>{referenceAnswer}</p>
             </div>
           </section>
         )}
