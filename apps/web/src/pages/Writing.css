@@ -26,6 +26,8 @@
 .writing-shell .detail-icon { background:var(--wash); color:var(--muted); }
 .writing-shell .detail-correction .detail-icon { color:var(--success-text); background:var(--success-bg); }
 .writing-shell .detail-correction .detail-copy, .writing-shell .detail-natural .detail-copy { font-size:1.375rem; font-weight:400; }
+.writing-shell .detail-why .detail-copy { font-size:var(--text-example); line-height:1.7; }
+.writing-shell .detail-why h2 { margin-bottom:1rem; }
 .writing-shell .detail-natural { background:linear-gradient(110deg,var(--paper),var(--accent-soft)); border-color:var(--accent); }
 .writing-shell .detail-natural .detail-icon { color:var(--ink); background:var(--accent); }
 .writing-shell .detail-natural h2 { color:var(--ink); }
@@ -48,5 +50,6 @@
  .writing-shell .detail-icon { width:1.75rem; height:1.75rem; }
  .writing-shell .detail-head { flex-wrap:wrap; gap:.5rem; }
  .writing-shell .detail-copy, .writing-shell .detail-correction .detail-copy, .writing-shell .detail-natural .detail-copy { font-size:1rem; }
+ .writing-shell .detail-why .detail-copy { font-size:var(--text-reading); }
 }
 

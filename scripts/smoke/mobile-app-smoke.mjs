@@ -119,7 +119,7 @@ const FIXTURES = {
       originalText: "She go to work by train every day.",
       correction: "She goes to work by train every day.",
       refine: "She takes the train to work every day.",
-      diagnoses: [{ error_type: "Subject–verb agreement", explanation: "Use goes with she in the present simple." }],
+      diagnoses: [{ error_type: "Subject–verb agreement", severity: "Moderate", explanation: "Use goes with she in the present simple." }],
     },
     persistence: { saved: false, requiresConfirmation: true },
   },
@@ -429,6 +429,15 @@ try {
   await page.waitForFunction(() => location.hash === "#/write", { timeout: 5000 });
   await page.waitForSelector("textarea.field-textarea", { timeout: 5000 });
   await page.waitForFunction(() => document.querySelector("textarea.field-textarea")?.value === "Shared from Android", { timeout: 5000 });
+  await page.$eval(".dock-actions .btn--primary", (button) => button.click());
+  await page.waitForSelector("ol.writing-why-list li", { timeout: 5000 });
+  assert.equal(await page.$eval("ol.writing-why-list", (list) => getComputedStyle(list).listStyleType), "decimal");
+  assert.deepEqual(await page.$eval("ol.writing-why-list li p", (note) => ({
+    text: note.textContent,
+    fontSize: getComputedStyle(note).fontSize,
+    whiteSpace: getComputedStyle(note).whiteSpace,
+    fits: note.scrollWidth <= note.clientWidth,
+  })), { text: "Use goes with she in the present simple.", fontSize: "16px", whiteSpace: "pre-line", fits: true });
 
   await page.evaluate(() => { location.hash = "#/me/practice-log"; });
   await page.waitForSelector(".practice-log-record", { timeout: 5000 });

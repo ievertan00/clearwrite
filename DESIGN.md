@@ -5,7 +5,7 @@ description: ClearWrite 当前有效的界面设计与实现规范
 
 # ClearWrite Design System
 
-更新日期：2026-11-26
+更新日期：2026-12-03
 
 本文定义当前有效的设计规范，不记录逐次迭代历史。全局实现以 [visual-system.css](apps/web/src/visual-system.css) 为基础；页面例外在各自的 CSS 中声明。修改视觉规范时，同步修改对应实现与回归检查。
 
@@ -163,6 +163,7 @@ Overview 专用色位于 `pages/LearningDashboard.css` 的 `--overview-*` 变量
 - **Ask / Saved notes**：问题、回答、收藏笔记以阅读体验为先。笔记详情使用独立可关闭弹窗；标题、标签与摘要保持层级清晰，正文允许长文本换行。
 - **Learning reports**：报告正文采用 17px 阅读字号及 1.75 行高；历史列表、模型与生成控件保持紧凑。生成、失败、空态明确反馈。
 - **Writing**：保留现有较大的写作输入及润色答案（核心文字通常 19–22px），无需为了统一字号而缩小。
+- **Writing · Why 列表**：按顺序编号，展示修改对照及其理由，润色条目带有可选提示。错误分类与严重度保存在 Markdown 复习记录中。模型在 `explanation` 中输出的内联 `Original` / `Correction` / `Explanation` 字段名只在展示层解析，不改写已保存的反馈；未识别的文本原样显示。Web 说明使用 18px（窄屏 17px）、1.7 行高，正文和条目分隔线使用同一列宽。独立移动端使用 16px、1.65 行高。两端保留正文中的换行，续行与正文左边缘对齐，长字符串可以折行。Web 窄屏的修改对照纵向排列。
 
 ### 3.5 Settings 与文件设置
 

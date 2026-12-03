@@ -6,6 +6,7 @@ import { ModelSwitcher } from "../components/model-settings";
 import { CorrectionText } from "../components/CorrectionText";
 import { DetailSection } from "../components/DetailSection";
 import { CopyButton } from "../components/CopyButton";
+import { parseDiagnosisExplanation, splitQuotedText } from "../lib/diagnosis-display";
 import { webApi } from "../api/client";
 import { GrammarFollowUp } from "./GrammarFollowUp";
 import { androidApp } from "./AndroidWorkspace";
@@ -75,14 +76,10 @@ export function Grammar() {
   const feedbackText = (en: string, zh: string) => checkedLanguage === "zh-CN" ? zh : en;
   const correction = hasUsableGrammarCorrection(data, checkedText) ? data.correction : "";
   const noCorrection = feedbackText("No correction needed.", "无需修正。");
-  const diagnoses = (data?.diagnoses || []).map((item: any) =>
-    typeof item === "string"
-      ? { label: "Issue (Minor)", explanation: item }
-      : {
-          label: `${(item.error_type || "Issue").split(" / ").pop()} (${item.severity || "Minor"})`,
-          explanation: item.explanation || item.message || feedbackText("No explanation provided.", "暂无释义。"),
-        },
-  );
+  const diagnoses: string[] = (Array.isArray(data?.diagnoses) ? data.diagnoses : []).map((item: any) => {
+    const explanation = typeof item === "string" ? item : item?.explanation || item?.message;
+    return String(explanation || "").trim() || feedbackText("No explanation provided.", "暂无释义。");
+  });
   const evaluation = (() => {
     const supplied = typeof data?.evaluate === "string" ? data.evaluate.trim() : "";
     if (
@@ -207,14 +204,40 @@ export function Grammar() {
             </DetailSection>
           <DetailSection variant="why" icon="info" title="Why">
             {diagnoses.length ? (
-              <ul className="grammar-why-list">
-                {diagnoses.map((item: { label: string; explanation: string }, index: number) => (
-                  <li key={index}>
-                    <strong>{item.label}</strong>
-                    <p>{item.explanation}</p>
-                  </li>
-                ))}
-              </ul>
+              <ol className="grammar-why-list">
+                {diagnoses.map((explanation, index) => {
+                  const display = parseDiagnosisExplanation(explanation);
+                  return (
+                    <li key={index} className="grammar-why-item">
+                      {display.optional && (
+                        <div className="grammar-why-head">
+                          <span className="grammar-why-optional">{feedbackText("Optional", "可选润色")}</span>
+                        </div>
+                      )}
+                      {display.before && display.after && (
+                        <div className="grammar-why-change">
+                          <span className="grammar-why-phrase grammar-why-before">
+                            <span className="grammar-why-label">{feedbackText("Original", "原句")}</span>
+                            <del>{display.before}</del>
+                          </span>
+                          <span className="grammar-why-arrow" aria-hidden="true">→</span>
+                          <span className="grammar-why-phrase grammar-why-after">
+                            <span className="grammar-why-label">{display.optional ? feedbackText("More natural", "更自然") : feedbackText("Corrected", "改为")}</span>
+                            <span>{display.after}</span>
+                          </span>
+                        </div>
+                      )}
+                      <p className="grammar-why-note">
+                        {splitQuotedText(display.note).map((part, partIndex) =>
+                          part.quote
+                            ? <span className="grammar-why-quote" key={partIndex}>{part.value}</span>
+                            : <span key={partIndex}>{part.value}</span>,
+                        )}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ol>
             ) : (
               <p>{feedbackText("No explanation provided.", "暂无释义。")}</p>
             )}
@@ -244,7 +267,7 @@ export function Grammar() {
             `Evaluation: ${evaluation}`,
             `Correction: ${correction || noCorrection}`,
             data.refine ? `More natural: ${data.refine}` : "",
-            `Why: ${diagnoses.map((item: { label: string; explanation: string }) => `${item.label}: ${item.explanation}`).join("\n") || "No explanation provided."}`,
+            `Why: ${diagnoses.join("\n") || "No explanation provided."}`,
             `Remember: ${data.remember || "No reminder provided."}`,
           ].filter(Boolean).join("\n\n")} />
         </div>

@@ -280,9 +280,27 @@ p { overflow-wrap: anywhere; }
 .detail-section { display: grid; grid-template-columns: 34px 1fr; gap: 16px; padding: 24px 8px; border-top: 1px solid var(--line); }
 .detail-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--wash); }
 .detail-section h2 { font-size: var(--text-secondary); color: var(--muted); margin: 4px 0 10px; }
-.grammar-why-list { margin: 0; padding-left: 1.25rem; }
-.grammar-why-list li + li { margin-top: 1rem; }
-.grammar-why-list strong { font-size: 1rem; }
+/* Why keeps the changed wording and its explanation on separate reading lines. */
+.grammar-why-list { list-style: decimal outside; margin: 0; padding-inline-start: 3ch; }
+.grammar-why-item:not(:last-child) { padding-block-end: 1rem; margin-block-end: 1rem; border-block-end: 1px solid var(--line); }
+.grammar-why-item::marker { color: var(--ink-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.grammar-why-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .625rem; }
+.grammar-why-optional { padding: .2rem .55rem; border: 1px solid var(--accent-border); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-text); font-size: var(--text-meta); font-weight: 600; }
+.grammar-why-change { display: flex; flex-wrap: wrap; align-items: baseline; gap: .375rem .75rem; margin-bottom: .5rem; }
+.grammar-why-phrase { min-inline-size: 0; max-inline-size: 100%; line-height: 1.6; overflow-wrap: anywhere; text-autospace: normal; }
+.grammar-why-label { margin-right: .4rem; color: var(--muted); font-size: var(--text-meta); font-weight: 500; white-space: nowrap; }
+.grammar-why-before { color: var(--ink-soft); }
+.grammar-why-before del { text-decoration-color: var(--control); text-decoration-thickness: 1px; }
+.grammar-why-after { color: var(--ink); font-weight: 600; }
+.grammar-why-after > span:last-child { padding: .05rem .35rem; border-radius: 5px; background: var(--accent-soft); box-decoration-break: clone; }
+.grammar-why-arrow { color: var(--control); font-size: var(--text-ui); line-height: 1; }
+.grammar-why-quote { color: var(--ink-soft); background: var(--wash); border-radius: 4px; padding: 0 .15rem; }
+.grammar-why-list .grammar-why-note { margin: 0; color: var(--ink); white-space: pre-line; text-wrap: pretty; text-autospace: normal; overflow-wrap: break-word; }
+@media (max-width: 600px) {
+  .grammar-why-change { flex-direction: column; align-items: flex-start; gap: .25rem; }
+  /* The "改为 / Corrected" label already carries the direction on narrow screens. */
+  .grammar-why-arrow { display: none; }
+}
 .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
 .detail-head h2 { margin: 0; }
 .detail-copy p { margin-bottom: 10px; }

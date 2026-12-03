@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { api } from "../api";
 import { errorMessage, go, native, store, useApp, useDraft } from "../core";
-import { Badge, Button, Card, Chip, ErrorNote, Icon, IconButton, Segmented, TextArea } from "../ui";
+import { Button, Card, Chip, ErrorNote, Icon, IconButton, Segmented, TextArea } from "../ui";
 
 type Mode = "refine" | "express";
 type Direction = "zh2en" | "en2zh";
@@ -137,14 +137,12 @@ export function WritingScreen() {
       </Card>}
 
       {Array.isArray(data.diagnoses) && data.diagnoses.length > 0 && <div>
-        <p className="eyebrow" style={{ margin: "6px 2px 8px" }}>{t("发现的问题", "ISSUES FOUND")}</p>
-        {data.diagnoses.map((item: any, index: number) => <div key={index} className="diagnosis" style={{ marginBottom: 8 }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <strong>{item.error_type || t("语法问题", "Issue")}</strong>
-            {item.severity && <Badge tone={item.severity === "Major" ? "danger" : "warning"}>{item.severity}</Badge>}
-          </div>
-          <p>{item.explanation || item.message}</p>
-        </div>)}
+        <p className="eyebrow" style={{ margin: "6px 2px 8px" }}>{t("修改说明", "WHY")}</p>
+        <ol className="writing-why-list">
+          {data.diagnoses.map((item: any, index: number) => <li key={index} className="diagnosis">
+            <p>{(typeof item === "string" ? item : item?.explanation || item?.message) || t("暂无说明。", "No explanation provided.")}</p>
+          </li>)}
+        </ol>
       </div>}
 
       {data.remember && <Card><div style={{ display: "flex", gap: 10 }}>

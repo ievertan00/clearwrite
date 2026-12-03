@@ -3,6 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import puppeteer from "puppeteer";
 import { preview } from "vite";
+import { formatReviewEntry } from "../../lib/db/review-log.mjs";
+
+const multilineExplanation = "动词 discuss 是及物动词，不需要加介词 about。\n较长的英文片段也应自动折行：internationalization-and-localization-checklist-for-client-reporting。";
+const contractionExplanation = "'I think we can't finish' is grammatically correct but slightly less direct than 'I don't think we'll be able to finish'.";
 
 const server = await preview({ configFile: "apps/web/vite.config.ts", preview: { host: "127.0.0.1", port: 0 } });
 let browser;
@@ -26,13 +30,18 @@ try {
         refine: "I suggested he join the call.",
         diagnoses: [
           { error_type: "Grammar / Sentence Structure", severity: "Moderate", explanation: "Replace 'suggested him to join' with 'suggested that he join': suggest takes a that-clause here." },
-          { error_type: "Vocabulary / Word Choice", severity: "Minor", explanation: "Optionally omit 'that' from 'suggested that he join' for a more conversational sentence." },
+          { error_type: "Phrasing", severity: "Minor", explanation: `Optional: ${contractionExplanation}` },
+          { error_type: "Grammar / Preposition Usage", severity: "Minor", explanation: `Original: 'discussed about' -> Correction: 'discussed'. Explanation: ${multilineExplanation}` },
         ],
         remember: "Use suggest with a that-clause.",
       }, persistence: { saved: false, requiresConfirmation: true } }) });
     } else if (route === "/grammar/save") {
       saves++;
-      assert.equal(JSON.parse(request.postData()).data.evaluate, "Your meaning is clear. The verb pattern needs a small correction.");
+      const { text, data } = JSON.parse(request.postData());
+      assert.equal(data.evaluate, "Your meaning is clear. The verb pattern needs a small correction.");
+      const markdown = formatReviewEntry({ originalText: text, data, source: "grammar" });
+      assert.match(markdown, /\*\*Grammar \/ Sentence Structure\*\* \(Moderate\)/);
+      assert.match(markdown, /\*\*Phrasing\*\* \(Minor\): Optional:/);
       await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ persistence: { saved: true } }) });
     } else if (route === "/ask") {
       const body = JSON.parse(request.postData());
@@ -60,17 +69,44 @@ try {
   await page.type("#grammar-input", "I suggested him to join the call.");
   await page.click(".grammar-composer button[type=submit]");
   await page.waitForSelector(".grammar-why-list li");
+  assert.equal(await page.$eval("ol.grammar-why-list", (node) => getComputedStyle(node).listStyleType), "decimal");
   assert.deepEqual(await page.$$eval(".detail-section h2", (nodes) => nodes.map((node) => node.textContent)), ["Evaluate", "Correction", "More natural", "Why", "Remember"]);
-  assert.deepEqual(await page.$$eval(".grammar-why-list strong", (nodes) => nodes.map((node) => node.textContent)), ["Sentence Structure (Moderate)", "Word Choice (Minor)"]);
+  assert.doesNotMatch(await page.$eval(".grammar-why-list", (node) => node.textContent), /Sentence Structure|Preposition Usage|Phrasing|Moderate|Minor/);
+  assert.equal(await page.$eval(".grammar-why-optional", (node) => node.textContent), "Optional");
+  // Plain prose stays verbatim; only the model's inline template is split into a change + note.
+  assert.deepEqual(await page.$$eval(".grammar-why-note", (nodes) => nodes.map((node) => node.textContent)), [
+    "Replace 'suggested him to join' with 'suggested that he join': suggest takes a that-clause here.",
+    contractionExplanation,
+    multilineExplanation,
+  ]);
+  assert.deepEqual(await page.$$eval(".grammar-why-item:nth-child(2) .grammar-why-quote", (nodes) => nodes.map((node) => node.textContent)), [
+    "'I think we can't finish'",
+    "'I don't think we'll be able to finish'",
+  ]);
+  assert.equal(await page.$$eval(".grammar-why-change", (nodes) => nodes.length), 1);
+  assert.match(await page.$eval(".grammar-why-before", (node) => node.textContent), /discussed about/);
+  assert.match(await page.$eval(".grammar-why-after", (node) => node.textContent), /discussed/);
   assert.equal(saves, 0);
   assert.equal(await page.$(".detail-original"), null);
   // Exercise the real result page rather than making its container artificially tall.
-  for (const width of [1280, 390]) {
+  for (const width of [1728, 1280, 390, 320]) {
     await page.setViewport({ width, height: 844 });
-    await page.click(".grammar-intro h1");
-    await page.keyboard.press("PageDown");
+    const typography = await page.$eval(".grammar-why-item:last-child .grammar-why-note", (note) => {
+      const style = getComputedStyle(note);
+      const itemEdge = note.closest(".grammar-why-item").getBoundingClientRect().right;
+      return {
+        fontSize: style.fontSize,
+        whiteSpace: style.whiteSpace,
+        wraps: note.clientHeight >= parseFloat(style.lineHeight) * 1.9,
+        fits: note.scrollWidth <= note.clientWidth,
+        fillsColumn: Math.abs(note.getBoundingClientRect().right - itemEdge) < 1,
+      };
+    });
+    assert.deepEqual(typography, { fontSize: width > 600 ? "18px" : "17px", whiteSpace: "pre-line", wraps: true, fits: true, fillsColumn: true });
+    await page.evaluate(() => window.scrollTo({ top: 350, behavior: "instant" }));
     await page.waitForFunction(() => window.scrollY > 100);
     assert.equal(await page.$eval(".topbar", node => Math.round(node.getBoundingClientRect().top)), 0, `Navigation remains visible after scrolling real feedback at ${width}px`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `No horizontal overflow at ${width}px`);
     await page.evaluate(() => window.scrollTo(0, 0));
   }
   await page.setViewport({ width: 1280, height: 1000 });

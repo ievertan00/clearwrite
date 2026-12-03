@@ -523,6 +523,10 @@ html[data-igt-ime="true"] .dock-actions { position: static; padding-bottom: 8px;
 .diagnosis { padding: 11px 13px; border-radius: 14px; background: var(--surface-2); border-left: 3px solid var(--accent); }
 .diagnosis strong { display: block; font-size: 13px; }
 .diagnosis p { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); }
+.writing-why-list { list-style: decimal outside; margin: 0; padding-inline-start: 3ch; font-size: 1rem; }
+.writing-why-list li + li { margin-block-start: .5rem; }
+.writing-why-list li::marker { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.writing-why-list .diagnosis p { margin: 0; font-size: inherit; line-height: 1.65; white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
 .rich-text { font-size: 15px; line-height: 1.68; color: var(--ink-2); overflow-wrap: anywhere; }
 .rich-text p { margin: 0 0 8px; }
 .rich-text h4 { margin: 14px 0 6px; font-size: 15.5px; color: var(--ink); }
