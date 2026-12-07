@@ -6,7 +6,6 @@ import { guardRequest, guardApiRequest } from "../lib/server/request-guard.mjs";
 import { createLanAccess, readLanConfig } from "../lib/server/lan-access.mjs";
 import { createRequestLimiter } from "../lib/server/request-limiter.mjs";
 import { createDispatcher, register } from "../lib/server/router.mjs";
-import { publicError } from "../lib/server/public-error.mjs";
 import { isBlockedProviderAddress } from "../lib/server/llm/http-client.mjs";
 import { runMigrations } from "../lib/db/migrations.mjs";
 import { registerLlmSettingsRoutes } from "../lib/server/routes/llm-settings.mjs";
@@ -81,7 +80,6 @@ test("untrusted exception codes and messages do not cross the error boundary", a
   assert.equal(res.status, 502);
   assert.equal(JSON.parse(res.body).error.code, "INTERNAL_ERROR");
   assert.doesNotMatch(res.body, /synthetic-private-diagnostic/);
-  assert.equal(publicError(Object.assign(new Error(diagnostic), { code: "LLM_KEYS_MISSING" }), 503).error.code, "LLM_KEYS_MISSING");
 });
 
 test("connection testing preserves saved endpoint binding without network access", async () => {

@@ -36,6 +36,22 @@ test("a malformed successful response reports invalid JSON", async (t) => {
   await assert.rejects(requestJson("/practice/generate"), { code: "INVALID_RESPONSE" });
 });
 
+test("Practice and Translation can receive the Runtime timeout after 30 seconds", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  t.mock.method(globalThis, "fetch", async (_url, { signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    setTimeout(() => resolve(Response.json({
+      error: { code: "LLM_TIMEOUT", message: "The model did not respond in time.", retryable: true },
+    }, { status: 504 })), 60_000);
+  }));
+  const failures = [
+    webApi.evaluatePractice({ kind: "sentence" }, "I finished."),
+    webApi.translate("I finished.", "en2zh"),
+  ].map((request) => assert.rejects(request, { code: "LLM_TIMEOUT", retryable: true }));
+  t.mock.timers.tick(60_000);
+  await Promise.all(failures);
+});
+
 test("a non-JSON HTTP failure retains the HTTP error", async (t) => {
   t.mock.method(globalThis, "fetch", async () => new Response("<html>", { status: 502 }));
   await assert.rejects(requestJson("/practice/generate"), { code: "HTTP_ERROR", message: "HTTP 502" });

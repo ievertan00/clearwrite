@@ -100,7 +100,7 @@ export const webApi = {
   getOverviewPracticeLog: (summary = false) => requestJson<{ count: number; markdown?: string }>(summary ? "/dashboard/practice-log?summary=1" : "/dashboard/practice-log"),
   checkGrammar: (text: string, language?: "zh-CN" | "en") => requestJson<any>("/grammar", { method: "POST", body: JSON.stringify({ text, language }), timeoutMs: 180_000 }),
   saveGrammar: (text: string, data: unknown) => requestJson<any>("/grammar/save", { method: "POST", body: JSON.stringify({ text, data }) }),
-  translate: (text: string, direction: string) => requestJson<any>("/translation", { method: "POST", body: JSON.stringify({ text, direction }) }),
+  translate: (text: string, direction: string) => requestJson<any>("/translation", { method: "POST", body: JSON.stringify({ text, direction }), timeoutMs: 90_000 }),
   // Model generation and provider retries can outlast the default request deadline.
   ask: (question: string, messages: unknown[], language?: "zh-CN" | "en") => requestJson<any>("/ask", { method: "POST", body: JSON.stringify({ question, messages, language }), timeoutMs: 180_000 }),
   saveAsk: (messages: unknown[], language?: "zh-CN" | "en") => requestJson<any>("/ask/save", { method: "POST", body: JSON.stringify({ messages, language }), timeoutMs: 180_000 }),
@@ -130,9 +130,8 @@ export const webApi = {
   evaluatePractice: (question: unknown, answer: string, hintsUsed = 0) => requestJson<any>("/practice/evaluate", {
     method: "POST",
     body: JSON.stringify({ question, answer, hints_used: hintsUsed }),
-    // Checking a choice answer now writes its own explanation, so it needs the
-    // same budget as generating a question. Sentence and word keep their budget.
-    timeoutMs: (question as { kind?: string } | undefined)?.kind === "choice" ? 120_000 : 30_000,
+    // Leave time for the Runtime to return a model timeout or a completed review.
+    timeoutMs: (question as { kind?: string } | undefined)?.kind === "choice" ? 120_000 : 90_000,
   }),
   getStatusMessage: () => requestJson<any>("/status-message"),
   getHandbook: (errorType = "", options: { days?: number; search?: string; entryId?: string; diagnosis?: "all" | "with" | "none"; limit?: number; offset?: number } = {}) => {

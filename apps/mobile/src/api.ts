@@ -205,7 +205,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ question, answer, hints_used: hintsUsed }),
       modelPage: "practice",
-      timeoutMs: 60_000,
+      timeoutMs: 90_000,
     }),
 
   /* learning */
