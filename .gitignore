@@ -54,3 +54,6 @@ backups/
 # Prompt A/B artifacts; live coach snapshots contain personal learning data
 prompt-ab-runs/
 scripts/prompt-ab/cases/coach/live-*.json
+
+# Personal teaching workspace (/teach skill)
+teach/
