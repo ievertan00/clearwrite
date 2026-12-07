@@ -95,14 +95,15 @@ try {
       const style = getComputedStyle(note);
       const itemEdge = note.closest(".grammar-why-item").getBoundingClientRect().right;
       return {
-        fontSize: style.fontSize,
+        matchesResultBody: [".detail-evaluate .detail-copy", ".detail-remember .detail-copy"]
+          .every(selector => style.fontSize === getComputedStyle(document.querySelector(selector)).fontSize),
         whiteSpace: style.whiteSpace,
         wraps: note.clientHeight >= parseFloat(style.lineHeight) * 1.9,
         fits: note.scrollWidth <= note.clientWidth,
         fillsColumn: Math.abs(note.getBoundingClientRect().right - itemEdge) < 1,
       };
     });
-    assert.deepEqual(typography, { fontSize: width > 600 ? "18px" : "17px", whiteSpace: "pre-line", wraps: true, fits: true, fillsColumn: true });
+    assert.deepEqual(typography, { matchesResultBody: true, whiteSpace: "pre-line", wraps: true, fits: true, fillsColumn: true });
     await page.evaluate(() => window.scrollTo({ top: 350, behavior: "instant" }));
     await page.waitForFunction(() => window.scrollY > 100);
     assert.equal(await page.$eval(".topbar", node => Math.round(node.getBoundingClientRect().top)), 0, `Navigation remains visible after scrolling real feedback at ${width}px`);
