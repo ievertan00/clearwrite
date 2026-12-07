@@ -635,7 +635,7 @@ p { overflow-wrap: anywhere; }
 .evaluation-summary p { margin-bottom: 0; }
 .evaluation-phase { padding: 22px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 18px; }
 .evaluation-phase:first-of-type { border-top: 0; padding-top: 0; }
-.evaluation-phase.evaluation-reference { grid-template-columns: minmax(0, 1fr); }
+.evaluation-phase.evaluation-reference:not(.evaluation-reference--numbered) { grid-template-columns: minmax(0, 1fr); }
 .evaluation-reference p { overflow-wrap: anywhere; white-space: normal; }
 .phase-index { font-size: var(--text-meta); font-weight: 500; color: var(--muted); padding-top: 3px; }
 .evaluation-notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
@@ -644,6 +644,9 @@ p { overflow-wrap: anywhere; }
 .evaluation-phase ul { padding-left: 18px; }
 .evaluation-phase li { margin-bottom: 8px; line-height: 1.6; }
 .evaluation-next { margin-top: 28px; }
+.practice-ask { margin-top: 20px; }
+.practice-ask > summary { width: fit-content; padding-block: 12px; cursor: pointer; font-weight: 600; }
+.practice-ask[open] > summary { margin-bottom: 8px; }
 /* Choice practice: the clue, your answer against the real one, then every option explained. */
 .evaluation-lead { margin: 0 0 20px; line-height: 1.7; }
 .evaluation-phase.evaluation-clue { background: var(--wash); border-radius: var(--radius); padding: 20px 24px; }

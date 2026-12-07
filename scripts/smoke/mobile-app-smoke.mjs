@@ -112,7 +112,7 @@ const FIXTURES = {
   "/ask/notes": { notes: [] },
   "/ask/notes/read": { notes: [], content: "" },
   "/ask/notes/delete": { ok: true },
-  "/ask": { answer: "Fixture answer", question: "" },
+  "/ask": { data: { answer: "Fixture answer" } },
   "/ask/save": { ok: true },
   "/grammar": {
     result: {
@@ -125,8 +125,8 @@ const FIXTURES = {
   },
   "/grammar/save": { persistence: { saved: true } },
   "/translation": { data: { translation: "She takes the train to work every day.", notes: "" } },
-  "/practice/generate": { data: { questions: [], mode: "sentence" } },
-  "/practice/evaluate": { data: { score: 0, verdict: "", corrected_answer: "", feedback_zh: "", strengths_zh: [], improvements_zh: [], reference_answer: "" }, persistence: { saved: true } },
+  "/practice/generate": { data: { questions: [{ id: "fixture-practice", prompt_zh: "她每天坐火车去上班。" }], mode: "sentence" } },
+  "/practice/evaluate": { data: { score: 82, verdict: "good", corrected_answer: "She takes the train to work every day.", feedback_zh: "注意主谓一致。", strengths_zh: [], improvements_zh: [], reference_answer: "She goes to work by train every day." }, persistence: { saved: true } },
   "/handbook": { days: 90, search: "", errorType: "", diagnosis: "all", coverage: {}, categories: [], pagination, entries: [] },
   "/handbook/reports": [],
   "/handbook/rule": { ok: true },
@@ -191,6 +191,9 @@ async function attachFixtures(page, origin) {
       if (url.pathname === "/review/check") {
         const posted = JSON.parse(request.postData() || "{}");
         body = { ...body, correct: String(posted.answer || "").trim().toLowerCase() === savedWord.word.toLowerCase() };
+      }
+      if (url.pathname === "/practice/evaluate" && JSON.parse(request.postData()).answer === "I go to work by train.") {
+        body = { ...body, data: { ...body.data, reference_answer: undefined } };
       }
       if (url.pathname === "/vocab/words") {
         const query = url.searchParams.get("q")?.toLowerCase() ?? "";
@@ -578,10 +581,43 @@ try {
   assert.match(await page.$eval(".metric-grid", (el) => el.textContent), /1again/);
   assert.match(await page.$eval(".metric-grid", (el) => el.textContent), /1good/);
 
+  await page.setViewport({ width: 320, height: 780, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  await page.goto(`${base}#/practice`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".hero-action button");
+  await page.click(".hero-action button");
+  await page.waitForSelector(".focus-card");
+  assert.equal(await page.$(".practice-ask"), null);
+  await page.locator(".screen textarea").fill("She take the train to work every day.");
+  await page.click(".screen .card .btn--primary");
+  await page.waitForSelector(".practice-ask summary");
+  await page.click(".practice-ask summary");
+  await page.type(".practice-ask textarea", "Why does takes need an s?");
+  const outgoingAsk = page.waitForRequest(request => new URL(request.url()).pathname === "/ask");
+  await page.click(".practice-ask button[type=submit]");
+  const postedAsk = JSON.parse((await outgoingAsk).postData());
+  assert.equal(postedAsk.question, "Why does takes need an s?");
+  assert.equal(postedAsk.messages.length, 1);
+  for (const value of ["她每天坐火车去上班。", "She take the train to work every day.", "She takes the train to work every day.", "She goes to work by train every day.", "注意主谓一致。"]) {
+    assert.ok(postedAsk.messages[0].answer.includes(value));
+  }
+  await page.waitForSelector(".practice-ask .bubble--ai .rich-text");
+  assert.match(await page.$eval(".practice-ask .bubble--ai", el => el.textContent), /Fixture answer/);
+  assert.ok(await page.evaluate(() => document.querySelector(".screen").scrollWidth <= innerWidth));
+  await page.locator(() => [...document.querySelectorAll(".screen button")]
+    .find(button => /^(Next question|下一题)$/.test(button.textContent.trim()))).click();
+  await page.waitForSelector(".practice-ask", { hidden: true });
+  await page.waitForSelector(".screen .field-textarea:not(:disabled)");
+  await page.locator(".screen textarea").fill("I go to work by train.");
+  await page.click(".screen .card .btn--primary");
+  await page.waitForSelector(".practice-ask summary");
+  const labels = await page.$$eval(".screen .card-kicker", nodes => nodes.map(node => node.textContent.trim()));
+  assert.ok(labels.some(label => /^(YOUR VERSION REFINED|你的句子可以改成)$/.test(label)));
+  assert.ok(!labels.some(label => /^(REFERENCE|参考译文)$/.test(label)));
+
   interactions = {
     darkMode: darkMode.theme, insetTop, imeHidden, imeVisible,
     backHandled: backResult.handled, writingActionReachable, draftRestored: true, shareIntake: true,
-    vocabularyPaging: true, wordCardOmitsHistory: true, vocabularyLookup: true, vocabularyReview: true,
+    vocabularyPaging: true, wordCardOmitsHistory: true, vocabularyLookup: true, vocabularyReview: true, practiceAsk: true,
   };
 
   // Real browser captures at a representative phone size. Purely additive:

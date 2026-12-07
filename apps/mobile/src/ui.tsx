@@ -58,10 +58,11 @@ export function Icon({ name, size = 22, className = "" }: { name: string; size?:
   </svg>;
 }
 
-export function IconButton({ name, label, onClick, disabled, tone = "plain", size = 22 }: {
+export function IconButton({ name, label, onClick, disabled, tone = "plain", size = 22, type = "button" }: {
   name: string; label: string; onClick?: () => void; disabled?: boolean; tone?: "plain" | "soft" | "primary"; size?: number;
+  type?: "button" | "submit";
 }) {
-  return <button type="button" className={`icon-button icon-button--${tone}`} onClick={onClick} disabled={disabled}
+  return <button type={type} className={`icon-button icon-button--${tone}`} onClick={onClick} disabled={disabled}
     aria-label={label} title={label}>
     <Icon name={name} size={size} />
   </button>;

@@ -139,9 +139,11 @@
 .ask-reader-label { color: var(--ink); font-weight: 500; }
 .ask-reader-label .icon { color: var(--muted); width: 1.125rem; }
 .ask-note-card { flex: 1; min-height: 0; min-width: 0; padding: 2rem clamp(1.5rem, 4vw, 3rem) 2.5rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--control) transparent; scrollbar-gutter: stable; }
-.ask-note-card header { max-width: 68ch; margin: 0 auto 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
-.ask-note-card > .md { margin-inline: auto; line-height: 1.8; }
-.ask-note-card header h2 { margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.35; overflow-wrap: anywhere; }
+.ask-note-card > header, .ask-note-card > .md { max-width: 44rem; margin-inline: auto; }
+.ask-note-card > header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.ask-note-card > .md { line-height: 1.8; overflow-wrap: anywhere; }
+.ask-note-card .md :is(p, li) { text-wrap: pretty; }
+.ask-note-card header h2 { margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.35; overflow-wrap: anywhere; text-wrap: balance; }
 .ask-note-card .ask-note-metadata { gap: .375rem .5rem; }
 .ask-note-card .ask-note-metadata .secondary { background: var(--wash); padding: .5rem .75rem; }
 .ask-note-card time { font-variant-numeric: tabular-nums; }

@@ -2,15 +2,16 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { errorMessage, native, store, useApp, useDraft, useRefresh, useResource } from "../core";
 import { Badge, Busy, Button, Chip, Empty, ErrorNote, Icon, IconButton, RichText, Segmented, Sheet, relativeTime } from "../ui";
+import { formatSavedPracticeAskNote } from "../../../../lib/contracts/practice-ask.mts";
 
 type Turn = { question: string; answer: string; title?: string; related?: string[]; tags?: string[]; category?: string };
 type Tab = "chat" | "notes";
 
-export function AskScreen() {
+export function AskScreen({ context }: { context?: { title: string; text: string } }) {
   const { t, lang, toast } = useApp();
   const [tab, setTab] = useState<Tab>("chat");
-  const [turns, setTurns] = useState<Turn[]>(() => store.read<Turn[]>("ask.conversation", []));
-  const [input, setInput, clearInput] = useDraft("ask");
+  const [turns, setTurns] = useState<Turn[]>(() => context ? [] : store.read<Turn[]>("ask.conversation", []));
+  const [input, setInput, clearInput] = useDraft(context ? null : "ask");
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -19,8 +20,12 @@ export function AskScreen() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { store.write("ask.conversation", turns); }, [turns]);
-  useEffect(() => { scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [turns, busy]);
+  useEffect(() => { if (!context) store.write("ask.conversation", turns); }, [context, turns]);
+  useEffect(() => {
+    if (!context || busy || turns.length) {
+      scrollRef.current?.scrollIntoView({ behavior: "smooth", block: context ? "nearest" : "end" });
+    }
+  }, [context, turns, busy]);
   /* Single-row composer that grows with the draft, up to the CSS max-height. */
   useEffect(() => {
     const el = inputRef.current;
@@ -33,7 +38,8 @@ export function AskScreen() {
     const value = question.trim();
     if (!value || busy) return;
     setBusy(true); setError("");
-    const messages = turns.map(({ question: q, answer: a }) => ({ question: q, answer: a }));
+    const messages = (context ? turns.slice(-11) : turns).map(({ question: q, answer: a }) => ({ question: q, answer: a }));
+    if (context) messages.unshift({ question: `${context.title} context`, answer: context.text });
     try {
       const response = await api.ask(value, messages, lang === "zh" ? "zh-CN" : "en");
       const data = response?.data || {};
@@ -53,7 +59,7 @@ export function AskScreen() {
 
   /* A follow-up from the Writing screen arrives as a prefilled draft. */
   useEffect(() => {
-    if (autoSent.current) return;
+    if (context || autoSent.current) return;
     autoSent.current = true;
     const pending = store.read<string>("draft.ask", "");
     if (pending && turns.length === 0) void send(pending);
@@ -64,10 +70,9 @@ export function AskScreen() {
     if (turns.length === 0) { toast(t("先问一个问题", "Ask something first"), "err"); return; }
     setSaving(true);
     try {
-      const response = await api.saveAsk(
-        turns.map(({ question, answer }) => ({ question, answer })),
-        lang === "zh" ? "zh-CN" : "en",
-      );
+      const messages = turns.map(({ question, answer }) => ({ question, answer }));
+      if (context) messages[0].answer = `## ${context.title}\n\n${context.text}\n\n## Answer\n\n${messages[0].answer}`;
+      const response = await api.saveAsk(messages, lang === "zh" ? "zh-CN" : "en");
       if (!response?.saved) throw new Error(t("笔记未保存", "Note was not saved"));
       toast(t("已保存为笔记", "Saved as a note"));
       native.haptic("ok");
@@ -84,12 +89,12 @@ export function AskScreen() {
 
   const lastRelated = turns.length ? turns[turns.length - 1].related || [] : [];
 
-  return <div className="ask-layout">
+  return <div className={context ? "ask-layout ask-layout--contextual" : "ask-layout"}>
     <div className="ask-toolbar">
-      <Segmented<Tab> value={tab} onChange={setTab} items={[
+      {!context && <Segmented<Tab> value={tab} onChange={setTab} items={[
         { value: "chat", label: t("对话", "Chat") },
         { value: "notes", label: t("收藏笔记", "Saved notes") },
-      ]} />
+      ]} />}
       {tab === "chat" && <>
         <IconButton name="save" label={t("存为笔记", "Save note")} tone="soft" onClick={save}
           disabled={saving || turns.length === 0} />
@@ -98,9 +103,9 @@ export function AskScreen() {
     </div>
 
     {tab === "chat" ? <>
-      <div className="ask-stream">
+      <div className="ask-stream" aria-live="polite">
 
-      {turns.length === 0 && !busy && <Empty icon="sparkles" title={t("有任何英语问题都可以问", "Ask anything about English")}
+      {!context && turns.length === 0 && !busy && <Empty icon="sparkles" title={t("有任何英语问题都可以问", "Ask anything about English")}
         hint={t("语法、词义、语气、场景用法……回答可保存成 Markdown 笔记。",
           "Grammar, word choice, tone, usage — save the answer as a Markdown note.")} />}
 
@@ -127,17 +132,17 @@ export function AskScreen() {
 
       {error && <ErrorNote message={error} onRetry={() => send(input)} retryLabel={t("重试", "Retry")} />}
 
-      <div className="ask-composer">
-        <textarea ref={inputRef} className="ask-composer-input" value={input} rows={1}
+      <form className="ask-composer" onSubmit={(event) => { event.preventDefault(); void send(input); }} aria-busy={busy}>
+        <textarea ref={inputRef} className="ask-composer-input" name="question" value={input} rows={1}
           onChange={(event) => setInput(event.target.value)}
           placeholder={t("输入你的问题…", "Type your question…")}
           aria-label={t("输入你的问题", "Type your question")} />
         <IconButton name="volume" label={t("朗读最后一个回答", "Speak last answer")} tone="soft"
           disabled={turns.length === 0}
           onClick={() => turns.length && native.speak(turns[turns.length - 1].answer.replace(/[#*`]/g, ""))} />
-        <IconButton name="send" label={t("发送", "Send")} tone="primary"
-          disabled={busy || !input.trim()} onClick={() => send(input)} />
-      </div>
+        <IconButton type="submit" name="send" label={t("发送", "Send")} tone="primary"
+          disabled={busy || !input.trim()} />
+      </form>
     </> : <div className="ask-stream"><NotesList onOpen={setOpenNote} /></div>}
 
     <Sheet open={Boolean(openNote)} onClose={() => setOpenNote(null)} title={openNote?.title || openNote?.id || ""}
@@ -154,7 +159,8 @@ export function AskScreen() {
           {openNote.category && <Badge tone="primary">{openNote.category}</Badge>}
           <span className="muted tiny">{relativeTime(openNote.modifiedAt, lang)}</span>
         </div>
-        <RichText text={String(openNote.content || "").replace(/^---[\s\S]*?---\n/, "")} />
+        <RichText text={formatSavedPracticeAskNote(String(openNote.content || "")
+          .replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "").replace(/<!-- igt-ask-save:[a-f0-9]+ -->\s*/g, ""))} />
       </>}
     </Sheet>
   </div>;

@@ -8,7 +8,7 @@ import "./GrammarFollowUp.css";
 type Turn = { question: string; answer: string; title?: string; tags?: string[]; category?: string };
 type SaveState = { status: "saving" | "saved" | "error"; message: string };
 
-export function GrammarFollowUp({ context }: { context: string }) {
+export function GrammarFollowUp({ context, contextTitle = "Grammar check" }: { context: string; contextTitle?: string }) {
   const { language, t } = useGuideCopy();
   const [answerOverride, setAnswerOverride] = useState<LearnerLanguage>();
   const answerLanguage = answerOverride ?? language;
@@ -35,8 +35,8 @@ export function GrammarFollowUp({ context }: { context: string }) {
     setBusy(true);
     setError("");
     try {
-      // Keep the grammar snapshot even when Ask truncates long histories to 12 turns.
-      const history = [{ question: "Grammar check context", answer: context }, ...turns.slice(-11)];
+      // Keep the source snapshot even when Ask truncates long histories to 12 turns.
+      const history = [{ question: `${contextTitle} context`, answer: context }, ...turns.slice(-11)];
       const response = await webApi.ask(submitted, history, answerLanguage);
       const data = response.data;
       const answer = typeof data === "string" ? data : data?.answer;
@@ -58,9 +58,9 @@ export function GrammarFollowUp({ context }: { context: string }) {
     saving.current.add(index);
     setSaves(old => ({ ...old, [index]: { status: "saving", message: "" } }));
     // Ask notes persist the answer body, so include the source and question there.
-    const previous = turns.slice(0, index).map(turn => `Question: ${turn.question}\nAnswer: ${turn.answer}`).join("\n\n");
+    const previous = turns.slice(0, index).map(turn => `**Question:** ${turn.question}\n\n**Answer**\n\n${turn.answer}`).join("\n\n");
     const turn = turns[index];
-    const note = { ...turn, answer: `## Grammar check\n\n${context}${previous ? `\n\n## Previous discussion\n\n${previous}` : ""}\n\n## Follow-up question\n\n${turn.question}\n\n## Answer\n\n${turn.answer}` };
+    const note = { ...turn, answer: `## ${contextTitle}\n\n${context}${previous ? `\n\n## Previous discussion\n\n${previous}` : ""}\n\n## Follow-up question\n\n${turn.question}\n\n## Answer\n\n${turn.answer}` };
     try {
       const response = await webApi.saveAsk([note]);
       if (!response.saved) throw new Error(t("There is no answer to save."));

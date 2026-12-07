@@ -348,11 +348,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 /* ------------------------------- hooks ---------------------------------- */
 
 /** Auto-persisted text drafts. Protects against WebView reloads and lost connections. */
-export function useDraft(key: string, initial = ""): [string, (value: string) => void, () => void] {
-  const storageKey = "draft." + key;
-  const [value, setValue] = useState(() => store.read(storageKey, initial));
-  useEffect(() => { store.write(storageKey, value); }, [storageKey, value]);
-  const clear = useCallback(() => { store.remove(storageKey); setValue(initial); }, [storageKey, initial]);
+export function useDraft(key: string | null, initial = ""): [string, (value: string) => void, () => void] {
+  const storageKey = key === null ? null : "draft." + key;
+  const [value, setValue] = useState(() => storageKey === null ? initial : store.read(storageKey, initial));
+  useEffect(() => { if (storageKey !== null) store.write(storageKey, value); }, [storageKey, value]);
+  const clear = useCallback(() => { if (storageKey !== null) store.remove(storageKey); setValue(initial); }, [storageKey, initial]);
   return [value, setValue, clear];
 }
 

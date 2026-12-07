@@ -34,6 +34,8 @@ try {
   let selection;
   let selectedQuestions;
   let evaluationInput;
+  let askInput;
+  let savedAsk;
   const distinctRevision = "Could you confirm the arrangements?";
   let failEvaluation = false;
   let failModelSettings = false;
@@ -57,6 +59,14 @@ try {
       const questions = selectPracticeQuestions(db, selection).map(publicPracticeQuestion);
       selectedQuestions = questions;
       return respond({ data: { questions } });
+    }
+    if (route === "/ask") {
+      askInput = JSON.parse(request.postData());
+      return respond({ data: { answer: "## Fixture follow-up answer\n\nUse this phrasing in a request." } });
+    }
+    if (route === "/ask/save") {
+      savedAsk = JSON.parse(request.postData());
+      return respond({ saved: true });
     }
     if (route === "/practice/evaluate") {
       if (failEvaluation) {
@@ -131,6 +141,7 @@ try {
     assert.equal(await page.$('#practice-hint-list li'), null);
     assert.equal(await page.$eval('.practice-question button.primary', node => node.disabled), true);
     for (let index = 0; index < selectedQuestions.length; index++) {
+      assert.equal(await page.$(".practice-ask"), null);
       const reference = db.prepare('SELECT reference_answer FROM practice_questions WHERE id = ?').get(selectedQuestions[index].id).reference_answer;
       const hints = selectedQuestions[index].hints;
       const hintCount = index === 0 ? [hints.simple, hints.intermediate, hints.complete].filter(Boolean).length : 0;
@@ -159,14 +170,38 @@ try {
         row.querySelector('h4').textContent, row.querySelector('p').textContent,
       ]));
       assert.deepEqual(answers, index === 0
-        ? [["Suggested revision / Reference translation", reference]]
-        : [["Suggested revision", distinctRevision], ["Reference translation", reference]]);
+        ? [["Reference answer", reference]]
+        : [["Suggested revision", distinctRevision], ["Reference answer", reference]]);
       assert.equal(evaluationInput.hints_used, hintCount);
       await page.waitForFunction(() => !document.querySelector('.practice-question button.primary').disabled);
       if (index === 0) {
         await page.evaluate(() => document.activeElement?.blur());
         await page.screenshot({ path: path.join(captures, `${name}-feedback.png`), fullPage: true });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.equal(await page.$eval(".practice-ask", node => node.open), false);
+        await page.focus(".practice-ask summary");
+        await page.keyboard.press("Enter");
+        await page.type("#grammar-follow-up-input", "Why is this phrasing more natural?");
+        await page.click(".practice-ask button[type=submit]");
+        await page.waitForSelector(".grammar-follow-up-turn");
+        assert.equal(askInput.question, "Why is this phrasing more natural?");
+        assert.equal(askInput.messages.length, 1);
+        assert.equal(askInput.messages[0].question, "Practice feedback context");
+        for (const value of [selectedQuestions[index].prompt_zh, "Please confirm the arrangements.", reference, "意思准确"]) {
+          assert.ok(askInput.messages[0].answer.includes(value));
+        }
+        assert.match(await page.$eval(".grammar-follow-up-turn", node => node.textContent), /Fixture follow-up answer/);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (name === "desktop") {
+          await page.type("#grammar-follow-up-input", "Can I use a different verb?");
+          await page.click(".practice-ask button[type=submit]");
+          await page.waitForFunction(() => document.querySelectorAll(".grammar-follow-up-turn").length === 2);
+          await page.click(".grammar-follow-up-turn:last-of-type button");
+          await page.waitForSelector(".grammar-follow-up-save [role=status]");
+          assert.match(savedAsk.messages[0].answer, /\*\*Chinese prompt:\*\*[^\n]+\n\n\*\*My translation:\*\*/);
+          assert.match(savedAsk.messages[0].answer, /\*\*What worked\*\*\n\n- 意思清楚/);
+          assert.match(savedAsk.messages[0].answer, /\*\*Answer\*\*\n\n## Fixture follow-up answer/);
+        }
       }
       // Locate the next action by its displayed label rather than unrelated shell controls.
       await page.evaluate(() => [...document.querySelectorAll('button')].find(button => /^(Next question|Finish session)$/.test(button.textContent.trim()))?.click());

@@ -27,6 +27,7 @@ registerPracticeRoutes({
       lastInput = JSON.parse(input);
       lastSystemPrompt = systemPrompt;
       return JSON.stringify({ score: 74, verdict: "needs_work", corrected_answer: lastInput.reference_answer,
+        reference_answer: "A replacement invented by the model.",
         feedback_zh: "检查时间和语气。", strengths_zh: ["意思清楚"], improvements_zh: ["检查时间标记"] });
     } };
   },
@@ -89,7 +90,8 @@ test("evaluation resolves bank content and records result and categories", async
   assert.equal(lastInput.chinese_prompt, stored.prompt_zh);
   assert.equal(lastInput.reference_answer, stored.reference_answer);
   assert.equal(lastInput.style, decodePracticeQuestion(stored).style);
-  assert.equal(result.body.data.reference_answer, lastInput.reference_answer);
+  assert.equal(result.body.data.reference_answer, stored.reference_answer);
+  assert.equal(attempts.at(-1).referenceAnswer, stored.reference_answer);
   assert.equal(attempts.at(-1).activityType, "practice-sentence");
   assert.equal(attempts.at(-1).contextLabel, "work");
   assert.equal(attempts.at(-1).feedback.question_id, question.id);

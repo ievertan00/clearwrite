@@ -5,6 +5,8 @@ import { Icon } from "../components/Icon";
 import { GuideText, useGuideCopy } from "../components/learner-language";
 import { ModelSwitcher } from "../components/model-settings";
 import { Heading, Panel, State } from "../components/Page";
+import { formatPracticeAskContext, practiceAskTitle } from "../../../../lib/contracts/practice-ask.mts";
+import { GrammarFollowUp } from "./GrammarFollowUp";
 
 const practiceContextIcons: Record<string, React.ComponentProps<typeof Icon>["name"]> = {
   all: "dashboard",
@@ -521,6 +523,7 @@ export function Practice() {
             <PracticeEvaluation
               evaluation={evaluation}
               answer={answer}
+              prompt={question.prompt_zh}
               nextLabel={index + 1 < questions.length ? "Next question" : "Finish session"}
               onNext={() => {
                 evaluationRequestId.current += 1;
@@ -549,14 +552,17 @@ const practiceVerdicts: Record<string, string> = {
 function PracticeEvaluation({
   evaluation,
   answer,
+  prompt,
   nextLabel,
   onNext,
 }: {
   evaluation: any;
   answer: string;
+  prompt: string;
   nextLabel: string;
   onNext: () => void;
 }) {
+  const { t } = useGuideCopy();
   const strengths = Array.isArray(evaluation.strengths_zh)
     ? evaluation.strengths_zh.filter(Boolean)
     : [];
@@ -570,8 +576,8 @@ function PracticeEvaluation({
   const referenceAnswer = evaluation.reference_answer;
   const revisionMatchesReference = Boolean(referenceAnswer) && evaluation.corrected_answer === referenceAnswer;
   return (
-    <section className="evaluation" aria-live="polite" aria-label="Practice feedback">
-      <div className="evaluation-summary">
+    <section className="evaluation" aria-label="Practice feedback">
+      <div className="evaluation-summary" aria-live="polite">
         {score !== undefined && (
           <div className="evaluation-score">
             <strong>{score}</strong>
@@ -595,17 +601,20 @@ function PracticeEvaluation({
             <p>{answer}</p>
           </div>
         </section>
-        <section className="evaluation-phase evaluation-correction">
-          <span className="phase-index">02</span>
-          <div>
-            <h4>{revisionMatchesReference ? "Suggested revision / Reference translation" : "Suggested revision"}</h4>
-            <p>{evaluation.corrected_answer || "No revision provided."}</p>
-          </div>
-        </section>
-        {referenceAnswer && !revisionMatchesReference && (
-          <section className="evaluation-phase evaluation-reference">
+        {!revisionMatchesReference && (
+          <section className="evaluation-phase evaluation-correction">
+            <span className="phase-index">02</span>
             <div>
-              <h4>Reference translation</h4>
+              <h4>Suggested revision</h4>
+              <p>{evaluation.corrected_answer || "No revision provided."}</p>
+            </div>
+          </section>
+        )}
+        {referenceAnswer && (
+          <section className={`evaluation-phase evaluation-reference${revisionMatchesReference ? " evaluation-reference--numbered" : ""}`}>
+            {revisionMatchesReference && <span className="phase-index">02</span>}
+            <div>
+              <h4>Reference answer</h4>
               <p>{referenceAnswer}</p>
             </div>
           </section>
@@ -638,6 +647,10 @@ function PracticeEvaluation({
           </section>
         )}
       </div>
+      <details className="practice-ask">
+        <summary>{t("Ask about this feedback")}</summary>
+        <GrammarFollowUp contextTitle={practiceAskTitle} context={formatPracticeAskContext(prompt, answer, evaluation)} />
+      </details>
       <button className="secondary evaluation-next" onClick={onNext}>
         {nextLabel}
         <Icon name="arrow" />

@@ -10,13 +10,15 @@ import { copyText } from "../lib/clipboard";
 import { GuideText, useGuideCopy, type LearnerLanguage } from "../components/learner-language";
 import "./Ask.css";
 import { ModelSwitcher } from "../components/model-settings";
+import { formatSavedPracticeAskNote } from "../../../../lib/contracts/practice-ask.mts";
 
 type Turn = { question: string; answer: string; title?: string; related?: string[]; tags?: string[]; category?: string; language?: LearnerLanguage };
 type Note = { id: string; modifiedAt: string; bytes: number; content: string; title?: string; tags?: string[]; category?: string };
 type Discussion = { turns: Turn[]; question: string; context?: Note };
 type SaveState = { status: "saving" | "saved" | "error" | "uncertain"; message: string };
 const noteTitle = (note: Note) => note.id.replace(/\.md$/i, "");
-const noteBody = (note: Note) => note.content.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "").replace(/<!-- igt-ask-save:[a-f0-9]+ -->\s*/g, "").trim();
+const noteBody = (note: Note) => formatSavedPracticeAskNote(note.content
+  .replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "").replace(/<!-- igt-ask-save:[a-f0-9]+ -->\s*/g, "").trim());
 const noteExcerpt = (note: Note) => noteBody(note)
   .replace(/<[^>]*>/g, " ").replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
   .replace(/^#{1,6}\s+.*$/gm, "").replace(/^\*{0,2}Date:.*$/gm, "")

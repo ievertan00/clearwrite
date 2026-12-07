@@ -27,7 +27,6 @@ const KNOWN_EXCEPTIONS = new Set([
   "lib/cli/commands/chat.mjs -> lib/features/ask/render.mjs",
   // Pure module metadata / validators (no I/O).
   "lib/cli/commands/dispatch.mjs -> lib/features/modules/catalog.mjs",
-  "lib/cli/commands/practice.mjs -> lib/features/practice/question-bank.mjs",
   // Legacy terminal learning modules — terminal-only workflows, pending relocation to lib/cli.
   "lib/cli/commands/dispatch.mjs -> lib/features/modules/sentence.mjs",
   "lib/cli/commands/dispatch.mjs -> lib/features/modules/text.mjs",

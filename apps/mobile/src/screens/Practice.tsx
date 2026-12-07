@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { api, type PracticeQuestion } from "../api";
 import { errorMessage, go, native, useApp, useDraft } from "../core";
-import { Badge, Button, Card, Chip, Empty, ErrorNote, Icon, Ring, SectionTitle, Sheet, TextArea } from "../ui";
+import { Badge, Button, Card, Chip, ErrorNote, Icon, Ring, SectionTitle, Sheet, TextArea } from "../ui";
+import { formatPracticeAskContext, practiceAskTitle } from "../../../../lib/contracts/practice-ask.mts";
+import { AskScreen } from "./Ask";
 
 type Evaluation = {
   score: number; verdict: string; corrected_answer: string; feedback_zh: string;
@@ -27,6 +29,10 @@ export function PracticeScreen() {
   const [grading, setGrading] = useState(false);
   const [error, setError] = useState("");
   const [answered, setAnswered] = useState(0);
+  const askContext = useMemo(() => question && evaluation ? {
+    title: practiceAskTitle,
+    text: formatPracticeAskContext(question.prompt_zh, answer, evaluation),
+  } : null, [question, answer, evaluation]);
 
   async function start() {
     setBusy(true); setError(""); setEvaluation(null); setQuestion(null);
@@ -59,6 +65,9 @@ export function PracticeScreen() {
   const hints = (question?.hints || {}) as Record<string, string>;
   const visibleHints = hintKeys.slice(0, hintsUsed).map((key) => hints[key]).filter(Boolean);
   const hasMoreHints = hintsUsed < 3 && hintKeys.some((key, index) => index >= hintsUsed && hints[key]);
+  const referenceAnswer = evaluation?.reference_answer;
+  const suggestedRevision = evaluation?.corrected_answer;
+  const showRevision = suggestedRevision && suggestedRevision !== referenceAnswer;
 
   return <div className="stack">
     <Card>
@@ -100,7 +109,7 @@ export function PracticeScreen() {
       </Card>}
 
       <Card>
-        <TextArea value={answer} onChange={setAnswer} rows={4} disabled={Boolean(evaluation)}
+        <TextArea value={answer} onChange={setAnswer} rows={4} disabled={grading || Boolean(evaluation)}
           placeholder={t("写下你的英文句子…", "Write your English sentence…")} />
         <div className="field-counter"><span>{t("提示会记入本次练习", "Hints are recorded with this attempt")}</span><span>{hintsUsed} / 3</span></div>
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
@@ -123,13 +132,17 @@ export function PracticeScreen() {
           </div>
         </Card>
 
-        <Card>
-          <p className="card-kicker">{t("参考译文", "REFERENCE")}</p>
-          <p style={{ margin: "4px 0 0", fontSize: 16, fontWeight: 650 }}>{evaluation.reference_answer || evaluation.corrected_answer}</p>
-          {evaluation.corrected_answer && evaluation.corrected_answer !== evaluation.reference_answer &&
-            <><div className="divider" /><p className="card-kicker">{t("你的句子可以改成", "YOUR VERSION REFINED")}</p>
-              <p style={{ margin: 0, fontSize: 15 }}>{evaluation.corrected_answer}</p></>}
-        </Card>
+        {(referenceAnswer || showRevision) && <Card>
+          {referenceAnswer && <>
+            <p className="card-kicker">{t("参考译文", "REFERENCE")}</p>
+            <p style={{ margin: "4px 0 0", fontSize: 16, fontWeight: 650 }}>{referenceAnswer}</p>
+          </>}
+          {showRevision && <>
+            {referenceAnswer && <div className="divider" />}
+            <p className="card-kicker">{t("你的句子可以改成", "YOUR VERSION REFINED")}</p>
+            <p style={{ margin: 0, fontSize: 15 }}>{suggestedRevision}</p>
+          </>}
+        </Card>}
 
         {(evaluation.strengths_zh?.length > 0 || evaluation.improvements_zh?.length > 0) && <Card>
           {evaluation.strengths_zh?.length > 0 && <>
@@ -140,6 +153,13 @@ export function PracticeScreen() {
             <p className="card-kicker" style={{ marginTop: 14 }}>{t("可以改进", "TO IMPROVE")}</p>
             {evaluation.improvements_zh.map((item, index) => <div key={index} className="kv"><strong>→</strong><span>{item}</span></div>)}
           </>}
+        </Card>}
+
+        {askContext && <Card>
+          <details className="practice-ask">
+            <summary>{t("继续了解这次反馈", "Ask about this feedback")}</summary>
+            <AskScreen context={askContext} />
+          </details>
         </Card>}
 
         <div style={{ display: "flex", gap: 8 }}>
