@@ -49,6 +49,69 @@ test("Grammar rejects persistent contradictory feedback", async () => {
   await assert.rejects(checkFeedback([inconsistentFeedback]), /identified errors but did not provide a correction/);
 });
 
+test("Grammar gives a local model the original and its findings on a focused correction retry", async () => {
+  const text = "She go to work.";
+  const correction = "She goes to work.";
+  const requests = [];
+  const { response } = await analyzeGrammar({
+    text, language: "en", systemPrompt: "Return JSON and follow the complete grammar instructions.",
+    getLLMManager: async () => ({
+      getCurrentProviderName: () => "ollama",
+      generateWithFallback: async (input, prompt, options) => {
+        requests.push({ input, prompt, options });
+        return JSON.stringify(requests.length === 1 ? inconsistentFeedback : { ...inconsistentFeedback, correction });
+      },
+    }),
+    parseDiagnosis: raw => parseDiagnosis(raw, errorTypes),
+  });
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].input, text);
+  assert.deepEqual(JSON.parse(requests[1].input), {
+    original: text,
+    previousFeedback: { evaluate: inconsistentFeedback.evaluate, diagnoses: inconsistentFeedback.diagnoses },
+  });
+  assert.match(requests[1].prompt, /previous attempt identified objective errors/i);
+  assert.doesNotMatch(requests[1].prompt, /follow the complete grammar instructions/);
+  assert.equal(requests[1].options.jsonSchema, GRAMMAR_RESPONSE_SCHEMA);
+  assert.equal(response.result.originalText, text);
+  assert.equal(response.data.correction, correction);
+});
+
+test("Grammar independently rechecks a local model's unsupported formatting diagnosis", async () => {
+  const text = "Increase the font size of the 'Why' field to align with the other elements.";
+  const refine = "Increase the font size of the 'Why' field to match the other elements.";
+  const inventedError = {
+    correction: "", refine, evaluate: "The original contains a spacing error.",
+    diagnoses: [{ error_type: "Mechanics / Spacing & Formatting", severity: "Minor", explanation: "A space is missing before the opening quote." }],
+    remember: "Put a space before the opening quote.",
+  };
+  const optional = {
+    correction: "", refine, evaluate: "The original is grammatically correct.",
+    diagnoses: [{ error_type: "Style / Phrasing", severity: "Minor", explanation: "Optional: Use 'to match' for a shorter instruction." }],
+    remember: "",
+  };
+  const requests = [];
+  const { response } = await analyzeGrammar({
+    text, language: "en", systemPrompt: "Return grammar feedback as JSON.",
+    getLLMManager: async () => ({
+      getCurrentProviderName: () => "ollama",
+      generateWithFallback: async (input, prompt, options) => {
+        requests.push({ input, prompt, options });
+        return JSON.stringify([inventedError, { ...inventedError, correction: text }, optional][requests.length - 1]);
+      },
+    }),
+    parseDiagnosis: raw => parseDiagnosis(raw, grammarErrorTypes),
+  });
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2].input, text);
+  assert.match(requests[2].prompt, /exact change from the original/);
+  assert.doesNotMatch(requests[2].prompt, /previous feedback|missing before the opening quote/);
+  assert.equal(requests[2].options.jsonSchema, GRAMMAR_RESPONSE_SCHEMA);
+  assert.equal(response.result.correction, "");
+  assert.equal(response.data.refine, refine);
+  assert.deepEqual(response.data.diagnoses, optional.diagnoses);
+});
+
 test("Grammar accepts optional style feedback without retrying", async () => {
   const { response, calls } = await checkFeedback([{ correction: "", refine: "I'd like to ask a question.", evaluate: "The original is grammatically correct.", diagnoses: [{ error_type: "Style / Phrasing", severity: "Minor", explanation: "Optional: use a shorter phrase." }], remember: "" }], "I would like to ask a question.");
   assert.equal(calls, 1);
