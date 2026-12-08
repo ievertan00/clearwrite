@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderModuleGuide, renderModuleIndex } from "../lib/features/modules/catalog.mjs";
+import { renderModuleGuide, renderModuleIndex } from "../lib/cli/modules/catalog.mjs";
 
 test("module catalog exposes Word, Sentence, and Text", () => {
   const index = renderModuleIndex();

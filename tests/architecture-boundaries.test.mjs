@@ -25,11 +25,6 @@ const KNOWN_EXCEPTIONS = new Set([
   // Pure rendering helpers (no I/O, no state) — safe to share with the CLI.
   "lib/cli/commands/ask.mjs -> lib/features/ask/render.mjs",
   "lib/cli/commands/chat.mjs -> lib/features/ask/render.mjs",
-  // Pure module metadata / validators (no I/O).
-  "lib/cli/commands/dispatch.mjs -> lib/features/modules/catalog.mjs",
-  // Legacy terminal learning modules — terminal-only workflows, pending relocation to lib/cli.
-  "lib/cli/commands/dispatch.mjs -> lib/features/modules/sentence.mjs",
-  "lib/cli/commands/dispatch.mjs -> lib/features/modules/text.mjs",
   // Intentional offline reads: igt-coach.mjs / igt-handbook.mjs are dedicated
   // child processes that must browse saved Markdown with no runtime, provider,
   // or database (asserted by tests/handbook-cli.test.mjs). /stats runs in the
