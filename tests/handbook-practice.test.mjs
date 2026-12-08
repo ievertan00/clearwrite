@@ -73,6 +73,30 @@ test("targeted answers persist category and hints without legacy plan storage", 
   assert.equal(readHandbookPracticeEvidence(db, { days: 0, errorType: "Vocabulary / Word Choice" }).attempts, 0);
 });
 
+test("self-selected focus areas match any chosen topic within the other filters", async () => {
+  for (const [id, context, register] of [["connector", "shopping", "neutral"], ["other-context", "work", "neutral"], ["other-style", "shopping", "informal"]]) {
+    insert.run(id, "虽然很累，我还是去了。", "Although I was tired, I still went.", "standard", context,
+      JSON.stringify({ conjunction_type: ["subordinating"], register: [register] }), "{}", "test", 1);
+  }
+  const filters = { difficulty: "standard", style: "neutral", context: "shopping", count: 5 };
+  const result = await request("/practice/generate", { ...filters, focusAreas: ["articles", "conjunctions", "articles"] });
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.payload.data.focusAreas, ["articles", "conjunctions"]);
+  assert.deepEqual(result.payload.data.questions.map((q) => q.id).sort(), ["article-standard", "connector"]);
+  assert.ok(result.payload.data.questions.every((q) => !("target_error_type" in q) && !("reference_answer" in q)));
+
+  for (const options of [{ focusAreas: ["verb-tense"] }, { focusAreas: ["conjunctions"], targetErrorType: "Articles" }]) {
+    const empty = await request("/practice/generate", { ...filters, ...options });
+    assert.equal(empty.status, 200);
+    assert.deepEqual(empty.payload.data.questions, []);
+  }
+  const open = await request("/practice/generate", { ...filters, focusAreas: [] });
+  assert.ok(open.payload.data.questions.some((q) => q.id === "distractor"));
+  for (const focusAreas of ["articles", ["unknown"], [null]]) {
+    assert.equal((await request("/practice/generate", { ...filters, focusAreas })).status, 400);
+  }
+});
+
 test("tampering with a target is rejected using saved question metadata", async () => {
   const before = llmCalls;
   const result = await request("/practice/evaluate", { question: { id: "distractor", target_error_type: "Grammar / Article Usage", practice_fields: { grammar_point: ["Articles"] } }, answer: "Please buy a book." });

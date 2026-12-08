@@ -126,6 +126,17 @@ target-specific mastery judgment, so they do not automatically advance Coach pla
 Availability counts are read-only; selecting a session retains normal `served_count`
 updates. This adds no question content or schema migration.
 
+Practice can also request `focusAreas` (for example, `verb-tense`, `articles`,
+or `conjunctions`) and an optional `focusDescription` of up to 500 characters.
+The Practice model classifies the description into supported topic IDs. It
+receives the description and topic definitions. A recognized description adds
+its inferred topic IDs to the explicitly selected IDs, and the response exposes
+these inferred IDs for reuse. Each active question must match at least one
+requested topic through the same metadata rules, plus every other session
+filter. A description that yields no topic asks the learner for a clearer
+description. A short result includes only available matches. The description
+and inferred topics affect selection and are outside attempt storage.
+
 Historical migrations retain their old schema and compatibility seed format;
 036 converts existing rows, 037 restores the 100 native questions, and 038 fills
 the previously missing exported rows. Conversion no longer creates the retired

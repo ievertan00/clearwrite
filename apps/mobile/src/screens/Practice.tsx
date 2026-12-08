@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
-import { api, type PracticeQuestion } from "../api";
+import React, { useMemo, useRef, useState } from "react";
+import { api, ApiError, type PracticeQuestion } from "../api";
 import { errorMessage, go, native, useApp, useDraft } from "../core";
 import { Badge, Button, Card, Chip, ErrorNote, Icon, Ring, SectionTitle, Sheet, TextArea } from "../ui";
 import { formatPracticeAskContext, practiceAskTitle } from "../../../../lib/contracts/practice-ask.mts";
+import { PRACTICE_FOCUS_DESCRIPTION_LIMIT, practiceFocusLabels, practiceFocusShortcuts, type PracticeFocusArea } from "../../../../lib/contracts/practice-focus.mts";
 import { AskScreen } from "./Ask";
 
 type Evaluation = {
@@ -19,6 +20,10 @@ export function PracticeScreen() {
   const [difficulty, setDifficulty] = useState("standard");
   const [style, setStyle] = useState("all");
   const [context, setContext] = useState("all");
+  const [focusAreas, setFocusAreas] = useState<PracticeFocusArea[]>([]);
+  const [focusDescription, setFocusDescription] = useState("");
+  const [sessionFocus, setSessionFocus] = useState<PracticeFocusArea[]>([]);
+  const resolvedDescription = useRef<{ description: string; areas: PracticeFocusArea[] } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [question, setQuestion] = useState<PracticeQuestion | null>(null);
   const [answer, setAnswer, clearAnswer] = useDraft("practice.answer");
@@ -37,13 +42,27 @@ export function PracticeScreen() {
   async function start() {
     setBusy(true); setError(""); setEvaluation(null); setQuestion(null);
     try {
-      const response = await api.generatePractice({ count: 1, difficulty, style, context, targetErrorType });
+      const description = focusDescription.trim();
+      const cached = resolvedDescription.current?.description === description ? resolvedDescription.current : null;
+      const requestedAreas = cached ? [...new Set([...focusAreas, ...cached.areas])] : focusAreas;
+      const response = await api.generatePractice({
+        count: 1, difficulty, style, context, targetErrorType, focusAreas: requestedAreas,
+        focusDescription: cached ? "" : description,
+      });
+      if (response?.data?.inferredFocusAreas) {
+        resolvedDescription.current = { description, areas: response.data.inferredFocusAreas };
+      }
       const next = response?.data?.questions?.[0];
-      if (!next) throw new Error(t("题库暂时没有可用题目", "No practice question is available right now"));
+      if (!next) throw new Error(t("没有符合筛选条件的题目。请调整练习设置。", "No questions match these filters. Try changing your practice setup."));
       setQuestion(next);
+      setSessionFocus(response.data?.focusAreas || requestedAreas);
       setAnswer(""); clearAnswer();
       setHintsUsed(0);
-    } catch (reason) { setError(errorMessage(reason)); }
+    } catch (reason) {
+      setError(reason instanceof ApiError && reason.code === "PRACTICE_FOCUS_UNRECOGNIZED"
+        ? t("请描述一个具体的英语难点，或给出一个例子。", "Describe a specific English difficulty or give an example.")
+        : errorMessage(reason));
+    }
     finally { setBusy(false); }
   }
 
@@ -66,8 +85,8 @@ export function PracticeScreen() {
   const visibleHints = hintKeys.slice(0, hintsUsed).map((key) => hints[key]).filter(Boolean);
   const hasMoreHints = hintsUsed < 3 && hintKeys.some((key, index) => index >= hintsUsed && hints[key]);
   const referenceAnswer = evaluation?.reference_answer;
-  const suggestedRevision = evaluation?.corrected_answer;
-  const showRevision = suggestedRevision && suggestedRevision !== referenceAnswer;
+  const suggestedRevision = evaluation?.corrected_answer?.trim();
+  const focusLabels = practiceFocusLabels(question ? sessionFocus : focusAreas, lang);
 
   return <div className="stack">
     <Card>
@@ -81,6 +100,9 @@ export function PracticeScreen() {
         <Button variant="secondary" icon="filter" onClick={() => setSettingsOpen(true)}>{t("设置", "Setup")}</Button>
       </div>
       {targetErrorType && <div style={{ marginTop: 10 }}><Badge tone="accent">{t("针对", "Focus")} · {targetErrorType}</Badge></div>}
+      {focusLabels.length > 0 && <p className="card-note" style={{ marginTop: 10 }}>
+        {focusLabels.join(" · ")}
+      </p>}
     </Card>
 
     {!question && !busy && <Card className="card--hero">
@@ -132,17 +154,15 @@ export function PracticeScreen() {
           </div>
         </Card>
 
-        {(referenceAnswer || showRevision) && <Card>
+        <Card>
           {referenceAnswer && <>
             <p className="card-kicker">{t("参考译文", "REFERENCE")}</p>
             <p style={{ margin: "4px 0 0", fontSize: 16, fontWeight: 650 }}>{referenceAnswer}</p>
+            <div className="divider" />
           </>}
-          {showRevision && <>
-            {referenceAnswer && <div className="divider" />}
-            <p className="card-kicker">{t("你的句子可以改成", "YOUR VERSION REFINED")}</p>
-            <p style={{ margin: 0, fontSize: 15 }}>{suggestedRevision}</p>
-          </>}
-        </Card>}
+          <p className="card-kicker">{t("你的句子可以改成", "YOUR VERSION REFINED")}</p>
+          <p style={{ margin: 0, fontSize: 15 }}>{suggestedRevision || t("未提供修改建议。", "No revision provided.")}</p>
+        </Card>
 
         {(evaluation.strengths_zh?.length > 0 || evaluation.improvements_zh?.length > 0) && <Card>
           {evaluation.strengths_zh?.length > 0 && <>
@@ -179,6 +199,24 @@ export function PracticeScreen() {
 
     <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t("练习设置", "Practice setup")}
       footer={<Button onClick={() => setSettingsOpen(false)} block>{t("保存设置", "Save setup")}</Button>}>
+      <div role="group" aria-labelledby="mobile-practice-focus">
+        <p id="mobile-practice-focus" className="eyebrow">{t("语法重点", "GRAMMAR FOCUS")}</p>
+        <p className="card-note">{t("可描述遇到的问题，也可选择专题。两项都留空即为常规练习。", "Describe a difficulty, choose topics, or leave both blank for general practice.")}</p>
+        <div className="chip-row" style={{ flexWrap: "wrap", marginBottom: 16 }}>
+          {practiceFocusShortcuts.map(({ id, en, zh }) => {
+            const selected = focusAreas.includes(id);
+            return <Chip key={id} selected={selected} disabled={busy} icon={selected ? "check" : undefined}
+              onClick={() => setFocusAreas((areas) => areas.includes(id) ? areas.filter((area) => area !== id) : [...areas, id])}>
+              {t(zh, en)}
+            </Chip>;
+          })}
+        </div>
+        <TextArea id="mobile-practice-description" label={t("你遇到了什么问题？", "What do you struggle with?")}
+          rows={2} maxLength={PRACTICE_FOCUS_DESCRIPTION_LIMIT} disabled={busy}
+          placeholder={t("例如，我经常漏掉 a 和 the。", "For example, I keep leaving out a and the.")}
+          value={focusDescription} onChange={setFocusDescription} />
+        <p className="card-note">{t("练习模型会根据描述识别相关专题。", "Your Practice model uses this description to identify matching topics.")}</p>
+      </div>
       <p className="eyebrow">{t("难度", "DIFFICULTY")}</p>
       <div className="chip-row" style={{ flexWrap: "wrap", marginBottom: 16 }}>
         {[["easy", t("简单", "Easy")], ["standard", t("标准", "Standard")], ["challenge", t("挑战", "Challenge")]].map(([value, label]) =>

@@ -6,139 +6,20 @@ import { GuideText, useGuideCopy } from "../components/learner-language";
 import { ModelSwitcher } from "../components/model-settings";
 import { Heading, Panel, State } from "../components/Page";
 import { formatPracticeAskContext, practiceAskTitle } from "../../../../lib/contracts/practice-ask.mts";
+import { practiceFocusLabels, type PracticeFocusArea } from "../../../../lib/contracts/practice-focus.mts";
 import { GrammarFollowUp } from "./GrammarFollowUp";
-
-const practiceContextIcons: Record<string, React.ComponentProps<typeof Icon>["name"]> = {
-  all: "dashboard",
-  home: "home",
-  dining: "dining",
-  shopping: "shopping",
-  entertainment: "entertainment",
-  social: "ask",
-  health: "health",
-  work: "work",
-  transit: "transit",
-  travel: "travel",
-  services: "services",
-};
-
-function PracticeFilter({
-  label,
-  value,
-  setValue,
-  options,
-  names,
-  disabled,
-}: {
-  label: string;
-  value: string;
-  setValue: React.Dispatch<React.SetStateAction<string>>;
-  options: string[];
-  names: Record<string, string>;
-  disabled: boolean;
-}) {
-  const { t } = useGuideCopy();
-  const pickerRef = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const picker = pickerRef.current;
-    if (!picker) return;
-    const positionMenu = () => {
-      if (!picker.open) return;
-      const trigger = picker.querySelector("summary")!;
-      const menu = picker.querySelector<HTMLElement>(".practice-picker-menu")!;
-      const rect = trigger.getBoundingClientRect();
-      const viewport = window.visualViewport;
-      const viewportTop = viewport?.offsetTop ?? 0;
-      const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
-      // Leave room for the gap and a small viewport gutter on either side.
-      const below = Math.max(0, viewportBottom - rect.bottom - 14);
-      const above = Math.max(0, rect.top - viewportTop - 14);
-      const opensAbove = below < Math.min(300, menu.scrollHeight) && above > below;
-      picker.dataset.side = opensAbove ? "above" : "below";
-      menu.style.maxHeight = Math.min(300, opensAbove ? above : below) + "px";
-    };
-    const dismiss = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && picker.open) {
-        picker.open = false;
-        picker.querySelector("summary")?.focus();
-      }
-    };
-    const dismissOutside = (event: PointerEvent) => {
-      if (picker.open && event.target instanceof Node && !picker.contains(event.target)) {
-        picker.open = false;
-      }
-    };
-    document.addEventListener("pointerdown", dismissOutside, true);
-    picker.addEventListener("toggle", positionMenu);
-    picker.addEventListener("keydown", dismiss);
-    window.addEventListener("resize", positionMenu);
-    window.addEventListener("scroll", positionMenu, true);
-    window.visualViewport?.addEventListener("resize", positionMenu);
-    window.visualViewport?.addEventListener("scroll", positionMenu);
-    return () => {
-      document.removeEventListener("pointerdown", dismissOutside, true);
-      picker.removeEventListener("toggle", positionMenu);
-      picker.removeEventListener("keydown", dismiss);
-      window.removeEventListener("resize", positionMenu);
-      window.removeEventListener("scroll", positionMenu, true);
-      window.visualViewport?.removeEventListener("resize", positionMenu);
-      window.visualViewport?.removeEventListener("scroll", positionMenu);
-    };
-  }, []);
-
-  return (
-    <fieldset className="practice-filter" disabled={disabled}>
-      <legend>
-        <span className="practice-step" aria-hidden="true">
-          3
-        </span>
-        {label}
-      </legend>
-      <p className="practice-section-hint">{t("Choose a context or keep all contexts.")}</p>
-      <details className="practice-picker" ref={pickerRef}>
-        <summary
-          aria-label={`${label}: ${names[value]}`}
-          aria-disabled={disabled}
-          onClick={(event) => {
-            if (disabled) event.preventDefault();
-          }}
-        >
-          <Icon name={practiceContextIcons[value]} />
-          <span>{names[value]}</span>
-          <Icon name="chevron" className="picker-chevron" />
-        </summary>
-        <div className="practice-picker-menu" role="group" aria-label={`${label} options`}>
-          {options.map((option) => (
-            <button
-              type="button"
-              aria-pressed={value === option}
-              className={value === option ? "selected" : ""}
-              key={option}
-              onClick={(event) => {
-                setValue(option);
-                const picker = event.currentTarget.closest("details");
-                picker?.removeAttribute("open");
-                picker?.querySelector("summary")?.focus();
-              }}
-            >
-              <Icon name={practiceContextIcons[option]} />
-              <span>{names[option]}</span>
-              {value === option && <Icon name="check" />}
-            </button>
-          ))}
-        </div>
-      </details>
-    </fieldset>
-  );
-}
+import { PracticeSetup, categoryName, difficultyName } from "./PracticeSetup";
 
 export function Practice() {
-  const { t } = useGuideCopy();
+  const { language, t } = useGuideCopy();
   const params = new URLSearchParams(location.hash.split("?")[1] || "");
   const targetErrorType = params.get("targetErrorType") || "";
   const returnDays = ["0", "30", "90"].includes(params.get("returnDays") || "") ? params.get("returnDays")! : "90";
   const handbookHref = `#handbook?${new URLSearchParams({ errorType: targetErrorType, days: returnDays })}`;
   const [context, setContext] = useState("all");
+  const [focusAreas, setFocusAreas] = useState<PracticeFocusArea[]>([]);
+  const [focusDescription, setFocusDescription] = useState("");
+  const [sessionFocus, setSessionFocus] = useState<PracticeFocusArea[]>([]);
   const [count, setCount] = useState(3);
   const [difficulty, setDifficulty] = useState(() => ["easy", "standard", "challenge"].includes(params.get("difficulty") || "") ? params.get("difficulty")! : "standard");
   const [hintsUsed, setHintsUsed] = useState(0);
@@ -159,16 +40,20 @@ export function Practice() {
     setSessionNotice("");
     setSaveWarning("");
     try {
-      const result = await webApi.generatePractice("sentence", count, difficulty, "all", context, targetErrorType);
+      const description = focusDescription.trim();
+      const result = await webApi.generatePractice("sentence", count, difficulty, "all", context, targetErrorType, focusAreas, description);
       const generated = result.data?.questions || [];
-      if (!generated.length)
-        throw new Error(targetErrorType ? "No questions match this target at the selected difficulty and context. Try another difficulty, choose all contexts or return to Handbook." : "No questions match these categories. Try a different style or context.");
+      if (!generated.length) {
+        if (focusAreas.length || description) throw new Error(t("No questions match these filters. Try changing the focus areas, difficulty, or context."));
+        throw new Error(targetErrorType ? "No questions match this target at the selected difficulty and context. Try another difficulty, choose all contexts or return to Handbook." : "No questions match these categories. Try a different difficulty or context.");
+      }
       if (generated.length < count)
         setSessionNotice(
           `Prepared ${generated.length} of ${count} questions available for these categories.`,
         );
       setEvaluation(undefined);
       setQuestions(generated);
+      setSessionFocus(result.data?.focusAreas || focusAreas);
       setIndex(0);
       setHintsUsed(0);
       setAnswer("");
@@ -176,7 +61,9 @@ export function Practice() {
       setGenerationError(
         e.code === "REQUEST_TIMEOUT"
           ? "Preparing questions took too long. Please try again."
-          : e.message || "Practice could not be generated. Please try again.",
+          : e.code === "PRACTICE_FOCUS_UNRECOGNIZED"
+            ? t("Describe a specific English difficulty or give an example.")
+            : e.message || "Practice could not be generated. Please try again.",
       );
     } finally {
       setBusy(false);
@@ -205,27 +92,6 @@ export function Practice() {
 
   const question = questions[index];
   const prompt = question?.prompt_zh;
-  const categoryName: Record<string, string> = {
-    all: "All contexts",
-    casual: "Casual",
-    neutral: "Neutral",
-    formal: "Formal",
-    home: "Home",
-    dining: "Dining",
-    shopping: "Shopping",
-    entertainment: "Entertainment",
-    social: "Social",
-    health: "Health",
-    work: "Work",
-    transit: "Transit",
-    travel: "Travel",
-    services: "Services",
-  };
-  const difficultyName: Record<string, string> = {
-    easy: "Easy",
-    standard: "Standard",
-    challenge: "Challenge",
-  };
   const hints = question
     ? [question.hints?.simple, question.hints?.intermediate, question.hints?.complete].filter(
         Boolean,
@@ -235,196 +101,26 @@ export function Practice() {
 
   return (
     <>
-      {androidApp ? <h1 className="android-page-title">{t("Sentence translation")}</h1> : <Heading
+      {question && (androidApp ? <h1 className="android-page-title">{t("Sentence translation")}</h1> : <Heading
         eyebrow="PRACTICE"
         title="Put your English to work."
         detail={<GuideText text="Try translating a Chinese sentence into English before checking the AI feedback. Use the suggestions to revise your answer and try a new sentence of your own." />}
-      />}
-      {targetErrorType && <section className="practice-target" aria-label="Handbook learning target">
+      />)}
+      {targetErrorType && <section className="practice-target" aria-label={t("Handbook learning target")}>
         <h2>{targetErrorType}</h2>
         <p>{t("Related sentence practice from your Handbook. Your overall translation score and hints used will be recorded separately from mastery of this pattern.")}</p>
-        <a href={handbookHref}>Return to this Handbook category</a>
-        {!question && <a href="#practice">Practise without this target</a>}
+        <a href={handbookHref}>{t("Return to this Handbook category")}</a>
+        {!question && <a href="#practice">{t("Practise without this target")}</a>}
       </section>}
       {!question && (
-        <div className="practice-config">
-          <section className="practice-setup" aria-label="Set up your practice">
-            <fieldset className="question-count" disabled={busy}>
-              <legend>
-                <span className="practice-step" aria-hidden="true">
-                  1
-                </span>
-                Number of questions
-              </legend>
-              <p className="practice-section-hint">{t("Choose how many questions for this session.")}</p>
-              <div className="count-options count-segments">
-                {[3, 5, 10].map((value) => (
-                  <label className={count === value ? "selected" : ""} key={value}>
-                    <input
-                      type="radio"
-                      name="practice-count"
-                      value={value}
-                      checked={count === value}
-                      onChange={() => setCount(value)}
-                    />
-                    <Icon name="document" />
-                    <span className="practice-choice-copy">
-                      <strong>{value} questions</strong>
-                      <small>
-                        {value === 3
-                          ? "A quick practice"
-                          : value === 5
-                            ? "A balanced session"
-                            : "A deeper practice"}
-                      </small>
-                    </span>
-                    <Icon name="check" className="practice-choice-check" />
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div className="practice-difficulty-section">
-              <fieldset className="practice-difficulty" disabled={busy}>
-                <legend>
-                  <span className="practice-step" aria-hidden="true">
-                    2
-                  </span>
-                  Difficulty
-                </legend>
-                <p className="practice-section-hint">
-                  {t("Match the level to your current ability and goal.")}
-                </p>
-                <div className="count-options difficulty-segments">
-                  {(["easy", "standard", "challenge"] as const).map((value) => (
-                    <label className={difficulty === value ? "selected" : ""} key={value}>
-                      <input
-                        type="radio"
-                        name="practice-difficulty"
-                        value={value}
-                        checked={difficulty === value}
-                        onChange={() => setDifficulty(value)}
-                      />
-                      <Icon
-                        name={
-                          value === "easy" ? "idea" : value === "standard" ? "dashboard" : "coach"
-                        }
-                      />
-                      <span className="practice-choice-copy">
-                        <strong>{difficultyName[value]}</strong>
-                        <small>
-                          {value === "easy"
-                            ? "One familiar idea"
-                            : value === "standard"
-                              ? "A realistic choice"
-                              : "Precise, connected English"}
-                        </small>
-                      </span>
-                      <Icon name="check" className="practice-choice-check" />
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-            <div className="practice-config-lower">
-              <div className="practice-filter-stack">
-                <PracticeFilter
-                  label="Context"
-                  value={context}
-                  setValue={setContext}
-                  options={[
-                    "all",
-                    "home",
-                    "dining",
-                    "shopping",
-                    "entertainment",
-                    "social",
-                    "health",
-                    "work",
-                    "transit",
-                    "travel",
-                    "services",
-                  ]}
-                  names={categoryName}
-                  disabled={busy}
-                />
-              </div>
-            </div>
-          </section>
-          <aside className="practice-guide" aria-labelledby="practice-guide-title">
-            <h2 id="practice-guide-title">
-              <Icon name="handbook" />
-              How to practise
-            </h2>
-            <div className="practice-guide-item">
-              <Icon name="document" />
-              <div>
-                <h3>Start with a sentence</h3>
-                <p>{t("Choose a level and context for a short session from the question bank.")}</p>
-              </div>
-            </div>
-            <div className="practice-guide-item">
-              <Icon name="translation" />
-              <div>
-                <h3>Try it yourself</h3>
-                <p>
-                  {t("Write your own translation first. If you get stuck, reveal a hint one step at a time.")}
-                </p>
-              </div>
-            </div>
-            <div className="practice-guide-item">
-              <Icon name="ask" />
-              <div>
-                <h3>Learn from feedback</h3>
-                <p>{t("Compare the suggestions with your answer. The reference is one possible expression; other answers may also work.")}</p>
-              </div>
-            </div>
-            <p className="practice-guide-note">
-              <Icon name="bookmark" />
-              {t("Your attempts are recorded. One good answer is a useful step; try using the expression again later.")}
-            </p>
-          </aside>
-          <aside className="practice-session" aria-label="Your session">
-            <p className="practice-session-label">Your session</p>
-            <ul>
-              <li>
-                <Icon name="document" />
-                <span>{count} questions</span>
-              </li>
-              <li>
-                <Icon name="dashboard" />
-                <span>{difficultyName[difficulty]}</span>
-              </li>
-              <li>
-                <Icon name={practiceContextIcons[context]} />
-                <span>{categoryName[context]}</span>
-              </li>
-            </ul>
-            <div className="practice-model-actions">
-            <ModelSwitcher disabled={busy} />
-            <button
-              className="primary practice-generate"
-              onClick={generate}
-              disabled={busy}
-              aria-busy={busy}
-            >
-              {busy ? (
-                <>
-                  <span className="loading-spinner" aria-hidden="true" />
-                  Preparing…
-                </>
-              ) : (
-                <>
-                  Start practice
-                  <Icon name="arrow" />
-                </>
-              )}
-            </button>
-            </div>
-          </aside>
-        </div>
-      )}
-      {!question && generationError && (
-        <State title={t("Could not prepare practice. Please try again.")} detail={generationError} />
+        <PracticeSetup
+          count={count} setCount={setCount}
+          difficulty={difficulty} setDifficulty={setDifficulty}
+          context={context} setContext={setContext}
+          focusAreas={focusAreas} setFocusAreas={setFocusAreas}
+          focusDescription={focusDescription} setFocusDescription={setFocusDescription}
+          busy={busy} generationError={generationError} generate={generate}
+        />
       )}
       {question && (
         <Panel
@@ -437,6 +133,9 @@ export function Practice() {
               {sessionNotice}
             </p>
           )}
+          {sessionFocus.length > 0 && <p className="practice-mode-hint">
+            {t("Grammar focus")} · {practiceFocusLabels(sessionFocus, language === "zh-CN" ? "zh" : "en").join(" · ")}
+          </p>}
           <div
             className="practice-progress"
             aria-label={"Question " + (index + 1) + " of " + questions.length}
@@ -574,7 +273,6 @@ function PracticeEvaluation({
     : undefined;
   const verdict = practiceVerdicts[evaluation.verdict] || "Your feedback";
   const referenceAnswer = evaluation.reference_answer;
-  const revisionMatchesReference = Boolean(referenceAnswer) && evaluation.corrected_answer === referenceAnswer;
   return (
     <section className="evaluation" aria-label="Practice feedback">
       <div className="evaluation-summary" aria-live="polite">
@@ -601,18 +299,15 @@ function PracticeEvaluation({
             <p>{answer}</p>
           </div>
         </section>
-        {!revisionMatchesReference && (
-          <section className="evaluation-phase evaluation-correction">
-            <span className="phase-index">02</span>
-            <div>
-              <h4>Suggested revision</h4>
-              <p>{evaluation.corrected_answer || "No revision provided."}</p>
-            </div>
-          </section>
-        )}
+        <section className="evaluation-phase evaluation-correction">
+          <span className="phase-index">02</span>
+          <div>
+            <h4>Suggested revision</h4>
+            <p>{evaluation.corrected_answer?.trim() || "No revision provided."}</p>
+          </div>
+        </section>
         {referenceAnswer && (
-          <section className={`evaluation-phase evaluation-reference${revisionMatchesReference ? " evaluation-reference--numbered" : ""}`}>
-            {revisionMatchesReference && <span className="phase-index">02</span>}
+          <section className="evaluation-phase evaluation-reference">
             <div>
               <h4>Reference answer</h4>
               <p>{referenceAnswer}</p>

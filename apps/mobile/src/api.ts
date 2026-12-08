@@ -4,6 +4,7 @@
 import { store } from "./core";
 import { readPracticeLogResponse } from "../../../lib/contracts/practice-log.mts";
 import { readCoachReportResponse } from "../../../lib/contracts/coach-report.mts";
+import type { PracticeFocusArea } from "../../../lib/contracts/practice-focus.mts";
 
 export class ApiError extends Error {
   code: string;
@@ -186,7 +187,7 @@ export const api = {
   }),
 
   /* practice */
-  generatePractice: (options: { count?: number; difficulty?: string; style?: string; context?: string; targetErrorType?: string } = {}) =>
+  generatePractice: (options: { count?: number; difficulty?: string; style?: string; context?: string; targetErrorType?: string; focusAreas?: PracticeFocusArea[]; focusDescription?: string } = {}) =>
     requestJson<any>("/practice/generate", {
       method: "POST",
       body: JSON.stringify({
@@ -196,9 +197,11 @@ export const api = {
         style: options.style ?? "all",
         context: options.context ?? "all",
         ...(options.targetErrorType ? { targetErrorType: options.targetErrorType } : {}),
+        ...(options.focusAreas?.length ? { focusAreas: options.focusAreas } : {}),
+        ...(options.focusDescription ? { focusDescription: options.focusDescription } : {}),
       }),
       modelPage: "practice",
-      timeoutMs: 60_000,
+      timeoutMs: options.focusDescription ? 90_000 : 60_000,
     }),
   evaluatePractice: (question: PracticeQuestion, answer: string, hintsUsed: number) =>
     requestJson<any>("/practice/evaluate", {

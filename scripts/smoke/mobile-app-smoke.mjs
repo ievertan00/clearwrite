@@ -126,7 +126,7 @@ const FIXTURES = {
   "/grammar/save": { persistence: { saved: true } },
   "/translation": { data: { translation: "She takes the train to work every day.", notes: "" } },
   "/practice/generate": { data: { questions: [{ id: "fixture-practice", prompt_zh: "她每天坐火车去上班。" }], mode: "sentence" } },
-  "/practice/evaluate": { data: { score: 82, verdict: "good", corrected_answer: "She takes the train to work every day.", feedback_zh: "注意主谓一致。", strengths_zh: [], improvements_zh: [], reference_answer: "She goes to work by train every day." }, persistence: { saved: true } },
+  "/practice/evaluate": { data: { score: 82, verdict: "good", corrected_answer: "She takes the train to work every day.", feedback_zh: "注意主谓一致。", strengths_zh: [], improvements_zh: [], reference_answer: "She takes the train to work every day." }, persistence: { saved: true } },
   "/handbook": { days: 90, search: "", errorType: "", diagnosis: "all", coverage: {}, categories: [], pagination, entries: [] },
   "/handbook/reports": [],
   "/handbook/rule": { ok: true },
@@ -191,6 +191,9 @@ async function attachFixtures(page, origin) {
       if (url.pathname === "/review/check") {
         const posted = JSON.parse(request.postData() || "{}");
         body = { ...body, correct: String(posted.answer || "").trim().toLowerCase() === savedWord.word.toLowerCase() };
+      }
+      if (url.pathname === "/practice/generate" && JSON.parse(request.postData()).focusDescription) {
+        body = { ...body, data: { ...body.data, inferredFocusAreas: ["conjunctions"], focusAreas: ["verb-tense", "articles", "conjunctions"] } };
       }
       if (url.pathname === "/practice/evaluate" && JSON.parse(request.postData()).answer === "I go to work by train.") {
         body = { ...body, data: { ...body.data, reference_answer: undefined } };
@@ -332,11 +335,21 @@ try {
     };
   });
   assert.deepEqual(lightPalette, {
-    canvas: "#F6F8FB", surface: "#FFFFFF", ink: "#101827",
-    line: "#E5ECF4", primary: "#101827", brand: "#2FBE63",
-    brandInk: "#0E7C46", primarySoft: "#EDFBF2",
-    successSoft: "#ECFDF5", danger: "#B91C1C",
+    canvas: "#F8F7F3", surface: "#FFFFFF", ink: "#292524",
+    line: "#E7E5E4", primary: "#18181B", brand: "#15803D",
+    brandInk: "#15803D", primarySoft: "#F0FDF4",
+    successSoft: "#F0FDF4", danger: "#B91C1C",
   }, "mobile palette drifted from the ClearWrite web tokens");
+
+  assert.match(await page.$eval(".app", node => getComputedStyle(node).backgroundImage), /radial-gradient/);
+  const colorsSession = await page.createCDPSession();
+  try {
+    await colorsSession.send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+    assert.equal(await page.$eval(".app", node => getComputedStyle(node).backgroundImage), "none");
+  } finally {
+    await colorsSession.send("Emulation.setEmulatedMedia", { features: [] });
+    await colorsSession.detach();
+  }
 
   // System dark mode is applied by the native shell callback, not by a CSS
   // media query alone, so the shell stays authoritative on Android.
@@ -361,16 +374,16 @@ try {
     };
   });
   assert.equal(darkMode.theme, "dark");
-  assert.equal(darkMode.canvas, "#0F1626");
-  assert.equal(darkMode.ink, "#F6F8FB");
-  assert.equal(darkMode.themeColor, "#0F1626");
-  // Night mode is derived from the same slate / brand-green hues. Hero cards
+  assert.equal(darkMode.canvas, "#1C1917");
+  assert.equal(darkMode.ink, "#F8F7F3");
+  assert.equal(darkMode.themeColor, "#1C1917");
+  // Night mode is derived from the same warm-neutral / forest-green hues. Hero cards
   // stay a dark green with light text and a contrasting light action button.
-  assert.equal(darkMode.primary, "#2FBE63");
+  assert.equal(darkMode.primary, "#4ADE80");
   assert.equal(darkMode.brand, "#4ADE80");
-  assert.equal(darkMode.heroInk, "rgb(246, 248, 251)");
+  assert.equal(darkMode.heroInk, "rgb(248, 247, 243)");
   assert.match(darkMode.heroBackground, /rgb\(14, 90, 51\)/);
-  assert.equal(darkMode.heroButton, "rgb(246, 248, 251)");
+  assert.equal(darkMode.heroButton, "rgb(248, 247, 243)");
   await page.evaluate(() => window.__igtTheme("light"));
   await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "light", { timeout: 3000 });
 
@@ -421,6 +434,7 @@ try {
     return { centered: Math.abs(left + width / 2 - innerWidth / 2) < 1, current: icon.closest("button").getAttribute("aria-current") };
   });
   assert.deepEqual(writingNav, { centered: true, current: "page" });
+  assert.equal(await page.$eval(".dock-actions .btn--primary", node => getComputedStyle(node).backgroundColor), "rgb(24, 24, 27)");
   const writingActionReachable = await page.$eval(".dock-actions .btn--primary", (button) => {
     const { left, width, top, height, bottom } = button.getBoundingClientRect();
     const navTop = document.querySelector(".bottom-nav").getBoundingClientRect().top;
@@ -467,6 +481,10 @@ try {
   await page.click(".practice-log-record");
   await page.waitForSelector(".practice-log-detail", { timeout: 5000 });
   assert.match(await page.$eval(".practice-log-detail", el => el.textContent), /Use the past tense/);
+  assert.deepEqual(await page.$eval(".practice-log-reference", node => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.borderColor, getComputedStyle(node.querySelector(".card-kicker")).color];
+  }), ["rgb(240, 253, 244)", "rgb(21, 128, 61)", "rgb(21, 128, 61)"]);
   assert.doesNotMatch(await page.$eval(".practice-log-detail", el => el.textContent), /fixture-internal-id/);
   await page.evaluate(() => {
     window.__testExport = [];
@@ -584,12 +602,40 @@ try {
   await page.setViewport({ width: 320, height: 780, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await page.goto(`${base}#/practice`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".hero-action button");
+  await page.locator(() => [...document.querySelectorAll(".screen button")]
+    .find(button => /^(Setup|设置)$/.test(button.textContent.trim()))).click();
+  const focusChips = '[aria-labelledby="mobile-practice-focus"] button';
+  await page.waitForSelector(focusChips);
+  const topics = await page.$$(focusChips);
+  await topics[0].click();
+  await topics[1].click();
+  assert.deepEqual(await page.$$eval(focusChips, buttons => buttons.map(button => button.getAttribute("aria-pressed"))), ["true", "true", "false"]);
+  assert.deepEqual(await page.$$eval(focusChips, buttons => buttons.map(button => {
+    const style = getComputedStyle(button);
+    return [style.backgroundColor, style.borderColor];
+  })), [
+    ["rgb(240, 253, 244)", "rgb(21, 128, 61)"], ["rgb(240, 253, 244)", "rgb(21, 128, 61)"],
+    ["rgb(255, 255, 255)", "rgb(231, 229, 228)"],
+  ]);
+  const description = "I struggle to join two contrasting ideas.";
+  await page.locator("#mobile-practice-description").fill(description);
+  assert.equal(await page.$eval("#mobile-practice-description", input => input === document.activeElement), true);
+  await page.locator(() => [...document.querySelectorAll("button")]
+    .find(button => /^(Save setup|保存设置)$/.test(button.textContent.trim()))).click();
+  const startWithFocus = page.waitForRequest(request => new URL(request.url()).pathname === "/practice/generate");
   await page.click(".hero-action button");
+  const firstSelection = JSON.parse((await startWithFocus).postData());
+  assert.deepEqual(firstSelection.focusAreas, ["verb-tense", "articles"]);
+  assert.equal(firstSelection.focusDescription, description);
   await page.waitForSelector(".focus-card");
   assert.equal(await page.$(".practice-ask"), null);
   await page.locator(".screen textarea").fill("She take the train to work every day.");
   await page.click(".screen .card .btn--primary");
   await page.waitForSelector(".practice-ask summary");
+  const answerRows = await page.$$eval(".screen .card-kicker", nodes => nodes
+    .filter(node => /^(REFERENCE|参考译文|YOUR VERSION REFINED|你的句子可以改成)$/.test(node.textContent.trim()))
+    .map(node => node.nextElementSibling.textContent.trim()));
+  assert.deepEqual(answerRows, ["She takes the train to work every day.", "She takes the train to work every day."]);
   await page.click(".practice-ask summary");
   await page.type(".practice-ask textarea", "Why does takes need an s?");
   const outgoingAsk = page.waitForRequest(request => new URL(request.url()).pathname === "/ask");
@@ -597,14 +643,18 @@ try {
   const postedAsk = JSON.parse((await outgoingAsk).postData());
   assert.equal(postedAsk.question, "Why does takes need an s?");
   assert.equal(postedAsk.messages.length, 1);
-  for (const value of ["她每天坐火车去上班。", "She take the train to work every day.", "She takes the train to work every day.", "She goes to work by train every day.", "注意主谓一致。"]) {
+  for (const value of ["她每天坐火车去上班。", "She take the train to work every day.", "She takes the train to work every day.", "注意主谓一致。"]) {
     assert.ok(postedAsk.messages[0].answer.includes(value));
   }
   await page.waitForSelector(".practice-ask .bubble--ai .rich-text");
   assert.match(await page.$eval(".practice-ask .bubble--ai", el => el.textContent), /Fixture answer/);
   assert.ok(await page.evaluate(() => document.querySelector(".screen").scrollWidth <= innerWidth));
+  const nextWithFocus = page.waitForRequest(request => new URL(request.url()).pathname === "/practice/generate");
   await page.locator(() => [...document.querySelectorAll(".screen button")]
     .find(button => /^(Next question|下一题)$/.test(button.textContent.trim()))).click();
+  const nextSelection = JSON.parse((await nextWithFocus).postData());
+  assert.deepEqual(nextSelection.focusAreas, ["verb-tense", "articles", "conjunctions"]);
+  assert.equal(nextSelection.focusDescription, undefined);
   await page.waitForSelector(".practice-ask", { hidden: true });
   await page.waitForSelector(".screen .field-textarea:not(:disabled)");
   await page.locator(".screen textarea").fill("I go to work by train.");

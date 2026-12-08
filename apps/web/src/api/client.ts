@@ -1,6 +1,7 @@
 import { requestModelProfile, type ModelPage } from "./model-selection";
 import type { GrowthDetail, GrowthFilters, GrowthOverview, GrowthRecords } from "./learning-growth";
 import { readCoachReportResponse, type CoachReport } from "../../../../lib/contracts/coach-report.mts";
+import type { PracticeFocusArea } from "../../../../lib/contracts/practice-focus.mts";
 
 export type RequestJsonInit = RequestInit & { timeoutMs?: number; modelPage?: ModelPage };
 export type { CoachReport };
@@ -126,7 +127,12 @@ export const webApi = {
   // especially when the provider retries or a local model is loading.
   lookupWord: (query: string) => requestJson<any>(`/word/lookup?q=${encodeURIComponent(query)}`, { timeoutMs: 180_000, modelPage: "word-lookup" }),
   addWord: (entry: unknown) => requestJson<any>("/word/add", { method: "POST", body: JSON.stringify({ entry }) }),
-  generatePractice: (mode = "sentence", count = 3, difficulty = "standard", style = "all", context = "all", targetErrorType = "") => requestJson<any>("/practice/generate", { method: "POST", body: JSON.stringify({ mode, count, difficulty, style, context, ...(targetErrorType ? { targetErrorType } : {}) }) }),
+  generatePractice: (mode = "sentence", count = 3, difficulty = "standard", style = "all", context = "all", targetErrorType = "", focusAreas: PracticeFocusArea[] = [], focusDescription = "") => requestJson<any>("/practice/generate", {
+    method: "POST",
+    body: JSON.stringify({ mode, count, difficulty, style, context, ...(targetErrorType ? { targetErrorType } : {}), ...(focusAreas.length ? { focusAreas } : {}), ...(focusDescription ? { focusDescription } : {}) }),
+    modelPage: "practice",
+    timeoutMs: focusDescription ? 90_000 : 30_000,
+  }),
   evaluatePractice: (question: unknown, answer: string, hintsUsed = 0) => requestJson<any>("/practice/evaluate", {
     method: "POST",
     body: JSON.stringify({ question, answer, hints_used: hintsUsed }),

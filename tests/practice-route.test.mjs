@@ -8,6 +8,7 @@ import { registerPracticeRoutes } from "../lib/server/routes/practice.mjs";
 import { practiceQuestionId } from "../lib/features/practice/question-ids.mjs";
 import { evaluatePracticeAnswer } from "../lib/application/practice-evaluation.mjs";
 import { dispatch } from "../lib/server/router.mjs";
+import { matchesHandbookTarget } from "../lib/features/practice/handbook-targets.mjs";
 
 const db = new Database(":memory:");
 test.after(() => db.close());
@@ -17,15 +18,17 @@ let llmCalls = 0;
 let lastInput;
 let lastSystemPrompt;
 let providerFails = false;
+let classification;
 registerPracticeRoutes({
   selectQuestions: filters => selectPracticeQuestions(db, filters),
   findQuestion: id => decodePracticeQuestion(db.prepare("SELECT *, 'sentence' AS kind FROM practice_questions WHERE id = ?").get(id)),
   getLLMManager: async () => {
     llmCalls++;
     if (providerFails) throw new Error("Provider unavailable");
-    return { generateWithFallback: async (input, systemPrompt) => {
+    return { generateWithFallback: async (input, systemPrompt, options) => {
       lastInput = JSON.parse(input);
       lastSystemPrompt = systemPrompt;
+      if (options.jsonSchema.properties.focusAreas) return JSON.stringify(classification);
       return JSON.stringify({ score: 74, verdict: "needs_work", corrected_answer: lastInput.reference_answer,
         reference_answer: "A replacement invented by the model.",
         feedback_zh: "检查时间和语气。", strengths_zh: ["意思清楚"], improvements_zh: ["检查时间标记"] });
@@ -74,6 +77,41 @@ test("hint usage and language categories survive evaluation without imposing ref
   const before = llmCalls;
   for (const hints_used of [-1, 4, 1.5, "2"]) assert.equal((await request("/practice/evaluate", { question, answer: "Hello", hints_used })).status, 400);
   assert.equal(llmCalls, before);
+});
+
+test("a natural-language issue retrieves bank questions by the inferred topics", async () => {
+  const description = "I keep leaving out a and the";
+  const before = llmCalls;
+  classification = { focusAreas: ["articles"] };
+  const result = await request("/practice/generate", { focusDescription: description, count: 10 });
+  assert.equal(result.status, 200);
+  assert.equal(llmCalls, before + 1);
+  assert.deepEqual(lastInput, { description });
+  assert.deepEqual(result.body.data.inferredFocusAreas, ["articles"]);
+  assert.deepEqual(result.body.data.focusAreas, ["articles"]);
+  assert.equal(result.body.data.focusDescription, undefined);
+  assert.ok(result.body.data.questions.length > 0 && result.body.data.questions.length < 10);
+  assert.ok(result.body.data.questions.every((q) => matchesHandbookTarget(q, "Articles")));
+
+  const combined = await request("/practice/generate", { focusDescription: description, focusAreas: ["verb-tense"] });
+  assert.deepEqual(combined.body.data.focusAreas, ["verb-tense", "articles"]);
+});
+
+test("unclear or invalid classifications leave the bank untouched", async () => {
+  const countServed = () => db.prepare("SELECT sum(served_count) AS total FROM practice_questions").get().total;
+  const before = countServed();
+  classification = { focusAreas: [] };
+  const unclear = await request("/practice/generate", { focusDescription: "English", focusAreas: ["articles"] });
+  assert.equal(unclear.status, 422);
+  assert.equal(unclear.body.error.code, "PRACTICE_FOCUS_UNRECOGNIZED");
+  classification = { focusAreas: ["invented"] };
+  assert.equal((await request("/practice/generate", { focusDescription: "English" })).status, 502);
+  const callsBeforeInvalidInput = llmCalls;
+  for (const focusDescription of [null, {}, "a".repeat(501)]) {
+    assert.equal((await request("/practice/generate", { focusDescription })).status, 400);
+  }
+  assert.equal(llmCalls, callsBeforeInvalidInput);
+  assert.equal(countServed(), before);
 });
 
 test("removed modes and invalid filters are rejected before provider access", async () => {
