@@ -168,8 +168,7 @@ html:has(.android-workspace) {
   padding-block: .75rem;
 }
 .android-workspace .ask-composer-heading .assistant-badge { display: none; }
-.android-workspace .practice-config { grid-template-columns: minmax(0, 1fr); gap: .875rem; }
-.android-workspace .practice-guide { grid-row: 3; }
+.android-workspace .practice-config { gap: .875rem; }
 .android-workspace .practice-generate { width: 100%; }
 .android-workspace .settings-tabs button { flex: 1 1 0; min-width: 0; }
 .android-workspace .settings-tabs button .guide-copy { min-width: 0; overflow-wrap: anywhere; }
@@ -185,7 +184,7 @@ html:has(.android-workspace) {
 
 .android-dock-inner {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   max-width: var(--android-content-max);
   margin-inline: auto;
 }

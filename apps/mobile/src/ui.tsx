@@ -136,13 +136,13 @@ export function Input({ value, onChange, placeholder, type = "text", onEnter, di
   </label>;
 }
 
-export function TextArea({ id, value, onChange, placeholder, rows = 5, label, disabled }: {
-  id?: string; value: string; onChange: (value: string) => void; placeholder?: string; rows?: number; label?: string; disabled?: boolean;
+export function TextArea({ id, value, onChange, placeholder, rows = 5, label, disabled, maxLength }: {
+  id?: string; value: string; onChange: (value: string) => void; placeholder?: string; rows?: number; label?: string; disabled?: boolean; maxLength?: number;
 }) {
   const Field = label ? "label" : "div";
   return <Field className="field">
     {label && <span className="field-label">{label}</span>}
-    <textarea id={id} className="field-textarea" value={value} rows={rows} disabled={disabled} placeholder={placeholder}
+    <textarea id={id} className="field-textarea" value={value} rows={rows} disabled={disabled} placeholder={placeholder} maxLength={maxLength}
       onChange={(event) => onChange(event.target.value)} />
   </Field>;
 }
@@ -152,10 +152,12 @@ export function Sheet({ open, onClose, title, children, footer }: {
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (open) ref.current?.focus();
+  }, [open]);
+  useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
-    ref.current?.focus();
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   if (!open) return null;

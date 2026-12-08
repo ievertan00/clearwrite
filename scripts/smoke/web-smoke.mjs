@@ -30,6 +30,8 @@ try {
       const path = new URL(request.url()).pathname;
       if (path === "/runtime") {
         await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ runtime: "local", storage: { database: "sqlite", assets: "markdown" } }) });
+      } else if (path === "/status-message") {
+        await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ content: "Local runtime ready." }) });
       } else if (path === "/dashboard") {
         await request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ days: 30, summary: [], events: [], pagination: { total: 0, limit: 10, offset: 0, hasMore: false }, coverage: [], undated: 0, patterns: [], savedMaterial: { grammar: 0, ask: 0 }, effort: { daily: [], weekly: [], monthly: [], momentum: { current: 0, previous: 0, percent: null } }, priorities: [] }) });
       } else if (path === "/coach") {
@@ -80,17 +82,64 @@ try {
     await page.goto("http://127.0.0.1:4173/#dashboard", { waitUntil: "networkidle0" });
     assert.match(await page.title(), /ClearWrite/);
     assert.equal(await page.$eval(".brand", (node) => node.textContent), "ClearWrite");
-    await page.waitForFunction(() => document.body.textContent.includes("A tool for practice."));
-    await page.setViewport({ width: 1280, height: 800 });
-    assert.equal(await page.$$eval(".nav-primary > .learning-menu", (nodes) => nodes.length), 1);
-    assert.equal(await page.$$eval(".nav-primary > .nav-link", (nodes) => nodes.length), 4);
-    assert.equal(await page.$eval(".nav-primary > .learning-menu", (node) => node.open), false);
-    await page.click(".nav-primary > .learning-menu > summary");
-    assert.equal(await page.$eval(".nav-primary > .learning-menu", (node) => node.open), true);
-    assert.deepEqual(await page.$$eval(".nav-primary .learning-links a", (nodes) => nodes.map((node) => node.getAttribute("href"))), ["#grammar", "#translation"]);
-    await page.click(".nav-primary .learning-links a[href='#grammar']");
+    await page.waitForSelector(".site-footer [role=status]");
+    assert.equal(await page.$eval(".site-footer", footer => footer.textContent.trim()), "Local runtime ready.");
+    for (const width of [390, 1280]) {
+      await page.setViewport({ width, height: 800 });
+      assert.equal(await page.$eval(".site-footer-status", node =>
+        getComputedStyle(node).textAlign === "left"
+        && node.getBoundingClientRect().left === node.parentElement.getBoundingClientRect().left), true);
+    }
+    const writingLink = ".nav-primary > a[href='#grammar']";
+    const expressLink = ".nav-primary > a[href='#translation']";
+    const primaryLinks = ".nav-primary > a";
+    const mainLinks = `${primaryLinks}, .nav-tools > .my-learning-link`;
+    const navGaps = () => page.$$eval(primaryLinks, links => links.slice(1).map((link, index) =>
+      link.querySelector(".nav-item-icon").getBoundingClientRect().left
+      - links[index].querySelector("span").getBoundingClientRect().right));
+    const assertEvenNav = async () => {
+      const gaps = await navGaps();
+      assert.ok(gaps.length === 5 && Math.min(...gaps) > 0 && Math.max(...gaps) - Math.min(...gaps) < 1,
+        `Even visible spacing within the six left tabs (${gaps.join(", ")}px)`);
+    };
+    assert.equal(await page.$eval(writingLink, node => node.textContent.trim()), "Writing");
+    assert.equal(await page.$eval(expressLink, node => node.textContent.trim()), "Express");
+    assert.deepEqual(await page.$$eval(mainLinks, links => links.map(link => link.textContent.trim())),
+      ["Writing", "Express", "Vocabulary", "Practice", "Ask", "Chat", "My learning"]);
+    const [askIcon, chatIcon] = await page.$$eval(".nav-primary a:is([href='#ask'], [href='#chat']) svg", icons =>
+      icons.map(icon => ({ path: icon.querySelector("path").getAttribute("d"), hidden: icon.getAttribute("aria-hidden") })));
+    assert.notEqual(askIcon.path, chatIcon.path);
+    assert.equal(askIcon.hidden, "true");
+    await page.setViewport({ width: 1141, height: 800 });
+    await page.click("#learner-language summary");
+    await page.click("#learner-language [data-language='zh-CN']");
+    assert.deepEqual(await page.$$eval(mainLinks, links => links.map(link => link.textContent.trim())),
+      ["写作", "表达", "词汇", "练习", "提问", "聊天", "我的学习"]);
+    await assertEvenNav();
+    assert.ok(await page.$eval(".nav-utility", node => node.getBoundingClientRect().right <= innerWidth));
+    await page.click("#learner-language summary");
+    await page.click("#learner-language [data-language='en']");
+    for (const width of [1141, 1321, 1501, 1280]) {
+      await page.setViewport({ width, height: 800 });
+      await assertEvenNav();
+      assert.ok(await page.$eval(".nav-utility", node => {
+        const navigation = document.querySelector(".nav-primary").getBoundingClientRect();
+        const tools = document.querySelector(".nav-tools").getBoundingClientRect();
+        const learning = document.querySelector(".nav-tools > .my-learning-link").getBoundingClientRect();
+        const settings = node.querySelector(".settings-link").getBoundingClientRect();
+        return navigation.right <= tools.left && tools.left === learning.left
+          && learning.right < settings.left && node.getBoundingClientRect().right <= innerWidth;
+      }), `Top-level navigation fits at ${width}px`);
+    }
+    await page.click(writingLink);
+    await page.waitForSelector(`${writingLink}[aria-current=page]`);
     assert.match(await page.$eval("h1", (node) => node.textContent), /Write with clarity/);
-    assert.deepEqual(await page.$$eval(".nav-primary > .learning-menu > summary.active", (nodes) => nodes.map((node) => node.textContent.trim())), ["Writing"]);
+    await page.focus(expressLink);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(`${expressLink}[aria-current=page]`);
+    assert.match(await page.$eval("h1", node => node.textContent), /Find the right words/);
+    await page.goBack();
+    await page.waitForSelector(`${writingLink}[aria-current=page]`);
     assert.equal(await page.$eval("textarea", (node) => node.labels?.[0]?.textContent), "Your English sentence");
     await page.focus("textarea");
     assert.equal(await page.$eval(":focus", (node) => node.tagName), "TEXTAREA");
@@ -101,9 +150,9 @@ try {
     await page.click(".nav-primary > .nav-link[href='#word-lookup']");
     assert.equal(await page.$eval(".menu-toggle", (node) => node.getAttribute("aria-expanded")), "false");
     await page.click(".menu-toggle");
-    await page.click(".nav-primary > .learning-menu > summary");
-    await page.click(".learning-links a[href='#translation']");
+    await page.click(expressLink);
     await page.waitForFunction(() => location.hash === "#translation");
+    assert.equal(await page.$eval(expressLink, node => node.getAttribute("aria-current")), "page");
     assert.equal(await page.$eval(".menu-toggle", (node) => node.getAttribute("aria-expanded")), "false");
     await page.goto("http://127.0.0.1:4173/#coach", { waitUntil: "networkidle0" });
     assert.match(await page.$eval("h1", (node) => node.textContent), /Learning reports/);
@@ -153,16 +202,8 @@ try {
     await page.goto("http://127.0.0.1:4173/#coach", { waitUntil: "networkidle0" });
     await page.goto("http://127.0.0.1:4173/#practice", { waitUntil: "networkidle0" });
     assert.equal(await page.$('.switches'), null);
-    await page.click('input[name="practice-difficulty"][value="easy"]');
-    await page.evaluate(() => {
-      const picker = [...document.querySelectorAll(".practice-picker")].find((node) => node.querySelector("summary")?.getAttribute("aria-label")?.startsWith("Context:"));
-      picker?.setAttribute("open", "");
-    });
-    await page.evaluate(() => {
-      const option = [...document.querySelectorAll(".practice-picker-menu button")].find((node) => node.textContent.trim().startsWith("Work"));
-      if (!option) throw new Error("Work context option is missing");
-      option.click();
-    });
+    await page.select("#practice-difficulty", "easy");
+    await page.select("#practice-context", "work");
     await page.click("button.primary");
     await page.waitForFunction(() => document.body.textContent.includes("请说明截止日期"));
     assert.equal(practiceGenerateBody.difficulty, "easy");
@@ -187,6 +228,26 @@ try {
     await page.click('.review-rating-button[data-rating="good"]');
     await page.waitForFunction(() => document.body.textContent.includes("Review session complete."));
     assert.equal(reviewGradeBody.rating, "good");
+    const android = await browser.newPage();
+    await android.setViewport({ width: 320, height: 780 });
+    await android.setUserAgent({ userAgent: "Mozilla/5.0 (Linux; Android 16) Mobile ClearWriteAndroid/1" });
+    await android.setRequestInterception(true);
+    android.on("request", request => {
+      const url = new URL(request.url());
+      if (url.origin !== "http://127.0.0.1:4173") return request.abort();
+      if (url.pathname === "/" || url.pathname.startsWith("/assets/")) return request.continue();
+      return request.respond({ status: 200, contentType: "application/json", body: "{}" });
+    });
+    await android.goto("http://127.0.0.1:4173/#grammar", { waitUntil: "domcontentloaded", timeout: 10000 });
+    const androidWriting = ".android-dock a[href='#grammar']";
+    const androidExpress = ".android-dock a[href='#translation']";
+    await android.waitForSelector(`${androidWriting}[aria-current]`);
+    await android.click(androidExpress);
+    await android.waitForSelector(`${androidExpress}[aria-current]`);
+    assert.equal(await android.$eval("h1", node => node.textContent), "Express");
+    assert.equal(await android.$(".android-section-tabs"), null);
+    assert.ok(await android.$$eval(".android-dock a", links =>
+      links.length === 6 && links.every(link => link.getBoundingClientRect().width >= 44)));
     console.log("web smoke ok");
   } finally {
     await browser.close();

@@ -121,11 +121,12 @@ try {
   // The linked Overview uses a transparent underline row, exactly as wide as the content below.
   const track = await page.$eval('.my-learning-tabs', node => {
     const style = getComputedStyle(node), rect = node.getBoundingClientRect();
-    return { background: style.backgroundColor, border: style.borderBottomWidth, shadow: style.boxShadow, left: rect.left, width: rect.width };
+    return { background: style.backgroundColor, border: style.borderBottomWidth, edge: style.borderBottomColor, shadow: style.boxShadow, left: rect.left, width: rect.width };
   });
   const workspace = await page.$eval('main.workspace', node => { const rect = node.getBoundingClientRect(); return { left: rect.left, width: rect.width }; });
   assert.equal(track.background, 'rgba(0, 0, 0, 0)', 'tabs sit directly on the page ground');
   assert.equal(track.border, '1px', 'the row closes with a single hairline');
+  assert.equal(track.edge, 'rgb(231, 229, 228)', 'tabs use the warm gray divider');
   assert.equal(track.shadow, 'none', 'no white track surface remains');
   assert.ok(Math.abs(track.left - workspace.left) < 1.5, 'tabs and content share the workspace left edge');
   assert.ok(Math.abs(track.width - workspace.width) < 1.5, 'tabs and content share the workspace width');
@@ -136,8 +137,14 @@ try {
   assert.ok(labelBounds.first - track.left < 16, 'tabs start at the row edge');
   assert.ok(track.left + track.width - labelBounds.last > 40, 'the right side of the row is left blank');
   assert.equal(await page.$eval('.my-learning-tabs a[aria-current="page"]', node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'the active tab is an underline, not a chip');
-  assert.equal(await page.$eval('.my-learning-tabs a[aria-current="page"]', node => getComputedStyle(node, '::after').backgroundColor), 'rgb(47, 190, 99)', 'the active tab carries the brand underline');
-  assert.equal(await page.$eval('.my-learning-navigation', node => getComputedStyle(node).backgroundColor), 'rgb(246, 248, 251)', 'the strip and the page share the calm canvas ground');
+  assert.equal(await page.$eval('.my-learning-tabs a[aria-current="page"]', node => getComputedStyle(node, '::after').backgroundColor), 'rgb(21, 128, 61)', 'the active tab carries the brand underline');
+  assert.equal(await page.$eval('.my-learning-navigation', node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'the strip shows the same textured ground as the page');
+  const canvas = await page.$eval('.shell', node => {
+    const style = getComputedStyle(node);
+    return { color: style.backgroundColor, image: style.backgroundImage };
+  });
+  assert.equal(canvas.color, 'rgb(248, 247, 243)');
+  assert.match(canvas.image, /radial-gradient/);
   // Only the primary header sticks; the tab strip must travel with the page.
   const navTop = await page.$eval('.my-learning-navigation', node => node.getBoundingClientRect().top);
   const scrolled = await page.evaluate(() => { window.scrollTo(0, 500); return window.scrollY; });
@@ -149,15 +156,17 @@ try {
   assert.equal(await page.$$eval('.growth-metric-card', nodes => nodes.length), 4);
   // The overview uses green for summary data and blue for the current trend series.
   const savedIconColors = await page.$$eval('.growth-saved-icon', nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
-  assert.deepEqual(savedIconColors, ['rgb(210, 238, 217)', ...Array(3).fill('rgb(226, 232, 240)')], 'the saved-word tile is green and the other source tiles are slate');
+  assert.deepEqual(savedIconColors, ['rgb(240, 253, 244)', ...Array(3).fill('rgb(245, 245, 244)')], 'the saved-word tile is green and the other source tiles are warm gray');
   assert.equal(await page.$$eval('.growth-saved-chip', nodes => nodes.length), 4, 'each saved-material card carries a period delta chip');
   const meterColors = await page.$$eval('.growth-metric-progress i', nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
-  assert.deepEqual(meterColors, Array(4).fill('rgb(25, 117, 50)'), 'snapshot meters share the same green');
+  assert.deepEqual(meterColors, Array(4).fill('rgb(21, 128, 61)'), 'snapshot meters share the same green');
   const activePeriod = await page.$eval('.growth-periods button[aria-pressed="true"]', node => { const style = getComputedStyle(node); return { surface: style.backgroundColor, ink: style.color }; });
-  assert.deepEqual(activePeriod, { surface: 'rgb(25, 117, 50)', ink: 'rgb(255, 255, 255)' }, 'the selected period uses solid green and white text');
+  assert.deepEqual(activePeriod, { surface: 'rgb(240, 253, 244)', ink: 'rgb(21, 128, 61)' }, 'the selected period uses the forest green highlight pair');
   const cdp = await page.createCDPSession();
   try {
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
+    assert.equal(await page.$eval('.shell', node => getComputedStyle(node).backgroundImage), 'none', 'forced colors disables the paper grain');
+    assert.equal(await page.$eval('.my-learning-tabs [aria-current="page"]', node => getComputedStyle(node, '::after').borderBottomWidth), '2px', 'forced colors keeps the active tab underline');
     const selectedPeriodSelector = '.growth-periods button[aria-pressed="true"]';
     const periodStyles = () => page.$eval(selectedPeriodSelector, node => {
       const style = getComputedStyle(node);
@@ -185,7 +194,7 @@ try {
     const style = getComputedStyle(node);
     return { value: node.textContent, ink: style.color, surface: style.backgroundColor };
   });
-  assert.deepEqual(emptyReportsFigure, { value: '0', ink: 'rgb(71, 85, 105)', surface: 'rgb(241, 245, 249)' });
+  assert.deepEqual(emptyReportsFigure, { value: '0', ink: 'rgb(87, 83, 78)', surface: 'rgb(245, 245, 244)' });
   const ramps = await page.evaluate(() => {
     const style = node => getComputedStyle(node);
     const cards = [...document.querySelectorAll('.growth-saved-card')].map(node => ({
@@ -223,12 +232,12 @@ try {
   assert.ok(ramps.cards.every(card => !card.rail.includes('inset')), 'saved-material cards carry no coloured top rail');
   assert.ok(ramps.metrics.every(metric => !metric.rail.includes('inset')), 'snapshot readouts carry no coloured top rail');
   assert.ok(ramps.panels.every(shadow => !shadow.includes('inset')), 'analysis panels carry no coloured top rail');
-  assert.ok(ramps.cards.slice(0, 3).every(card => card.figure === 'rgb(14, 107, 42)' && card.figureSurface === 'rgb(237, 248, 238)'), 'populated saved totals use the soft green treatment');
-  assert.ok(ramps.metrics.every(metric => metric.figure === 'rgb(14, 107, 42)' && metric.figureSurface === 'rgba(0, 0, 0, 0)'), 'metric figures use green directly on the card');
+  assert.ok(ramps.cards.slice(0, 3).every(card => card.figure === 'rgb(21, 128, 61)' && card.figureSurface === 'rgb(240, 253, 244)'), 'populated saved totals use the soft green treatment');
+  assert.ok(ramps.metrics.every(metric => metric.figure === 'rgb(21, 128, 61)' && metric.figureSurface === 'rgba(0, 0, 0, 0)'), 'metric figures use green directly on the card');
   assert.deepEqual(ramps.bars, ramps.expectedBars, 'error categories use shaded colors from the retention palette');
-  assert.ok(ramps.emptyTracks.length && ramps.emptyTracks.every(color => color === 'rgb(241, 245, 249)'), 'empty error tracks stay neutral');
-  assert.deepEqual(ramps.ranks, ['rgb(152, 89, 17)', 'rgb(184, 76, 32)', 'rgb(25, 117, 50)'], 'priority ranks use amber, orange and green');
-  assert.equal(ramps.observationInk, 'rgb(16, 24, 39)', 'observation prose stays ink on the white conclusion card');
+  assert.ok(ramps.emptyTracks.length && ramps.emptyTracks.every(color => color === 'rgb(245, 245, 244)'), 'empty error tracks stay neutral');
+  assert.deepEqual(ramps.ranks, ['rgb(152, 89, 17)', 'rgb(184, 76, 32)', 'rgb(21, 128, 61)'], 'priority ranks use amber, orange and green');
+  assert.equal(ramps.observationInk, 'rgb(41, 37, 36)', 'observation prose stays ink on the white conclusion card');
   assert.ok(ramps.areaPaths >= 1 && ramps.areaFill === 'rgb(34, 137, 201)', 'the current trend series carries a sky-blue area wash');
   assert.equal(await page.$$eval('.growth-bar-row', nodes => nodes.length), 5);
   assert.equal(await page.$$eval('.growth-distribution .growth-total-badge', nodes => nodes.length), 1, 'error distribution states the period total');
@@ -480,7 +489,12 @@ try {
   assert.match(logShape.legacyNotes, /Not recorded/, 'missing notes show a neutral empty state instead of hiding the sections');
   assert.equal(logShape.separator, logShape.lineToken, 'entry cards use the shared hairline token');
   assert.equal(logShape.borderLeft, '1px', 'the reference answer uses a quiet border');
-  assert.equal(logShape.accent, 'rgb(237, 251, 242)', 'the strip uses the soft green token');
+  assert.equal(logShape.accent, 'rgb(240, 253, 244)', 'the strip uses the soft green token');
+  const referenceStyle = await page.$eval('.practice-log-reference', node => ({
+    edge: getComputedStyle(node).borderColor,
+    title: getComputedStyle(node.querySelector('.practice-log-reference-label')).color,
+  }));
+  assert.deepEqual(referenceStyle, { edge: 'rgb(21, 128, 61)', title: 'rgb(21, 128, 61)' });
   assert.equal(logShape.panel, 'rgb(255, 255, 255)', 'entry cards use white surfaces');
   assert.equal(logShape.badge, '3 entries');
   assert.match(logShape.legacy, /A fixture entry\./, 'unrecognized Markdown survives the structured rewrite');

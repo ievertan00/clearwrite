@@ -38,6 +38,7 @@ try {
     if (pathname.startsWith("/src/") || pathname.startsWith("/@") || pathname.startsWith("/node_modules/") || pathname === "/" || pathname.startsWith("/assets/")) return request.continue();
     if (url.origin !== new URL(base).origin) return request.abort();
     requests.push(`${request.method()} ${pathname}`);
+    if (pathname === "/status-message") return json({ content: "Local runtime ready." });
     if (pathname === "/dashboard") return json(buildLearningOverview(events, {}, { reviewEntries: historyEntries, coverage: [{ source: "Saved writing", status: "available", note: "UI fixture" }] }));
     if (pathname === "/coach") return json(buildCoachPatterns(historyEntries));
     if (pathname === "/settings/llm") return json({ provider: "custom", providers: { custom: { baseUrl: "", models: { flash: "", pro: "" } } }, profiles: [{ id: "current", name: "Current setup", provider: "custom", baseUrl: "https://example.test/v1", models: { flash: "fixture", pro: "fixture" } }], activeProfileId: "current" });

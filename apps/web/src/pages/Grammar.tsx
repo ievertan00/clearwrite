@@ -111,7 +111,7 @@ export function Grammar() {
 
   return (
     <div className={`grammar-page${result ? " has-result" : ""}`}>
-      {androidApp ? <h1 className="android-page-title">{t("Refine check")}</h1> : <div className="grammar-intro">
+      {androidApp ? <h1 className="android-page-title">{t("Writing")}</h1> : <div className="grammar-intro">
         <span className="writing-badge"><Icon name="spark" /><GuideText text="AI-Powered Writing Enhancer" /></span>
         <h1>
           Write with clarity<span className="accent-dot">.</span>

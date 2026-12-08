@@ -1,10 +1,12 @@
-type IconName = "eye" | "eye-off" | "globe" | "dashboard" | "grammar" | "translation" | "word-lookup" | "word-review" | "word-library" | "practice" | "ask" | "handbook" | "coach" | "settings" | "chevron" | "menu" | "close" | "arrow" | "document" | "check" | "spark" | "info" | "idea" | "bookmark" | "volume" | "copy" | "trash" | "home" | "dining" | "shopping" | "entertainment" | "health" | "work" | "transit" | "travel" | "services";
+type IconName = "eye" | "eye-off" | "globe" | "dashboard" | "grammar" | "translation" | "word-lookup" | "word-review" | "word-library" | "practice" | "ask" | "handbook" | "coach" | "settings" | "chevron" | "menu" | "close" | "arrow" | "document" | "check" | "plus" | "spark" | "info" | "idea" | "bookmark" | "volume" | "copy" | "trash" | "home" | "dining" | "shopping" | "entertainment" | "health" | "work" | "transit" | "travel" | "services";
 
 type CoachIconName = "calendar" | "layers" | "download" | "refresh" | "trend" | "clock" | "target";
 type ScrollIconName = "scroll-top" | "scroll-bottom";
 type FileIconName = "folder" | "folder-open" | "file-tree";
 type BrandIconName = "wand";
-const paths: Record<IconName | CoachIconName | ScrollIconName | FileIconName | BrandIconName, string> = {
+type NavigationIconName = "question";
+const paths: Record<IconName | CoachIconName | ScrollIconName | FileIconName | BrandIconName | NavigationIconName, string> = {
+  plus: "M12 5v14 M5 12h14",
   trend: "m3 17 6-6 4 4 8-8 M15 7h6v6",
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2",
   target: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0",
@@ -37,6 +39,7 @@ const paths: Record<IconName | CoachIconName | ScrollIconName | FileIconName | B
   "word-review": "M5 7V3 M5 7h4 M5 7a8 8 0 1 1-1 9 M12 7v5l3 2",
   practice: "M15 4l5 5 M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15l-1 5 M13 21h8",
   ask: "M21 11a8 8 0 0 1-8 8H7l-4 3V7a4 4 0 0 1 4-4h6a8 8 0 0 1 8 8 M7 8h9 M7 12h6",
+  question: "M21 11a8 8 0 0 1-8 8H7l-4 3V7a4 4 0 0 1 4-4h6a8 8 0 0 1 8 8 M9.6 9a2.4 2.4 0 1 1 3.6 2.08c-.8.46-1.2.92-1.2 1.92 M12 16h.01",
   "word-library": "M12 5v16 M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 M12 5c3-2 7-2 10-1v15c-3-1-7-1-10 2",
   handbook: "M12 5v16 M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 M12 5c3-2 7-2 10-1v15c-3-1-7-1-10 2",
   coach: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M16 8l-2 6-6 2 2-6 6-2",

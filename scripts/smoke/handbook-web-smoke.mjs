@@ -82,6 +82,11 @@ try {
   assert.equal(await page.$(".handbook-reports"), null);
   assert.equal(await page.$(".handbook-knowledge"), null);
   assert.match(await page.$eval(".handbook-natural", node => node.textContent), /I have been reading a book/);
+  assert.deepEqual(await page.$eval(".handbook-natural", node => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.borderLeftWidth, style.borderLeftColor, getComputedStyle(node.querySelector("h3")).color];
+  }), ["rgb(240, 253, 244)", "3px", "rgb(21, 128, 61)", "rgb(21, 128, 61)"]);
+  assert.equal(await page.$eval(".handbook-filters button.primary", node => getComputedStyle(node).backgroundColor), "rgb(24, 24, 27)");
   assert.match(await page.$eval(".handbook-natural h3", node => node.textContent.trim()), /^More natural$/);
   assert.doesNotMatch(await page.$eval(".handbook-page", node => node.textContent), /More natural alternative/);
   // Notes are collapsed by default; only the newest entry stays open as a state example.

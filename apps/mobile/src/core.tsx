@@ -210,7 +210,7 @@ export function errorMessage(error: unknown): string {
 
 function updateThemeMeta(mode: string): void {
   document.querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", mode === "dark" ? "#0F1626" : "#F6F8FB");
+    ?.setAttribute("content", mode === "dark" ? "#1C1917" : "#F8F7F3");
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {

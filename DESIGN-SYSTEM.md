@@ -5,7 +5,7 @@ description: ClearWrite / IGT Web、移动端、CLI 三端统一的设计规范�
 
 # ClearWrite 全端设计规范系统
 
-更新日期：2026-12-01
+更新日期：2026-12-07
 
 本文是 ClearWrite / IGT 三端（桌面 Web、独立移动端、CLI 终端）设计规范的**总纲与索引**。它定义跨端共用的设计语言、各端专属规范、组件对照、可访问性基线与验收清单。
 
@@ -31,7 +31,7 @@ description: ClearWrite / IGT Web、移动端、CLI 三端统一的设计规范�
 ClearWrite 是面向长期英语学习的个人工作台。三端遵循同一组原则，按各自的交付形态表达。
 
 1. **阅读优先**：学习正文、反馈、例句与释义具有足够字号和行高；不用数据后台的紧凑密度呈现长文。
-2. **安静、清晰的层级**：浅灰蓝画布、白色表面、深色文字、克制的品牌绿。优先用排版、间距、字重建立层级，不堆叠装饰、彩色卡片或渐变。
+2. **安静、清晰的层级**：浅色 Web 与移动端使用暖纸底、白色表面、深炭黑主动作和森林绿。排版、间距、字重、微纹理和轻阴影共同区分内容层级。CLI 使用终端自身背景，以语义色表达状态。
 3. **一致而非机械统一**：同一功能的控件保持一致；阅读正文、紧凑图表与主要操作按用途采用不同规格。
 4. **真实学习证据**：区分单次成功、练习得分、词汇自评与长期保留状态。不虚构指标，不把内部字段直接显示给学习者。
 5. **本地优先**：保留 Markdown 可读记录与现有数据来源、路由及功能语义；界面调整不改变业务规则。
@@ -50,28 +50,32 @@ ClearWrite 是面向长期英语学习的个人工作台。三端遵循同一组
 
 | 语义角色 | HEX | Web token | Mobile token | 用途 |
 |---|---|---|---|---|
-| 画布 | `#f6f8fb` | `--canvas` | `--canvas` | 页面背景 |
+| 画布 | `#f8f7f3` | `--canvas` | `--canvas` | 暖纸页面背景，浅色模式叠加 `--canvas-grain` |
 | 表面 | `#ffffff` | `--paper` | `--surface` | 卡片、面板、顶栏、弹窗 |
-| 次要表面 | `#f1f5f9` | `--wash` | `--surface-2` | 悬停、辅助内容 |
-| 深色正文 | `#101827` | `--ink` | `--ink` | 标题、正文、主要按钮 |
-| 次要正文 | `#475569` | `--ink-soft` | `--ink-2` | 浅灰底上的文字 |
-| 辅助文字 | `#64748b` | `--muted` | `--muted` | 时间戳、说明 |
-| 边界 | `#e5ecf4` | `--line` | `--line` | 卡片边界、分隔线 |
-| 悬停边界 | `#cbd5e1` | `--line-hover` | — | 悬停态边界 |
-| 控件边界 | `#8391a4` | `--control` | `--control` | 输入控件、需辨识的图形边界 |
-| 品牌绿 | `#2fbe63` | `--accent` | `--brand` | 品牌标记、学习提示 |
-| 品牌绿（交互） | `#218343` | `--accent-hover` | `--brand-line` | hover、焦点环 |
+| 次要表面 | `#f5f5f4` | `--wash` | `--surface-2` | 悬停、辅助内容 |
+| 深色正文 | `#292524` | `--ink` | `--ink` | 标题、正文 |
+| 主动作 | `#18181b` | `--action` | `--primary` | 浅色模式主按钮，配白字 |
+| 主动作 hover / active | `#27272a` / `#09090b` | `--action-hover` / `--action-active` | `--primary-hover` / `--primary-active` | 操作反馈 |
+| 次要正文 | `#57534e` | `--ink-soft` | `--ink-2` | 浅灰底上的文字 |
+| 辅助文字 | `#6b635c` | `--muted` | `--muted` | 时间戳、说明 |
+| 边界 | `#e7e5e4` | `--line` / `--topbar-line` | `--line` / `--surface-3` | 卡片边界、分隔线 |
+| 悬停边界 | `#d6d3d1` | `--line-hover` | — | 悬停态边界 |
+| 控件边界 | `#8c857e` | `--control` | `--control` | 输入控件、需辨识的图形边界 |
+| 品牌绿 | `#15803d` | `--accent` | `--brand` | 品牌标记、学习提示 |
+| 品牌绿（悬停） | `#166534` | `--accent-hover` | — | 悬停时的深绿变体 |
 | 品牌绿（文字） | `#166534` | `--accent-text` | `--accent` | 浅底上的绿色文字 |
-| 品牌浅底 | `#edfbf2` | `--accent-soft` | `--primary-soft` / `--accent-soft` | 选中态、学习提示 |
-| 品牌描边 | `#d5efdf` | `--accent-border` | `--primary-line` | 浅绿区域描边 |
-| 选中态文字 | `#0e7c46` | `--accent-active-text` | `--brand-ink` | 选中导航 / 品牌文字 |
-| 强调描边 | `#16a34a` | `--accent-outline` | — | 选中图标、强调线 |
+| 品牌浅底 | `#f0fdf4` | `--accent-soft` | `--primary-soft` / `--accent-soft` | 选中态、学习提示 |
+| 品牌描边 | `#d5ede0` | `--accent-border` | `--primary-line` | 浅绿区域描边 |
+| 选中态文字 | `#15803d` | `--accent-active-text` | `--brand-ink` | 选中导航与胶囊文字 |
+| 强调、选中边界及焦点 | `#15803d` | `--accent-outline` / `--selection-border` / `--focus-ring` | `--brand-line` | 选中图标、强调线、可见焦点 |
+
+纸纹仅用于浅色页面画布。两层小尺寸静态 CSS 图案的单层不透明度上限为 1.5%。`forced-colors: active` 下关闭图案并使用系统 `Canvas`。普通文字在白色、暖纸与浅绿表面均须达到 4.5:1。
 
 #### 2.1.2 语义色
 
 | 语义 | 前景 | 实心 | 浅底 | Web token | Mobile token |
 |---|---|---|---|---|---|
-| 成功 | `#087857` | `#10b981` | `#ecfdf5` | `--success-text` / `--success` / `--success-bg` | `--success` / fill / soft |
+| 成功 | `#15803d` | `#15803d` | `#f0fdf4` | `--success-text` / `--success` / `--success-bg` | `--success` / fill / soft |
 | 学习进展 | — | `#0284c7` | `#eff6ff` | `--learning` / `--learning-bg` | — |
 | 提醒 | `#92400e` | `#f59e0b` | `#fffbeb` | `--warning-text` / `--warning` / `--warning-bg` | `--warning` / fill / soft |
 | 危险 / 错误 | `#b91c1c` | `#ef4444` | `#fef2f2` | `--danger-text` / `--danger` / `--danger-bg` | `--danger` / fill / soft |
@@ -99,7 +103,7 @@ CLI 不改写终端自身背景/前景，仅使用语义化 ANSI 色。三套主
 |---|---|---|---|
 | gray | `rgb(74,77,88)` | bright ANSI 变体 | `black` |
 | red（错误） | `rgb(176,49,54)` | `brightRed` | `red` |
-| green（成功 / 订正） | `rgb(30,112,73)` | `brightGreen` | `green` |
+| green（成功 / 订正） | `rgb(21,128,61)` | `brightGreen` | `green` |
 | yellow（警告 / 标题） | `rgb(132,85,0)` | `brightYellow` | `yellow` |
 | blue（Remember） | `rgb(65,91,184)` | `brightBlue` | `blue` |
 | cyan（输入 / More natural） | `rgb(20,113,166)` | `brightCyan` | `cyan` |
@@ -116,7 +120,7 @@ CLI 分区函数色（`lib/cli/commands/render.mjs` 的 `SC`）：Evaluate=gray�
 - 同一指标或序列保持可识别配色；数据分类色不承担成功 / 失败 / 掌握语义。
 - 图表同时通过名称、数字、线型或点形区分，不仅依赖颜色。
 - 对比度：普通文字 ≥ 4.5:1；非文字控件与图形 ≥ 3:1。浅灰底上优先用 `--ink-soft`，避免 `--muted` 低于阈值。
-- 移动端 Hero 卡是唯一允许全品牌绿渐变的例外：`linear-gradient(135deg, #166534, #218343)`，配白字与白底绿字按钮，确保对比度。
+- 移动端 Hero 卡是唯一允许全品牌绿渐变的例外：`linear-gradient(135deg, #166534, #15803D)`，配白字与白底绿字按钮，确保对比度。
 
 ### 2.2 字体与排版
 
@@ -211,7 +215,7 @@ CLI 分区函数色（`lib/cli/commands/render.mjs` 的 `SC`）：Evaluate=gray�
 | 页面 | 关键规范 |
 |---|---|
 | My learning 子导航 | 24px 标题；Overview / Saved words / Saved notes / Handbook / Learning reports 自然宽度左排；通栏细线 + 2px 下划线选中，不用胶囊轨道；随页滚动不吸顶 |
-| Overview | Saved material → Performance snapshot → 分析面板；桌面趋势/错误分布 7:5，词汇保留/观察优先级 4:8；专用绿 `#197532`、趋势蓝 `#2289c9` 仅限本页 |
+| Overview | Saved material → Performance snapshot → 分析面板；桌面趋势/错误分布 7:5，词汇保留/观察优先级 4:8；使用共享森林绿和暖灰，趋势蓝 `#2289c9` 保留为本页数据色 |
 | Handbook / Grammar check log | 40px 工具栏；每条记录独立白卡；Corrected 墨色 + 深绿标签；More natural 唯一浅绿强调 + 3px 左竖线；英文句 18px、默认行长 ≤64ch |
 | Practice log | 顶部只保留返回与真实记录数；答案 18px/1.7、反馈 17px/1.85；Reference answer 唯一浅绿强调；Strengths / Improvements 两个独立等高区块 |
 | Vocabulary / Practice / Ask / 报告 | 词与释义优先、IPA 按需显示；选择题完整选中态、作答前不泄露答案；问答与笔记阅读优先；报告正文 17px/1.75 |
@@ -269,7 +273,7 @@ hash 路由，`screenFor()` 12 个 case；当前实现为 **13 个 screen 组件
 ### 4.6 暗色模式
 
 - 三层机制：`:root[data-theme="dark"]` 显式覆盖、`@media (prefers-color-scheme: dark) :root:not([data-theme])` 跟随系统、亮色为默认；`color-scheme` 同步切换。
-- 暗色 token：`--canvas #0F1626`、`--surface #151E2E`、`--surface-2 #1C273A`、`--ink #F6F8FB`、`--ink-2 #C5D2E2`、`--line #2B3A52`、`--primary #2FBE63`、`--brand #4ADE80`、`--brand-ink #86EFAC`；语义色 soft 底随之转深（如 success soft `#0F3329`）。暗色仅覆盖颜色与阴影，不覆盖间距/圆角/导航高度/动效。
+- 暗色 token：`--canvas #1C1917`、`--surface #24201D`、`--surface-2 #2E2925`、`--ink #F8F7F3`、`--ink-2 #D6D3D1`、`--line #44403C`、`--primary #4ADE80`、`--brand #4ADE80`、`--brand-ink #86EFAC`。夜间画布使用纯色，语义色浅底改用深色（如 success soft `#12362A`）。暗色仅覆盖颜色与阴影，不覆盖间距/圆角/导航高度/动效。
 - 状态：`igt.mobile.theme` ∈ `system | light | dark`，默认 `system`；`index.html` 内联脚本在 React 挂载前写入 `data-theme` 与主题色，避免白闪。原生在系统偏好模式下权威，用户显式选择优先。
 
 ### 4.7 触摸目标与阅读

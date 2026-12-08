@@ -1,15 +1,15 @@
 .learning-dashboard {
-  --overview-green: #197532;
-  --overview-green-ink: #0e6b2a;
-  --overview-green-soft: #edf8ee;
-  --overview-green-edge: #cce7d6;
-  --overview-gain-surface: #83c18c;
-  --overview-gain-ink: #103b1c;
+  --overview-green: var(--accent);
+  --overview-green-ink: var(--accent);
+  --overview-green-soft: var(--accent-soft);
+  --overview-green-edge: var(--accent-border);
+  --overview-gain-surface: var(--accent-soft);
+  --overview-gain-ink: var(--accent-text);
   --overview-sky: #2289c9;
   --overview-amber: #985911;
   --overview-orange: #b84c20;
-  --overview-slate-tile: #e2e8f0;
-  --overview-word-tile: #d2eed9;
+  --overview-neutral-tile: var(--wash);
+  --overview-word-tile: var(--accent-soft);
   min-width: 0;
   color: var(--ink);
 }
@@ -27,7 +27,7 @@
 /* Four equal period buttons span the whole panel instead of leaving a ragged right edge. */
 .learning-dashboard .growth-periods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 0 100%; gap: .125rem; background: var(--wash); border-radius: .625rem; padding: .1875rem; }
 .learning-dashboard .growth-periods button { min-width: 0; min-height: 36px; padding: .375rem .5rem; border: 0; border-radius: .5rem; background: transparent; color: var(--ink-soft); font-size: var(--text-control); font-weight: 550; text-align: center; box-shadow: none; }
-.learning-dashboard .growth-periods button[aria-pressed="true"] { background: var(--overview-green); color: var(--on-dark); }
+.learning-dashboard .growth-periods button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--selection-border); font-weight: 650; }
 .learning-dashboard .growth-date-range { display: flex; align-items: center; flex-wrap: wrap; gap: .4375rem; font-size: var(--text-meta); color: var(--muted); }
 .learning-dashboard .growth-date-range label { display: block; }
 /* The attribute selector outranks the global 48px input rule, so the date row stays as short as the period row. */
@@ -59,7 +59,7 @@
 .learning-dashboard .growth-saved-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 158px; padding: 1.125rem 1.25rem; border: 1px solid var(--line); border-radius: .875rem; background: var(--paper); box-shadow: var(--shadow-sm); color: var(--ink); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
 .learning-dashboard .growth-saved-card:hover { border-color: var(--line-hover); background: var(--wash); }
 .learning-dashboard .growth-saved-card:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
-.learning-dashboard .growth-saved-icon { display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: .75rem; border-radius: .625rem; background: var(--overview-slate-tile); color: var(--ink-soft); }
+.learning-dashboard .growth-saved-icon { display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: .75rem; border-radius: .625rem; background: var(--overview-neutral-tile); color: var(--ink-soft); }
 .learning-dashboard .growth-saved-card[data-source="words"] .growth-saved-icon { background: var(--overview-word-tile); color: var(--overview-green-ink); }
 .learning-dashboard .growth-saved-icon .icon { width: 16px; height: 16px; }
 .learning-dashboard .growth-saved-label { color: var(--ink); font-size: var(--text-control); font-weight: 550; line-height: 1.5; }

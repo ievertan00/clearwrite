@@ -13,9 +13,6 @@
 .coach-model .model-switch-error { position: static; max-width: 100%; margin-block-start: .35rem; }
 .coach-actions { display: flex; align-items: center; gap: 1.25rem; padding-left: 1.75rem; border-left: 1px solid var(--line); }
 .coach-page .coach-actions button { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-width: 0; min-height: 44px; padding: .625rem 1.25rem; font-size: var(--text-control); white-space: nowrap; overflow-wrap: normal; }
-.coach-actions .primary { background: color-mix(in srgb, var(--accent-text) 65%, var(--ink)); color: var(--on-dark); }
-.coach-actions .primary:hover:not(:disabled) { background: var(--accent-text); }
-.coach-actions .primary:disabled { background: var(--disabled-bg); color: var(--disabled-text); }
 .coach-actions .primary .icon { width: 18px; }
 .coach-workspace { display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); gap: 1.5rem; align-items: stretch; }
 .coach-history { padding: 1.25rem; background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; min-width: 0; }

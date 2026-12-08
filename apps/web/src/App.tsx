@@ -34,8 +34,8 @@ type Route =
   | "handbook"
   | "coach"
   | "settings";
-const items: Array<[Route, string]> = [
-  ["grammar", "Refine"],
+const items: ReadonlyArray<readonly [Route, string]> = [
+  ["grammar", "Writing"],
   ["translation", "Express"],
   ["word-lookup", "Vocabulary"],
   ["word-review", "Review"],
@@ -47,22 +47,15 @@ const items: Array<[Route, string]> = [
   ["coach", "Learning reports"],
   ["settings", "Model settings"],
 ];
-const primaryRoutes = ["word-lookup", "practice", "ask", "chat"] as const satisfies readonly Route[];
-const primaryNavIcons: Record<(typeof primaryRoutes)[number], "word-lookup" | "practice" | "ask"> = {
+const primaryRoutes = ["grammar", "translation", "word-lookup", "practice", "ask", "chat"] as const satisfies readonly Route[];
+const primaryNavIcons = {
+  grammar: "grammar",
+  translation: "translation",
   "word-lookup": "word-lookup",
   practice: "practice",
-  ask: "ask",
+  ask: "question",
   chat: "ask",
-};
-const navigationGroups: Array<{ label: string; routes: Array<[Route, string]> }> = [
-  {
-    label: "Writing",
-    routes: [
-      ["grammar", "Refine"],
-      ["translation", "Express"],
-    ],
-  },
-];
+} as const;
 function currentRoute(): Route {
   const hash = location.hash.slice(1).split("?")[0];
   return hash === "dashboard" || items.some(([key]) => key === hash) ? (hash as Route) : "grammar";
@@ -113,7 +106,7 @@ export function App() {
   const practiceLogView = route === "dashboard" && new URLSearchParams(routeHash.split("?")[1]).get("view") === "practice-log";
   const hasScrollNavigation = route === "word-library" || route === "coach" || route === "handbook" || (route === "ask" && askView === "notes");
   const title =
-    practiceLogView ? "Practice log" : route === "ask" && askView === "notes" ? "Saved notes" : route === "dashboard" ? "Overview" : items.find(([key]) => key === route)?.[1] || "Refine";
+    practiceLogView ? "Practice log" : route === "ask" && askView === "notes" ? "Saved notes" : route === "dashboard" ? "Overview" : items.find(([key]) => key === route)?.[1] || "Writing";
   useEffect(() => {
     document.title = title + " · ClearWrite";
   }, [title]);
@@ -185,24 +178,7 @@ export function App() {
           }}
         >
           <div className="nav-primary">
-          {navigationGroups.map((group) => (
-            <details key={group.label} className="learning-menu" name="workspace-navigation">
-              <summary className={group.routes.some(([key]) => key === route) ? "active" : ""}>
-                <Icon name="grammar" className="nav-item-icon" />
-                {group.label}
-                <Icon name="chevron" />
-              </summary>
-              <div className="learning-links">
-                {group.routes.map(([key, label]) => (
-                  <a key={key} href={"#" + key} aria-current={route === key ? "page" : undefined}>
-                    <Icon name={key === "chat" ? "ask" : key} />
-                    {label}
-                  </a>
-                ))}
-              </div>
-            </details>
-          ))}
-          {primaryRoutes.map((key) => (
+            {primaryRoutes.map((key) => (
               <a
                 href={"#" + key}
                 key={key}
@@ -210,7 +186,7 @@ export function App() {
                 aria-current={route === key && !(key === "ask" && askView === "notes") ? "page" : undefined}
               >
                 <Icon name={primaryNavIcons[key]} className="nav-item-icon" />
-                {items.find(([itemKey]) => itemKey === key)?.[1]}
+                <span>{t(items.find(([itemKey]) => itemKey === key)?.[1] ?? key)}</span>
               </a>
             ))}
           </div>
@@ -221,7 +197,7 @@ export function App() {
               aria-current={isMyLearning ? "page" : undefined}
             >
               <Icon name="dashboard" className="nav-item-icon" />
-              My learning
+              <span>{t("My learning")}</span>
             </a>
             <div className="nav-utility">
               <a
@@ -252,14 +228,13 @@ export function App() {
       </main>
       {hasScrollNavigation && <PageScrollControls key={`scroll-${routeHash}`} />}
       <SelectionLookup key={routeHash} renderLookup={(text) => <WordLookup initialQuery={text} compact />} />
-      {(!androidApp || statusMsg) && <footer className="site-footer">
-        {!androidApp && <span className="site-footer-motto">A tool for practice. Keep reading, listening, and using English beyond it.</span>}
-        {statusMsg && (
+      {statusMsg && (
+        <footer className="site-footer">
           <span className="site-footer-status" role="status">
             {statusMsg}
           </span>
-        )}
-      </footer>}
+        </footer>
+      )}
       {androidApp && <AndroidDock route={route} learning={isMyLearning} />}
     </div>
   );

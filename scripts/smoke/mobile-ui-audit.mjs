@@ -330,7 +330,7 @@ try {
       }));
       assert.ok(dimensions.overflow <= 1, `Android ${width}px ${route} overflows by ${dimensions.overflow}px: ${dimensions.offenders.join(", ")}`);
       assert.equal(dimensions.bottom, 780, `Android ${route} dock must sit against the viewport bottom`);
-      assert.equal(dimensions.targets.length, 5);
+      assert.equal(dimensions.targets.length, 6);
       assert.ok(dimensions.targets.every(height => height >= 44));
     }
   }

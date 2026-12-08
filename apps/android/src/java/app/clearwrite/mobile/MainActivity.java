@@ -59,7 +59,7 @@ public final class MainActivity extends Activity {
         boolean dark = isDark();
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(dark ? Color.parseColor("#0F1626") : Color.parseColor("#F6F8FB"));
+        root.setBackgroundColor(dark ? Color.parseColor("#1C1917") : Color.parseColor("#F8F7F3"));
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.TRANSPARENT);
@@ -85,12 +85,12 @@ public final class MainActivity extends Activity {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER);
-        panel.setBackgroundColor(dark ? Color.parseColor("#0F1626") : Color.parseColor("#F6F8FB"));
+        panel.setBackgroundColor(dark ? Color.parseColor("#1C1917") : Color.parseColor("#F8F7F3"));
         panel.setPadding(28 * dp, 24 * dp, 28 * dp, 24 * dp);
 
         TextView mark = new TextView(this);
         GradientDrawable badge = new GradientDrawable();
-        badge.setColor(Color.parseColor(dark ? "#2FBE63" : "#166534"));
+        badge.setColor(Color.parseColor(dark ? "#4ADE80" : "#15803D"));
         badge.setCornerRadius(16 * dp);
         mark.setBackground(badge);
         mark.setGravity(Gravity.CENTER);
@@ -105,14 +105,14 @@ public final class MainActivity extends Activity {
         title.setText(R.string.app_name);
         title.setTextSize(22);
         title.setGravity(Gravity.CENTER);
-        title.setTextColor(dark ? Color.parseColor("#F6F8FB") : Color.parseColor("#101827"));
+        title.setTextColor(dark ? Color.parseColor("#F8F7F3") : Color.parseColor("#292524"));
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         panel.addView(title);
 
         status = new TextView(this);
         status.setTextSize(15);
         status.setGravity(Gravity.CENTER);
-        status.setTextColor(dark ? Color.parseColor("#C5D2E2") : Color.parseColor("#475569"));
+        status.setTextColor(dark ? Color.parseColor("#D6D3D1") : Color.parseColor("#57534E"));
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-2, -2);
         statusParams.topMargin = 14 * dp;
@@ -121,7 +121,7 @@ public final class MainActivity extends Activity {
         steps = new TextView(this);
         steps.setTextSize(13);
         steps.setGravity(Gravity.CENTER);
-        steps.setTextColor(dark ? Color.parseColor("#94A3B8") : Color.parseColor("#64748B"));
+        steps.setTextColor(dark ? Color.parseColor("#A8A29E") : Color.parseColor("#6B635C"));
         steps.setText(R.string.connection_steps);
         steps.setLineSpacing(4 * dp, 1f);
         LinearLayout.LayoutParams stepsParams = new LinearLayout.LayoutParams(-2, -2);
@@ -134,7 +134,7 @@ public final class MainActivity extends Activity {
         retry.setTextSize(15);
         retry.setAllCaps(false);
         GradientDrawable button = new GradientDrawable();
-        button.setColor(Color.parseColor(dark ? "#2FBE63" : "#101827"));
+        button.setColor(Color.parseColor(dark ? "#4ADE80" : "#18181B"));
         button.setCornerRadius(14 * dp);
         retry.setBackground(button);
         retry.setOnClickListener(view -> loadPage(requestedPage));
