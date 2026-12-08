@@ -7,6 +7,7 @@
 | 小红书写作系列 v1 | [卡片](xiaohongshu/writing/v1/index.html) · [文案](xiaohongshu/writing/v1/copy.md) | `node promotions/xiaohongshu/writing/v1/render.cjs` |
 | 小红书写作系列 v2 | [卡片](xiaohongshu/writing/v2/index.html) · [文案](xiaohongshu/writing/v2/copy.md) | `node promotions/xiaohongshu/writing/v2/render.cjs` |
 | 小红书 Obsidian 系列 | [卡片](xiaohongshu/obsidian/index.html) · [文案](xiaohongshu/obsidian/copy.md) | `node promotions/xiaohongshu/obsidian/render.cjs` |
+| 六功能贴图方案 | [方案](feature-stickers/plan.md) | 按功能分组准备真实截图、示例数据与渲染入口。 |
 
 渲染命令从项目根目录执行，需要项目依赖及 Puppeteer 可用的 Chrome。小红书源稿使用远程字体和图标。每个渲染入口把图片写入同级 `output/`，此目录由 Git 忽略。[写作 v2 参考图](xiaohongshu/writing/v2/reference)保留八张已入库的图，用于版本比对。已有导出的文件名保留上传顺序。
 
