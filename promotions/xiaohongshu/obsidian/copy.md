@@ -37,7 +37,7 @@ Coach 报告只基于我真实保存的记录，找出反复错的类型。它�
 
 也说清楚门槛：开源 Apache 2.0，需要自己部署（Node.js＋配一个模型，本地 Ollama 或在线 API 都行），不是下载即用的 App。适合愿意折腾一点、想把学习资料攥在自己手里的人。
 
-GitHub 搜 ievertan00/igt，装好后 npm run web:start 就能跑。
+GitHub 搜 ievertan00/clearwrite，装好后 npm run web:start 就能跑。
 
 你最常错的是哪类？冠词、介词还是动词搭配？评论区聊聊，我看看要不要出篇针对性用法笔记。
 

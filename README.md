@@ -175,8 +175,8 @@ ClearWrite 是一款以真实写作为起点的 AI 英语学习工具。你正�
 准备 Node.js（版本要求见 [package.json](package.json) 的 `engines`）、npm 和 Git。首次安装时在 PowerShell 执行：
 
 ```powershell
-git clone https://github.com/ievertan00/igt.git
-Set-Location igt
+git clone https://github.com/ievertan00/clearwrite.git
+Set-Location clearwrite
 npm ci
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm run client:build

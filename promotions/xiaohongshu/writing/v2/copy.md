@@ -61,7 +61,7 @@
 
 边界也说清楚：一次纠正、一次答对都不等于掌握。所以闭环最后一步是隔几天换个情境重写一遍。工具把记录和对照摆好，记住这件事还得自己来。
 
-开源 Apache 2.0 → github.com/ievertan00/igt
+开源 Apache 2.0 → github.com/ievertan00/clearwrite
 装好后 `npm run web:start` 就能用。
 
 你写英文邮件最常卡在哪一句？评论区聊聊，我看看下一个场景该练什么。
@@ -81,12 +81,12 @@
 | 5 | `practice-crop.png` | 「先自己写 → 三层提示 → 用了几层会被记录」 | 裁切保留提示区，标题条放上方 |
 | 6 | `overview-crop.png` | 「练过什么，都有记录」+「REVIEW · 先回忆再评分 · Again / Hard / Good / Easy · 查过 ≠ 会用」 | 截图在上方，统计数字与复习提示放在下方，不遮数据区 |
 | 7 | `loop-zh.png` | 图下加一句「最后一步：换个情境重写一遍」 | 原图直接使用，不再重绘 |
-| 8 | 收尾深色版 | 「记住三件事」+ `github.com/ievertan00/igt` + `npm run web:start` + 评论引导 | 仓库地址用等宽字体放大，方便读者截图后搜索 |
+| 8 | 收尾深色版 | 「记住三件事」+ `github.com/ievertan00/clearwrite` + `npm run web:start` + 评论引导 | 仓库地址用等宽字体放大，方便读者截图后搜索 |
 
 ## 6. 互动引导
 
 - **正文末尾提问**：你写英文邮件最常卡在哪一句？评论区聊聊，我看看下一个场景该练什么。
-- **置顶评论**：项目地址 github.com/ievertan00/igt ｜ 需要 Node.js 24，装好后 `npm run web:start`。有问题我尽量回。
+- **置顶评论**：项目地址 github.com/ievertan00/clearwrite ｜ 需要 Node.js 24，装好后 `npm run web:start`。有问题我尽量回。
 - **追问回应**：想看本地模型怎么配、或 Markdown 怎么指到 Obsidian，我下一条单独写。安卓端目前是需要电脑 Runtime 的开发伴随端，也会如实说明。
 
 ## 7. 话题标签

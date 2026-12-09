@@ -28,7 +28,7 @@
 
 也说清楚边界：一次纠正、一次答对，都不证明持久掌握。所以闭环最后一步是"复现"——隔几天换个情境，不看提示再写一遍。工具负责把记录和对照摆好，记住这件事仍然得我自己来。
 
-开源 Apache 2.0，自己部署：github.com/ievertan00/igt，装好后 npm run web:start 就能用。
+开源 Apache 2.0，自己部署：github.com/ievertan00/clearwrite，装好后 npm run web:start 就能用。
 
 评论区聊聊：你最常写错哪一类句子？冠词、介词，还是动词搭配？
 

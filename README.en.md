@@ -173,8 +173,8 @@ When you choose an online model, only the text needed for that request goes to t
 Install Node.js (see `engines` in [package.json](package.json)), npm and Git. For a first installation, run these commands in PowerShell:
 
 ```powershell
-git clone https://github.com/ievertan00/igt.git
-Set-Location igt
+git clone https://github.com/ievertan00/clearwrite.git
+Set-Location clearwrite
 npm ci
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm run client:build
